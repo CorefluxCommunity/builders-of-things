@@ -30,7 +30,7 @@
 
 ---
 
-Tudo o que um participante precisa para o workshop de um dia **«Builders of Things: Uso de Agentes em IoT Industrial»**: as slides, as atividades e os notebooks LoT. O exemplo ao vivo é uma fábrica de componentes automóveis em Aveiro: uma prensa de estampagem, uma célula de soldadura por pontos, um forno de cura da pintura, uma estação de aperto, inspeção por visão, o MES e as utilidades do site.
+Tudo o que um participante precisa para o workshop de um dia **«Builders of Things: Uso de Agentes em IoT Industrial»**: as slides, as atividades e os notebooks LoT. O exemplo ao vivo é uma fábrica de componentes automóveis: uma prensa de estampagem, uma célula de soldadura por pontos, um forno de cura da pintura, uma estação de aperto, inspeção por visão, o MES e as utilidades do site.
 
 > [!NOTE]
 > Não corres nenhum servidor. A fábrica é um simulador partilhado, e o teu broker vem da organização do evento no Coreflux Portal.

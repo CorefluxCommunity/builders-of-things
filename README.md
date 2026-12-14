@@ -30,7 +30,7 @@
 
 ---
 
-Everything a participant needs for the one-day **«Builders of Things: Uso de Agentes em IoT Industrial»** workshop: the slides, the activities and the LoT notebooks. The live example is an automotive component plant in Aveiro: a stamping press, a spot-welding cell, a paint curing oven, a tightening station, vision inspection, the MES and the site utilities.
+Everything a participant needs for the one-day **«Builders of Things: Uso de Agentes em IoT Industrial»** workshop: the slides, the activities and the LoT notebooks. The live example is an automotive component plant: a stamping press, a spot-welding cell, a paint curing oven, a tightening station, vision inspection, the MES and the site utilities.
 
 > [!NOTE]
 > You run no servers. The plant is a shared simulator, and your broker comes from the workshop's Coreflux Portal event organisation.
