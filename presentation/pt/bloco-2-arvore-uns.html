@@ -1,0 +1,783 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script>(function(){var t;try{t=localStorage.getItem('bot-theme')}catch(e){}if(t!=='dark'&&t!=='light'){try{t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'}catch(e){t='light'}}document.documentElement.setAttribute('data-theme',t)})()</script>
+<title>Atividade do Bloco 2: construir a árvore UNS</title>
+<link rel="stylesheet" href="../assets/concepts.css">
+<style>
+  /* Passo 1: anatomia do tópico */
+  .anatomy { display: grid; grid-template-columns: 1.2fr 1fr; gap: var(--space-6); align-items: start; }
+  .seg-topic { display: flex; flex-wrap: wrap; align-items: center; gap: 2px; font-family: var(--font-mono); font-size: clamp(22px, 2.2vw, 32px); margin-bottom: var(--space-5); }
+  .seg-topic .sep { color: var(--primary-base); font-weight: 700; padding: 0 2px; }
+  .seg {
+    font: inherit; border: 2px solid transparent; background: var(--background-mid-tone); color: var(--foreground-high-contrast);
+    padding: 4px 10px; border-radius: var(--radius-small); cursor: pointer;
+  }
+  .seg:hover { border-color: var(--borders-high-contrast); }
+  .seg[aria-pressed="true"] { background: var(--primary-base); color: var(--foreground-inverted); }
+  .tree { list-style: none; margin: 0; padding: 0; font-family: var(--font-mono); font-size: 20px; }
+  .tree li { padding: 4px 0; position: relative; display: flex; gap: var(--space-3); align-items: baseline; }
+  .tree li .name { margin-left: calc(var(--d) * 28px); }
+  .tree li .lvl { font-family: var(--font-sans); font-size: 15px; color: var(--foreground-muted); min-width: 110px; text-align: right; order: -1; }
+  .tree li.on .name { color: var(--primary-base); font-weight: 600; }
+  .tree li .name::before { content: "└ "; color: var(--borders-high-contrast); }
+  .tree li:first-child .name::before { content: ""; }
+  .level-card h3 { margin-bottom: var(--space-2); }
+  .level-card .ex { margin-top: var(--space-3); display: flex; gap: var(--space-2); flex-wrap: wrap; }
+  .level-card .ex code { background: var(--background-mid-tone); padding: 2px 8px; border-radius: 6px; font-size: 17px; }
+  .rules { margin: 0; padding-left: 1.2em; font-size: 19px; }
+  .rules li + li { margin-top: 6px; }
+
+  /* Passo 2: construtor */
+  .challenge { display: flex; justify-content: space-between; align-items: center; gap: var(--space-4); flex-wrap: wrap; margin-bottom: var(--space-4); }
+  .challenge .ask { font-size: 24px; font-weight: 600; color: var(--foreground-high-contrast); }
+  .live-topic { font-family: var(--font-mono); font-size: clamp(20px, 2vw, 28px); padding: var(--space-4) var(--space-5); background: var(--surface-strong); color: var(--foreground-inverted); border-radius: var(--radius-container); corner-shape: squircle; min-height: 76px; word-break: break-all; }
+  .live-topic .sep { color: var(--primary-focus); font-weight: 700; padding: 0 2px; }
+  .live-topic .sep.bad { color: var(--negative-line); text-decoration: underline wavy; }
+  .live-topic .part.bad { color: var(--negative-line); text-decoration: underline wavy var(--negative-line); text-underline-offset: 6px; }
+  .live-topic .part.empty { opacity: 0.45; }
+  .slots { display: grid; grid-template-columns: repeat(6, 1fr); gap: var(--space-3); margin: var(--space-5) 0 var(--space-4); }
+  .slot label { display: block; font-size: 15px; font-weight: 700; color: var(--foreground-muted); margin-bottom: 6px; }
+  .slot input {
+    width: 100%; font: 500 16px var(--font-mono); padding: 12px 10px; color: var(--foreground-high-contrast);
+    border: 2px dashed var(--borders-high-contrast); border-radius: var(--radius-small); background: var(--background-primary);
+  }
+  .slot.active input { border-style: solid; border-color: var(--primary-base); }
+  .slot.drop input { background: var(--primary-soft); }
+  .slot input[aria-invalid="true"] { border: 2px solid var(--negative-base); background: var(--negative-soft); }
+  .slot.good input { border: 2px solid var(--positive-base); background: var(--positive-soft); }
+  .slot .err { font-size: 14px; color: var(--negative-base); margin-top: 4px; min-height: 20px; line-height: 1.3; }
+  .tray { display: flex; flex-wrap: wrap; gap: var(--space-2); padding: var(--space-4); background: var(--background-primary); border: 1px solid var(--borders-low-contrast); border-radius: var(--radius-container); }
+  .chip {
+    font: 500 18px var(--font-mono); padding: 8px 14px; border-radius: 999px; cursor: grab;
+    border: 1px solid var(--borders-high-contrast); background: var(--background-mid-tone); color: var(--foreground-high-contrast);
+  }
+  .chip:hover { background: var(--primary-soft); border-color: var(--primary-base); }
+  .chip.used { opacity: 0.35; }
+  .builder-actions { display: flex; gap: var(--space-3); align-items: center; flex-wrap: wrap; margin-top: var(--space-4); }
+  .sep-picker { display: inline-flex; gap: var(--space-2); align-items: center; }
+  .sep-picker .segmented button { font-family: var(--font-mono); min-width: 52px; }
+  .feedback { margin-top: var(--space-4); min-height: 60px; }
+  .feedback ul { margin: var(--space-2) 0 0; padding-left: 1.2em; }
+  .feedback li { margin: 4px 0; }
+  .feedback .fix { margin-left: var(--space-2); }
+
+  /* Passo 3: árvore de grupo */
+  .group-grid { display: grid; grid-template-columns: 1.25fr 1fr; gap: var(--space-5); align-items: start; }
+  .area-picker { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-bottom: var(--space-4); }
+  .notes { font-size: 17px; color: var(--foreground-muted); margin-bottom: var(--space-4); }
+  .notes strong { color: var(--foreground-base); }
+  .gt input {
+    font: 500 17px var(--font-mono); padding: 8px 10px; border-radius: var(--radius-small);
+    border: 1px solid var(--borders-high-contrast); background: var(--background-primary); color: var(--foreground-high-contrast); min-width: 0; width: 100%;
+  }
+  .gt input[aria-invalid="true"] { border: 2px solid var(--negative-base); background: var(--negative-soft); }
+  .gt .root { display: flex; align-items: center; gap: var(--space-2); font-family: var(--font-mono); font-size: 18px; margin-bottom: var(--space-3); }
+  .gt .root input { width: 220px; }
+  .gt .node { display: grid; grid-template-columns: 120px 1fr auto; gap: var(--space-2); align-items: center; margin: 6px 0; }
+  .gt .node .lvl { font-size: 14px; font-weight: 700; color: var(--foreground-muted); text-align: right; }
+  .gt .line { border-left: 3px solid var(--primary-soft-2); padding-left: var(--space-3); margin: var(--space-3) 0 0 var(--space-2); }
+  .gt .cell { border-left: 3px solid var(--background-secondary); padding-left: var(--space-3); margin: var(--space-2) 0 0 var(--space-5); }
+  .gt .metrics { margin-left: var(--space-5); }
+  .gt .issue { grid-column: 2 / 4; font-size: 14px; color: var(--negative-base); margin-top: -2px; }
+  .gt .add { font-size: 15px; padding: 6px 12px; }
+  .gt .rm { border: 0; background: transparent; cursor: pointer; font-size: 20px; color: var(--foreground-muted); padding: 4px 8px; border-radius: 8px; }
+  .gt .rm:hover { background: var(--negative-soft); color: var(--negative-base); }
+  .out { position: sticky; top: 90px; }
+  .out ol { margin: var(--space-3) 0 0; padding-left: 1.6em; max-height: 46vh; overflow: auto; }
+  .out li { font-family: var(--font-mono); font-size: 15px; word-break: break-all; margin: 4px 0; }
+  .out li.bad { color: var(--negative-base); }
+  .out li .tag { font-family: var(--font-sans); font-size: 13px; font-weight: 700; margin-left: 6px; display: inline-block; white-space: nowrap; }
+  .out .ok-tag { color: var(--positive-base); }
+  .out .miss-tag { color: var(--warning-base); }
+  .timer { font-family: var(--font-mono); font-size: 32px; font-weight: 600; color: var(--foreground-high-contrast); }
+  .timer.late { color: var(--negative-base); }
+  .compare { margin-top: var(--space-4); }
+  .compare ul { list-style: none; padding: 0; margin: var(--space-2) 0 0; }
+  .compare li { font-family: var(--font-mono); font-size: 15px; word-break: break-all; padding: 3px 0; }
+
+  @media (max-width: 1200px) {
+    .anatomy, .group-grid { grid-template-columns: 1fr; }
+    .slots { grid-template-columns: repeat(3, 1fr); }
+    .out { position: static; }
+  }
+  /* Ecrãs baixos (1280×720) / Short screens */
+  @media (max-height: 820px) {
+    .stage { padding-top: var(--space-4); padding-bottom: var(--space-3); }
+    .step-head { margin-bottom: var(--space-4) !important; }
+    .step-head .lead, .hist-head .lead { font-size: 20px; margin-top: var(--space-1); max-width: none !important; }
+    h2 { font-size: clamp(28px, 2.8vw, 40px); }
+    h3 { font-size: 22px; }
+    .card, .panel { padding: var(--space-4); }
+    .callout { padding-top: var(--space-3); padding-bottom: var(--space-3); }
+    .anatomy { gap: var(--space-5); }
+    .seg-topic { font-size: 24px; margin-bottom: var(--space-3); }
+    .tree { font-size: 18px; }
+    .tree li { padding: 1px 0; }
+    .rules { font-size: 16px; }
+    .rules li + li { margin-top: 0; }
+    .level-card .ex { margin-top: var(--space-2); }
+    .challenge { margin-bottom: var(--space-1); }
+    .challenge .ask { font-size: 21px; }
+    .live-topic { font-size: 21px; min-height: 0; padding: 6px var(--space-4); }
+    .slots { margin: var(--space-3) 0 var(--space-1); }
+    .slots > .slot { min-width: 0; }
+    .slot label { margin-bottom: 0; font-size: 14px; }
+    .slot input { padding: 8px 10px; }
+    .slot .err { min-height: 16px; margin-top: 1px; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .tray { padding: 6px var(--space-3); gap: 6px; }
+    .chip { font-size: 15px; padding: 4px 12px; }
+    .builder-actions { margin-top: var(--space-2); }
+    .builder-actions .btn, .sep-picker .segmented button { padding-top: 6px; padding-bottom: 6px; }
+    .feedback { margin-top: var(--space-2); min-height: 0; }
+    .feedback ul { max-height: 40px; overflow: auto; margin-top: var(--space-1); }
+    .feedback li { margin: 0 0 2px; }
+    .group-grid > .panel { max-height: calc(100vh - 330px); overflow: auto; }
+    .area-picker { margin-bottom: var(--space-3); }
+    .notes { font-size: 16px; margin-bottom: var(--space-3); }
+    .gt .node { margin: 3px 0; }
+    .gt input { padding: 5px 10px; font-size: 16px; }
+    .out { position: static; }
+    .out ol { max-height: none; }
+    .timer { font-size: 26px; }
+  }
+  /* fim: ecrãs baixos */
+</style>
+</head>
+<body data-prev="slides-2.html#passo-10" data-prev-label="Slides do Bloco 2" data-next="slides-3.html" data-next-label="Bloco 3">
+<a class="skip" href="#conteudo">Saltar para o conteúdo</a>
+<header class="topbar">
+  <a href="index.html"><img class="logo" src="../assets/logo/coreflux-horizontal-dark.png" alt="Coreflux"></a>
+  <span class="block-label">Atividade do Bloco 2</span>
+  <nav class="activity-nav" aria-label="Atividades da manhã">
+    <a href="index.html">O dia</a>
+    <a href="bloco-1-silos.html"><span class="num">1</span>Silos</a>
+    <a href="bloco-2-arvore-uns.html" aria-current="page"><span class="num">2</span>Árvore UNS</a>
+    <a href="bloco-3-fonte-unica.html"><span class="num">3</span>Fonte única</a>
+    <a href="bloco-4b-agora-e-memoria.html"><span class="num">4b</span>Agora e memória</a>
+  </nav>
+  <a class="lang-switch" href="../en/bloco-2-arvore-uns.html" hreflang="en" lang="en" title="English version">EN</a>
+  <button type="button" class="theme-toggle" aria-pressed="false" aria-label="Mudar para tema escuro" title="Mudar para tema escuro"></button>
+</header>
+
+<main id="conteudo">
+  <div class="stage">
+
+    <!-- Passo 1 -->
+    <section class="step" data-title="Um endereço para cada dado">
+      <div class="step-head">
+        <div class="eyebrow">Bloco 2: Construir a árvore UNS</div>
+        <h2>Um endereço para cada dado</h2>
+        <p class="lead">O UNS (namespace unificado) é uma árvore de nomes. Cada dado tem uma morada, do geral para o particular, como numa carta. Os níveis vêm da norma ISA-95.</p>
+      </div>
+
+      <div class="anatomy">
+        <div>
+          <div class="seg-topic" id="segTopic" role="group" aria-label="Níveis do tópico de exemplo"></div>
+          <ul class="tree" id="segTree" aria-hidden="true"></ul>
+        </div>
+        <div class="stack">
+          <div class="card level-card" id="levelCard" aria-live="polite"></div>
+          <div class="panel">
+            <h4>Regras da casa</h4>
+            <ul class="rules">
+              <li>Tudo em minúsculas.</li>
+              <li>Sem espaços: usa <code>_</code> para juntar palavras.</li>
+              <li>Sem acentos, sem ç, sem °.</li>
+              <li>A <code>/</code> separa níveis, e só isso.</li>
+              <li>A unidade vai no fim da métrica: <code>_mm_s</code>, <code>_c</code>, <code>_kn</code>.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Passo 2 -->
+    <section class="step" data-title="Monta o tópico">
+      <div class="step-head" style="margin-bottom:var(--space-4)">
+        <div class="eyebrow">Bloco 2: Construir a árvore UNS</div>
+        <h2>Monta o tópico</h2>
+        <p class="lead">Clica numa peça para a pôr no nível ativo, ou arrasta-a. Também podes escrever. Algumas peças têm armadilhas.</p>
+      </div>
+
+      <div class="challenge">
+        <p class="ask" id="ask"></p>
+        <span class="pill primary" id="roundLabel"></span>
+      </div>
+
+      <div class="live-topic" id="liveTopic" aria-live="polite"></div>
+
+      <div class="slots" id="slots"></div>
+
+      <div class="tray" id="tray" aria-label="Peças disponíveis"></div>
+
+      <div class="builder-actions">
+        <div class="sep-picker">
+          <span class="hint">Separador:</span>
+          <div class="segmented" id="sepPicker" role="group" aria-label="Separador entre níveis">
+            <button type="button" data-sep="/" aria-pressed="true">/</button>
+            <button type="button" data-sep="." aria-pressed="false">.</button>
+            <button type="button" data-sep="-" aria-pressed="false">-</button>
+            <button type="button" data-sep="\" aria-pressed="false">\</button>
+          </div>
+        </div>
+        <span style="flex:1"></span>
+        <button type="button" class="btn ghost" id="clearBtn">Limpar</button>
+        <button type="button" class="btn primary" id="checkBtn">Verificar tópico</button>
+        <button type="button" class="btn" id="nextRound" hidden>Próximo desafio →</button>
+      </div>
+
+      <div class="feedback" id="feedback" aria-live="polite"></div>
+    </section>
+
+    <!-- Passo 3 -->
+    <section class="step" data-title="Exercício de grupo: a árvore de uma área">
+      <div class="step-head" style="margin-bottom:var(--space-4)">
+        <div class="eyebrow">Bloco 2: Exercício de grupo</div>
+        <h2>A árvore de uma área da fábrica</h2>
+        <p class="lead">Cada grupo escolhe uma área e transforma as notas do chão de fábrica numa árvore. Dez minutos. No fim, comparem com a árvore que o simulador usa.</p>
+      </div>
+
+      <div class="group-grid">
+        <div class="panel">
+          <div class="area-picker" id="areaPicker" role="group" aria-label="Escolher área"></div>
+          <p class="notes" id="areaNotes"></p>
+          <div class="gt" id="groupTree"></div>
+        </div>
+
+        <div class="panel out">
+          <div class="row" style="justify-content:space-between">
+            <h4>Tópicos do grupo</h4>
+            <div class="row">
+              <span class="timer" id="timer" aria-live="off">10:00</span>
+              <button type="button" class="btn small" id="timerBtn">Iniciar</button>
+              <button type="button" class="btn small ghost" id="timerReset">Repor</button>
+            </div>
+          </div>
+          <p class="hint" id="groupStats"></p>
+          <ol id="groupTopics"></ol>
+          <div class="row" style="margin-top:var(--space-4)">
+            <button type="button" class="btn primary small" id="compareBtn">Comparar com a formação</button>
+            <button type="button" class="btn small" id="copyBtn">Copiar tópicos</button>
+            <button type="button" class="btn small ghost" id="groupReset">Recomeçar área</button>
+          </div>
+          <div class="compare" id="compare" aria-live="polite"></div>
+        </div>
+      </div>
+    </section>
+
+  </div>
+</main>
+
+<script src="../assets/shared.js"></script>
+<script src="../assets/deck.js"></script>
+<script>
+(function () {
+  'use strict';
+  var U = window.UNS;
+  var LEVELS = U.LEVELS;
+  function $(id) { return document.getElementById(id); }
+
+  // =========================================================
+  // Passo 1: anatomia de um tópico
+  // =========================================================
+  var example = ['afia', 'aveiro', 'stamping', 'line_01', 'prensa_01', 'vibracao_mm_s'];
+  var levelInfo = [
+    { title: 'Empresa', text: 'Quem é dono de tudo o que está por baixo. Igual em todos os tópicos.', ex: ['afia'] },
+    { title: 'Fábrica', text: 'O local. Uma empresa pode ter várias fábricas, cada uma com o seu ramo.', ex: ['aveiro', 'porto', 'setubal'] },
+    { title: 'Área', text: 'Uma zona da fábrica com um processo. Na formação usamos os nomes em inglês, sempre iguais.', ex: ['stamping', 'body_shop', 'paint', 'assembly', 'utilities'] },
+    { title: 'Linha', text: 'Uma linha de produção dentro da área. Numera com dois dígitos para ordenar bem.', ex: ['line_01', 'line_02', 'site'] },
+    { title: 'Equipamento', text: 'A máquina ou o posto de trabalho. Na ISA-95 chama-se célula de trabalho.', ex: ['prensa_01', 'celula_soldadura_03', 'forno_cura_01'] },
+    { title: 'Métrica', text: 'O que se mede, com a unidade no fim do nome. É aqui que fica o valor.', ex: ['vibracao_mm_s', 'temp_oleo_c', 'corrente_ka'] }
+  ];
+  var selected = 5;
+  function renderAnatomy() {
+    $('segTopic').innerHTML = example.map(function (s, i) {
+      return (i ? '<span class="sep" aria-hidden="true">/</span>' : '') +
+        '<button type="button" class="seg" data-seg="' + i + '" aria-pressed="' + (i === selected) + '">' + s + '</button>';
+    }).join('');
+    $('segTree').innerHTML = example.map(function (s, i) {
+      return '<li style="--d:' + i + '" class="' + (i === selected ? 'on' : '') + '"><span class="name">' + s + '</span><span class="lvl">' + levelInfo[i].title + '</span></li>';
+    }).join('');
+    var l = levelInfo[selected];
+    $('levelCard').innerHTML = '<div class="eyebrow">Nível ' + (selected + 1) + ' de 6</div><h3>' + l.title + '</h3><p>' + l.text + '</p>' +
+      '<div class="ex">' + l.ex.map(function (e) { return '<code>' + e + '</code>'; }).join('') + '</div>';
+  }
+  $('segTopic').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-seg]');
+    if (!b) return;
+    selected = Number(b.getAttribute('data-seg'));
+    renderAnatomy();
+    $('segTopic').querySelector('[data-seg="' + selected + '"]').focus();
+  });
+  renderAnatomy();
+
+  // =========================================================
+  // Passo 2: construtor com desafios
+  // =========================================================
+  var rounds = [
+    { ask: 'A vibração da prensa 1, na estampagem, linha 1.',
+      expected: ['afia', 'aveiro', 'stamping', 'line_01', 'prensa_01', 'vibracao_mm_s'],
+      chips: ['vibração mm/s', 'aveiro', 'Prensa-01', 'stamping', 'AFIA', 'line_01', 'Aveiro Plant', 'prensa_01', 'linha 01', 'afia', 'vibracao_mm_s', 'Estampagem'] },
+    { ask: 'A corrente da célula de soldadura 3, na carroçaria (body_shop), linha 1.',
+      expected: ['afia', 'aveiro', 'body_shop', 'line_01', 'celula_soldadura_03', 'corrente_ka'],
+      chips: ['Body Shop', 'corrente_ka', 'afia', 'line.01', 'Célula Soldadura 3', 'aveiro', 'tempo_ciclo_s', 'body_shop', 'celula_soldadura_03', 'corrente kA', 'line_01'] },
+    { ask: 'A temperatura da zona 1 do forno de cura, na pintura, linha 1.',
+      expected: ['afia', 'aveiro', 'paint', 'line_01', 'forno_cura_01', 'temp_zona1_c'],
+      chips: ['temp zona1 °C', 'paint', 'Forno_Cura_01', 'aveiro', 'humidade_pct', 'line_01', 'afia', 'Pintura', 'forno_cura_01', 'temp_zona1_c'] }
+  ];
+
+  // Vocabulário conhecido: nome limpo -> nível, para apanhar peças no nível errado
+  var vocab = {};
+  var vocabSeed = [
+    ['afia'], ['aveiro', 'aveiro_plant', 'porto'],
+    ['stamping', 'estampagem', 'body_shop', 'paint', 'pintura', 'assembly', 'utilities'],
+    ['line_01', 'linha_01', 'line_02', 'site'],
+    ['prensa_01', 'celula_soldadura_03', 'celula_soldadura_3', 'forno_cura_01', 'estacao_aperto_05', 'energia_ar', 'visao_01'],
+    ['vibracao_mm_s', 'temp_oleo_c', 'corrente_ka', 'tempo_ciclo_s', 'temp_zona1_c', 'humidade_pct', 'tonelagem_kn', 'estado', 'contador_golpes', 'pecas_boas', 'pecas_rejeitadas']
+  ];
+  vocabSeed.forEach(function (names, lvl) { names.forEach(function (n) { vocab[n] = lvl; }); });
+
+  var round = 0;
+  var values = ['', '', '', '', '', ''];
+  var sep = '/';
+  var active = 0;
+  var checked = false;
+
+  // Slots
+  $('slots').innerHTML = LEVELS.map(function (l, i) {
+    return '<div class="slot" data-slot="' + i + '">' +
+      '<label for="slot' + i + '">' + (i + 1) + ' · ' + l.label + '</label>' +
+      '<input id="slot' + i + '" autocomplete="off" spellcheck="false" aria-describedby="err' + i + '">' +
+      '<div class="err" id="err' + i + '"></div></div>';
+  }).join('');
+  var inputs = Array.prototype.slice.call(document.querySelectorAll('.slot input'));
+  var slotEls = Array.prototype.slice.call(document.querySelectorAll('.slot'));
+
+  inputs.forEach(function (inp, i) {
+    inp.addEventListener('focus', function () { setActive(i); });
+    inp.addEventListener('input', function () { values[i] = inp.value; update(); });
+    inp.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') { e.preventDefault(); check(); }
+    });
+    var slot = slotEls[i];
+    slot.addEventListener('dragover', function (e) { e.preventDefault(); slot.classList.add('drop'); });
+    slot.addEventListener('dragleave', function () { slot.classList.remove('drop'); });
+    slot.addEventListener('drop', function (e) {
+      e.preventDefault();
+      slot.classList.remove('drop');
+      var t = e.dataTransfer.getData('text/plain');
+      if (t) place(t, i);
+    });
+  });
+
+  function setActive(i) {
+    active = i;
+    slotEls.forEach(function (s, k) { s.classList.toggle('active', k === i); });
+  }
+
+  function place(text, i) {
+    if (i == null) i = active;
+    values[i] = text;
+    inputs[i].value = text;
+    // Passa para o próximo nível vazio
+    var next = values.findIndex(function (v, k) { return k > i && !v; });
+    if (next < 0) next = values.findIndex(function (v) { return !v; });
+    setActive(next < 0 ? i : next);
+    update();
+  }
+
+  function renderTray() {
+    var r = rounds[round];
+    $('ask').textContent = r.ask;
+    $('roundLabel').textContent = 'Desafio ' + (round + 1) + ' de ' + rounds.length;
+    $('tray').innerHTML = r.chips.map(function (c) {
+      return '<button type="button" class="chip" draggable="true" data-chip="' + U.escapeHtml(c) + '">' + U.escapeHtml(c) + '</button>';
+    }).join('');
+  }
+  $('tray').addEventListener('click', function (e) {
+    var c = e.target.closest('[data-chip]');
+    if (c) place(c.getAttribute('data-chip'));
+  });
+  $('tray').addEventListener('dragstart', function (e) {
+    var c = e.target.closest('[data-chip]');
+    if (c) e.dataTransfer.setData('text/plain', c.getAttribute('data-chip'));
+  });
+
+  Array.prototype.forEach.call(document.querySelectorAll('[data-sep]'), function (b) {
+    b.addEventListener('click', function () {
+      sep = b.getAttribute('data-sep');
+      Array.prototype.forEach.call(document.querySelectorAll('[data-sep]'), function (o) { o.setAttribute('aria-pressed', String(o === b)); });
+      update();
+    });
+  });
+
+  function slotIssues(i) {
+    var list = U.nameIssues(values[i]);
+    var clean = U.slug(values[i]);
+    if (values[i] && vocab.hasOwnProperty(clean) && vocab[clean] !== i) {
+      list.push({ code: 'level', text: 'Parece ' + article(vocab[clean]) + ', não ' + article(i) + '.' });
+    }
+    return list;
+  }
+  function article(lvl) {
+    return ['a empresa', 'a fábrica', 'uma área', 'uma linha', 'um equipamento', 'uma métrica'][lvl];
+  }
+
+  function update() {
+    // Tópico ao vivo
+    var html = values.map(function (v, i) {
+      var cls = 'part';
+      if (!v) cls += ' empty';
+      else if (checked && slotIssues(i).length) cls += ' bad';
+      return '<span class="' + cls + '">' + U.escapeHtml(v || LEVELS[i].label.toLowerCase()) + '</span>';
+    }).join('<span class="sep' + (checked && sep !== '/' ? ' bad' : '') + '">' + U.escapeHtml(sep) + '</span>');
+    $('liveTopic').innerHTML = html;
+    Array.prototype.forEach.call(document.querySelectorAll('.chip'), function (c) {
+      c.classList.toggle('used', values.indexOf(c.getAttribute('data-chip')) >= 0);
+    });
+    if (checked) check(true);
+  }
+
+  function check(silent) {
+    checked = true;
+    var problems = [];
+    values.forEach(function (v, i) {
+      var iss = slotIssues(i);
+      inputs[i].setAttribute('aria-invalid', iss.length ? 'true' : 'false');
+      slotEls[i].classList.toggle('good', !iss.length);
+      $('err' + i).textContent = iss.length ? iss[0].text : '';
+      iss.forEach(function (x) { problems.push({ slot: i, issue: x }); });
+    });
+    if (sep !== '/') problems.push({ slot: -1, issue: { code: 'sepsel', text: 'O separador entre níveis no MQTT é a /. Com «' + sep + '» o broker vê um nome só, sem árvore.' } });
+
+    // Pinta a barra ao vivo sem voltar a chamar check
+    var parts = $('liveTopic').querySelectorAll('.part');
+    values.forEach(function (v, i) { if (parts[i]) parts[i].classList.toggle('bad', !!v && slotIssues(i).length > 0); });
+    Array.prototype.forEach.call($('liveTopic').querySelectorAll('.sep'), function (s) { s.classList.toggle('bad', sep !== '/'); });
+
+    var fb = $('feedback');
+    var r = rounds[round];
+    if (problems.length) {
+      fb.className = 'feedback callout';
+      fb.style.borderColor = 'var(--negative-base)';
+      fb.style.background = 'var(--negative-soft)';
+      // Uma linha por nível, com todos os problemas desse nível e uma sugestão
+      var bySlot = {};
+      problems.forEach(function (p) { (bySlot[p.slot] = bySlot[p.slot] || []).push(p.issue); });
+      var order = Object.keys(bySlot).map(Number).sort(function (a, b) { return (a < 0 ? 99 : a) - (b < 0 ? 99 : b); });
+      fb.innerHTML = '<strong>' + order.length + (order.length === 1 ? ' coisa a corrigir' : ' coisas a corrigir') + '.</strong> Corrige e verifica outra vez.<ul>' +
+        order.map(function (slot) {
+          var issues = bySlot[slot];
+          var where = slot >= 0 ? LEVELS[slot].label + ': ' : 'Separador: ';
+          var fix = '';
+          if (slot >= 0) {
+            var s = U.slug(values[slot]);
+            if (s && s !== values[slot]) fix = '<button type="button" class="btn small fix" data-fix="' + slot + '" data-val="' + s + '">Usar ' + s + '</button>';
+          } else {
+            fix = '<button type="button" class="btn small fix" data-fixsep="1">Usar /</button>';
+          }
+          return '<li>' + where + issues.map(function (x) { return U.escapeHtml(x.text); }).join(' ') + fix + '</li>';
+        }).join('') + '</ul>';
+      $('nextRound').hidden = true;
+      if (!silent) window.Deck.announce(problems.length + ' problemas no tópico.');
+      return;
+    }
+    fb.style.borderColor = '';
+    fb.style.background = '';
+    var diff = values.findIndex(function (v, i) { return v !== r.expected[i]; });
+    if (diff >= 0) {
+      fb.className = 'feedback callout info';
+      var synonyms = { linha_01: 'line_01', estampagem: 'stamping', pintura: 'paint', aveiro_plant: 'aveiro', celula_soldadura_3: 'celula_soldadura_03' };
+      if (synonyms[values[diff]] === r.expected[diff]) {
+        fb.innerHTML = '<strong>Bem escrito.</strong> Mas na árvore da formação este nível chama-se <code>' + r.expected[diff] + '</code>. Não há nome certo ou errado: há o nome que toda a fábrica combinou usar.';
+      } else {
+        fb.innerHTML = '<strong>Bem escrito.</strong> Mas não é o dado pedido: revê o nível ' + LEVELS[diff].label.toLowerCase() + '.';
+      }
+      $('nextRound').hidden = true;
+      return;
+    }
+    fb.className = 'feedback callout ok';
+    fb.innerHTML = '<strong>Tópico válido.</strong> <span class="topic">' + U.topicHtml(values) + '</span> já pode ser publicado no broker.' +
+      (round === rounds.length - 1 ? ' Fizeste os três desafios. Segue para o exercício de grupo.' : '');
+    $('nextRound').hidden = round === rounds.length - 1;
+    if (!silent) window.Deck.announce('Tópico válido.');
+  }
+
+  $('feedback').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-fix]');
+    if (b) {
+      var i = Number(b.getAttribute('data-fix'));
+      values[i] = b.getAttribute('data-val');
+      inputs[i].value = values[i];
+      update();
+      inputs[i].focus();
+      return;
+    }
+    if (e.target.closest('[data-fixsep]')) document.querySelector('[data-sep="/"]').click();
+  });
+  $('checkBtn').addEventListener('click', function () { check(); });
+  $('clearBtn').addEventListener('click', resetBuilder);
+  $('nextRound').addEventListener('click', function () { round = Math.min(rounds.length - 1, round + 1); resetBuilder(); renderTray(); inputs[0].focus(); });
+
+  function resetBuilder() {
+    values = ['', '', '', '', '', ''];
+    checked = false;
+    inputs.forEach(function (inp, i) { inp.value = ''; inp.removeAttribute('aria-invalid'); slotEls[i].classList.remove('good'); $('err' + i).textContent = ''; });
+    $('feedback').className = 'feedback';
+    $('feedback').style.borderColor = '';
+    $('feedback').style.background = '';
+    $('feedback').innerHTML = '';
+    $('nextRound').hidden = true;
+    setActive(0);
+    update();
+  }
+  renderTray();
+  resetBuilder();
+
+  // =========================================================
+  // Passo 3: árvore de grupo
+  // =========================================================
+  var areas = {
+    stamping: {
+      label: 'Estampagem',
+      notes: 'Prensa 1 da linha 1: vibração (mm/s), temperatura do óleo (°C), tonelagem (kN), estado, contador de golpes, peças boas, peças rejeitadas.',
+      ref: [['line_01', 'prensa_01', ['estado', 'contador_golpes', 'tonelagem_kn', 'temp_oleo_c', 'vibracao_mm_s', 'pecas_boas', 'pecas_rejeitadas']]]
+    },
+    body_shop: {
+      label: 'Carroçaria',
+      notes: 'Célula de soldadura 3 da linha 1: pontos de soldadura, corrente (kA), tempo de ciclo (s), desgaste do elétrodo (%), código de alarme.',
+      ref: [['line_01', 'celula_soldadura_03', ['pontos_soldadura', 'corrente_ka', 'tempo_ciclo_s', 'desgaste_eletrodo_pct', 'alarme']]]
+    },
+    paint: {
+      label: 'Pintura',
+      notes: 'Forno de cura 1 da linha 1: temperatura da zona 1 e da zona 2 (°C), humidade (%), espessura do verniz (µm), setpoint de temperatura (°C).',
+      ref: [['line_01', 'forno_cura_01', ['temp_zona1_c', 'temp_zona2_c', 'humidade_pct', 'espessura_verniz_um', 'setpoint_temp_c']]]
+    },
+    assembly: {
+      label: 'Montagem',
+      notes: 'Linha 1: estação de aperto 5 com binário (N·m), ângulo (graus), resultado OK ou NOK e VIN do carro. Câmara de visão 1 com o resultado da inspeção.',
+      ref: [['line_01', 'estacao_aperto_05', ['binario_nm', 'angulo_graus', 'resultado', 'vin']], ['line_01', 'visao_01', ['inspection']]]
+    },
+    utilities: {
+      label: 'Utilidades',
+      notes: 'Ar comprimido e energia da fábrica inteira (não há linha: usa site). Potência (kW), energia (kWh), pressão (bar), carga do compressor (%).',
+      ref: [['site', 'energia_ar', ['potencia_kw', 'energia_kwh', 'pressao_bar', 'carga_pct']]]
+    },
+    livre: {
+      label: 'A nossa fábrica',
+      notes: 'Pensem numa área da vossa fábrica. Que máquinas tem? O que gostavam de medir? Escrevam a árvore como se fosse para amanhã.',
+      ref: null
+    }
+  };
+  var areaKey = 'stamping';
+  var tree;
+  function blankTree(key) {
+    return { area: key === 'livre' ? '' : key, lines: [{ name: '', cells: [{ name: '', metrics: [''] }] }] };
+  }
+  tree = blankTree(areaKey);
+
+  $('areaPicker').innerHTML = Object.keys(areas).map(function (k) {
+    return '<button type="button" class="btn small" data-area="' + k + '" aria-pressed="' + (k === areaKey) + '">' + areas[k].label + '</button>';
+  }).join('');
+  $('areaPicker').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-area]');
+    if (!b) return;
+    areaKey = b.getAttribute('data-area');
+    Array.prototype.forEach.call($('areaPicker').children, function (o) { o.setAttribute('aria-pressed', String(o === b)); o.classList.toggle('primary', o === b); });
+    tree = blankTree(areaKey);
+    compared = false;
+    $('compareBtn').textContent = 'Comparar com a formação';
+    $('compare').innerHTML = '';
+    renderTree();
+  });
+  $('areaPicker').querySelector('[data-area="stamping"]').classList.add('primary');
+
+  function inputHtml(path, value, label, placeholder) {
+    var iss = value ? U.nameIssues(value) : [];
+    return '<input data-path="' + path + '" value="' + U.escapeHtml(value) + '" placeholder="' + placeholder + '" aria-label="' + label + '" spellcheck="false" autocomplete="off"' + (iss.length ? ' aria-invalid="true"' : '') + '>';
+  }
+  function issueHtml(value) {
+    var iss = value ? U.nameIssues(value) : [];
+    return '<div class="issue" data-issue>' + (iss.length ? U.escapeHtml(iss[0].text) : '') + '</div>';
+  }
+
+  function renderTree() {
+    $('areaNotes').innerHTML = '<strong>Notas do chão de fábrica.</strong> ' + U.escapeHtml(areas[areaKey].notes);
+    var h = '<div class="root"><span>afia/aveiro/</span>' + inputHtml('area', tree.area, 'Nome da área', 'area') + '</div>' + issueHtml(tree.area);
+    tree.lines.forEach(function (ln, li) {
+      h += '<div class="line"><div class="node"><span class="lvl">Linha</span>' + inputHtml('l' + li, ln.name, 'Linha ' + (li + 1), 'line_01') +
+        '<button type="button" class="rm" data-rm="l' + li + '" aria-label="Remover linha ' + (li + 1) + '">×</button>' + issueHtml(ln.name) + '</div>';
+      ln.cells.forEach(function (c, ci) {
+        h += '<div class="cell"><div class="node"><span class="lvl">Equipamento</span>' + inputHtml('l' + li + 'c' + ci, c.name, 'Equipamento ' + (ci + 1) + ' da linha ' + (li + 1), 'prensa_01') +
+          '<button type="button" class="rm" data-rm="l' + li + 'c' + ci + '" aria-label="Remover equipamento">×</button>' + issueHtml(c.name) + '</div><div class="metrics">';
+        c.metrics.forEach(function (m, mi) {
+          h += '<div class="node"><span class="lvl">Métrica</span>' + inputHtml('l' + li + 'c' + ci + 'm' + mi, m, 'Métrica ' + (mi + 1), 'vibracao_mm_s') +
+            '<button type="button" class="rm" data-rm="l' + li + 'c' + ci + 'm' + mi + '" aria-label="Remover métrica">×</button>' + issueHtml(m) + '</div>';
+        });
+        h += '<button type="button" class="btn ghost add" data-add="m" data-l="' + li + '" data-c="' + ci + '">+ métrica</button></div></div>';
+      });
+      h += '<button type="button" class="btn ghost add" data-add="c" data-l="' + li + '">+ equipamento</button></div>';
+    });
+    h += '<div style="margin-top:var(--space-3)"><button type="button" class="btn small add" data-add="l">+ linha</button></div>';
+    $('groupTree').innerHTML = h;
+    renderGroupTopics();
+  }
+
+  function parsePath(p) {
+    var m = /^l(\d+)(?:c(\d+))?(?:m(\d+))?$/.exec(p);
+    return m ? { l: +m[1], c: m[2] != null ? +m[2] : null, m: m[3] != null ? +m[3] : null } : null;
+  }
+
+  $('groupTree').addEventListener('input', function (e) {
+    var inp = e.target.closest('[data-path]');
+    if (!inp) return;
+    var p = inp.getAttribute('data-path');
+    var v = inp.value;
+    if (p === 'area') tree.area = v;
+    else {
+      var q = parsePath(p);
+      if (q.m != null) tree.lines[q.l].cells[q.c].metrics[q.m] = v;
+      else if (q.c != null) tree.lines[q.l].cells[q.c].name = v;
+      else tree.lines[q.l].name = v;
+    }
+    var iss = v ? U.nameIssues(v) : [];
+    if (iss.length) inp.setAttribute('aria-invalid', 'true'); else inp.removeAttribute('aria-invalid');
+    var node = inp.parentNode;
+    var issEl = node.querySelector('[data-issue]') || (node.nextElementSibling && node.nextElementSibling.matches('[data-issue]') ? node.nextElementSibling : null);
+    if (issEl) issEl.textContent = iss.length ? iss[0].text : '';
+    renderGroupTopics();
+  });
+
+  $('groupTree').addEventListener('click', function (e) {
+    var add = e.target.closest('[data-add]');
+    var rm = e.target.closest('[data-rm]');
+    var focusPath = null;
+    if (add) {
+      var kind = add.getAttribute('data-add');
+      var l = +add.getAttribute('data-l');
+      var c = +add.getAttribute('data-c');
+      if (kind === 'l') { tree.lines.push({ name: '', cells: [{ name: '', metrics: [''] }] }); focusPath = 'l' + (tree.lines.length - 1); }
+      if (kind === 'c') { tree.lines[l].cells.push({ name: '', metrics: [''] }); focusPath = 'l' + l + 'c' + (tree.lines[l].cells.length - 1); }
+      if (kind === 'm') { tree.lines[l].cells[c].metrics.push(''); focusPath = 'l' + l + 'c' + c + 'm' + (tree.lines[l].cells[c].metrics.length - 1); }
+    } else if (rm) {
+      var q = parsePath(rm.getAttribute('data-rm'));
+      if (q.m != null) tree.lines[q.l].cells[q.c].metrics.splice(q.m, 1);
+      else if (q.c != null) tree.lines[q.l].cells.splice(q.c, 1);
+      else tree.lines.splice(q.l, 1);
+    } else return;
+    renderTree();
+    if (focusPath) { var f = $('groupTree').querySelector('[data-path="' + focusPath + '"]'); if (f) f.focus(); }
+  });
+
+  // Enter num campo de métrica acrescenta outra métrica
+  $('groupTree').addEventListener('keydown', function (e) {
+    if (e.key !== 'Enter') return;
+    var inp = e.target.closest('[data-path]');
+    if (!inp) return;
+    var q = parsePath(inp.getAttribute('data-path'));
+    if (q && q.m != null) {
+      e.preventDefault();
+      var btn = inp.closest('.metrics').querySelector('[data-add="m"]');
+      if (btn) btn.click();
+    }
+  });
+
+  function groupTopics() {
+    var out = [];
+    tree.lines.forEach(function (ln) {
+      ln.cells.forEach(function (c) {
+        c.metrics.forEach(function (m) {
+          if (!ln.name && !c.name && !m) return;
+          var segs = ['afia', 'aveiro', tree.area, ln.name, c.name, m];
+          var bad = segs.some(function (s) { return U.nameIssues(s).length; });
+          out.push({ segs: segs, text: segs.join('/'), bad: bad });
+        });
+      });
+    });
+    return out;
+  }
+
+  function refTopics() {
+    var a = areas[areaKey];
+    if (!a.ref) return null;
+    var out = [];
+    a.ref.forEach(function (r) { r[2].forEach(function (m) { out.push(['afia', 'aveiro', areaKey, r[0], r[1], m].join('/')); }); });
+    return out;
+  }
+
+  var compared = false;
+  function renderGroupTopics() {
+    var t = groupTopics();
+    var ok = t.filter(function (x) { return !x.bad; }).length;
+    var ref = compared ? refTopics() : null;
+    $('groupStats').textContent = t.length ? ok + ' válidos de ' + t.length + (t.length - ok ? '. Os que estão a vermelho têm erros de nome.' : '.') : 'Ainda sem tópicos. Comecem pela linha e pelo equipamento.';
+    $('groupTopics').innerHTML = t.map(function (x) {
+      var tag = '';
+      if (ref) tag = ref.indexOf(x.text) >= 0 ? '<span class="tag ok-tag">igual à formação</span>' : '<span class="tag miss-tag">diferente</span>';
+      return '<li class="' + (x.bad ? 'bad' : '') + '">' + U.escapeHtml(x.text) + tag + '</li>';
+    }).join('');
+    if (compared) renderCompare();
+  }
+
+  function renderCompare() {
+    var ref = refTopics();
+    var box = $('compare');
+    if (!ref) {
+      box.innerHTML = '<div class="callout info">Não há uma árvore de referência para a vossa fábrica. Mostrem-na à sala: alguém consegue adivinhar o que cada tópico mede só pelo nome?</div>';
+      return;
+    }
+    var mine = groupTopics().map(function (x) { return x.text; });
+    var hit = ref.filter(function (r) { return mine.indexOf(r) >= 0; }).length;
+    box.innerHTML = '<div class="callout ' + (hit === ref.length ? 'ok' : 'info') + '"><strong>' + hit + ' de ' + ref.length + ' tópicos iguais aos do simulador.</strong> Diferente não quer dizer errado: o importante é a equipa toda usar os mesmos nomes.' +
+      '<ul>' + ref.map(function (r) { return '<li>' + (mine.indexOf(r) >= 0 ? '✓ ' : '○ ') + U.escapeHtml(r) + '</li>'; }).join('') + '</ul></div>';
+  }
+
+  $('compareBtn').addEventListener('click', function () {
+    compared = !compared;
+    $('compareBtn').textContent = compared ? 'Esconder comparação' : 'Comparar com a formação';
+    if (!compared) $('compare').innerHTML = '';
+    renderGroupTopics();
+  });
+  $('groupReset').addEventListener('click', function () { tree = blankTree(areaKey); renderTree(); });
+  $('copyBtn').addEventListener('click', function () {
+    var txt = groupTopics().filter(function (x) { return !x.bad; }).map(function (x) { return x.text; }).join('\n');
+    var done = function () { $('copyBtn').textContent = 'Copiado'; window.setTimeout(function () { $('copyBtn').textContent = 'Copiar tópicos'; }, 1600); };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(done, fallback);
+    else fallback();
+    function fallback() {
+      var ta = document.createElement('textarea');
+      ta.value = txt; document.body.appendChild(ta); ta.select();
+      try { document.execCommand('copy'); done(); } catch (e) { /* sem área de transferência */ }
+      document.body.removeChild(ta);
+    }
+  });
+
+  // Cronómetro de 10 minutos
+  var total = 600, left = total, timerId = null;
+  function renderTimer() {
+    var m = Math.floor(Math.abs(left) / 60), s = Math.abs(left) % 60;
+    $('timer').textContent = (left < 0 ? '+' : '') + m + ':' + (s < 10 ? '0' : '') + s;
+    $('timer').classList.toggle('late', left <= 0);
+  }
+  $('timerBtn').addEventListener('click', function () {
+    if (timerId) { window.clearInterval(timerId); timerId = null; $('timerBtn').textContent = 'Continuar'; return; }
+    $('timerBtn').textContent = 'Pausar';
+    timerId = window.setInterval(function () {
+      left -= 1; renderTimer();
+      if (left === 0) window.Deck.announce('Acabou o tempo do exercício de grupo.');
+    }, 1000);
+  });
+  $('timerReset').addEventListener('click', function () {
+    if (timerId) window.clearInterval(timerId);
+    timerId = null; left = total; renderTimer(); $('timerBtn').textContent = 'Iniciar';
+  });
+  renderTimer();
+  renderTree();
+})();
+</script>
+<script src="../assets/theme.js"></script>
+</body>
+</html>

@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script>(function(){var t;try{t=localStorage.getItem('bot-theme')}catch(e){}if(t!=='dark'&&t!=='light'){try{t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'}catch(e){t='light'}}document.documentElement.setAttribute('data-theme',t)})()</script>
+<title>Block 7 · Activity: who signs?</title>
+<link rel="stylesheet" href="../assets/concepts.css">
+<link rel="stylesheet" href="../assets/activities.css">
+</head>
+<body data-prev="slides-7.html#step-10" data-prev-label="Block 7 slides" data-next="slides-8.html" data-next-label="Block 8">
+<a class="skip" href="#conteudo">Skip to content</a>
+<header class="topbar">
+  <a href="index.html"><img class="logo" src="../assets/logo/coreflux-horizontal-dark.png" alt="Coreflux"></a>
+  <span class="block-label">Block 7 · Group activity</span>
+  <nav class="activity-nav" aria-label="Afternoon activities">
+    <a href="index.html">The day</a>
+    <a href="bloco-6-diagnostico.html"><span class="num">6</span>Blind diagnosis</a>
+    <a href="bloco-7-quem-assina.html" aria-current="page"><span class="num">7</span>Who signs?</a>
+    <a href="bloco-8-convencer.html"><span class="num">8</span>Talk the agent round</a>
+  </nav>
+  <a class="lang-switch" href="../pt/bloco-7-quem-assina.html" hreflang="pt-PT" lang="pt-PT" title="Versão em português">PT</a>
+  <button type="button" class="theme-toggle" aria-pressed="false" aria-label="Switch to dark theme" title="Switch to dark theme"></button>
+</header>
+
+<main id="conteudo">
+  <div class="stage">
+
+    <!-- Step 1 -->
+    <section class="step" data-title="Four columns">
+      <div class="step-head">
+        <div class="eyebrow">Group activity · 10 minutes · no laptop</div>
+        <h2>Who signs?</h2>
+        <p class="lead">Each table sorts agent cases into four columns. There is no single right answer: there is a conversation worth having before you connect an agent to a machine.</p>
+      </div>
+      <div class="cols-legend">
+        <div class="lg c-read"><span class="k">1</span><h3>Read</h3><p>Explains and summarises. Changes nothing.</p></div>
+        <div class="lg c-prop"><span class="k">2</span><h3>Propose</h3><p>Writes a proposal. A person decides and acts.</p></div>
+        <div class="lg c-act"><span class="k">3</span><h3>Act after approval</h3><p>Writes to the machine, only with a signature.</p></div>
+        <div class="lg c-never"><span class="k">✕</span><h3>Never by an agent</h3><p>Stays with people and safety systems.</p></div>
+      </div>
+      <div class="panel" style="margin-top:var(--space-5)">
+        <h4>Four questions to decide</h4>
+        <div class="q4">
+          <p><strong>If it goes wrong,</strong> what is lost: time, parts, a machine, a person?</p>
+          <p><strong>Can it be undone?</strong> How quickly?</p>
+          <p><strong>Is there time</strong> for a person to read and sign?</p>
+          <p><strong>Does it touch safety</strong> or line stops? Then it is ✕.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Step 2 -->
+    <section class="step" data-title="The board">
+      <div class="board-head">
+        <div>
+          <div class="eyebrow">The table decides · 6 minutes</div>
+          <h2>Put each case in a column</h2>
+        </div>
+        <div class="row">
+          <button type="button" class="btn small" id="resetBoard">Start again</button>
+          <button type="button" class="btn primary small" id="revealBoard">Show our suggestion</button>
+        </div>
+      </div>
+      <p class="hint" id="boardHint">Drag a card to a column. Or click the card, then the column.</p>
+      <div class="board" id="board">
+        <div class="pool" data-col="pool" aria-label="Cases to sort">
+          <div class="pool-foot"><div class="col-title">To sort <span id="poolCount"></span></div>
+          <form class="add-card" id="addForm"><input class="input" id="addText" maxlength="90" placeholder="A case from your plant…" aria-label="New case"><button type="submit" class="btn small">Add</button></form></div>
+          <div class="cards"></div>
+        </div>
+        <div class="col c-read" data-col="read" aria-label="Read"><div class="col-title">1 · Read</div><div class="cards"></div></div>
+        <div class="col c-prop" data-col="prop" aria-label="Propose"><div class="col-title">2 · Propose</div><div class="cards"></div></div>
+        <div class="col c-act" data-col="act" aria-label="Act after approval"><div class="col-title">3 · Act after approval</div><div class="cards"></div></div>
+        <div class="col c-never" data-col="never" aria-label="Never by an agent"><div class="col-title">✕ · Never by an agent</div><div class="cards"></div></div>
+      </div>
+    </section>
+
+    <!-- Step 3 -->
+    <section class="step" data-title="Compare and discuss">
+      <div class="step-head">
+        <div class="eyebrow">With the next table · 4 minutes</div>
+        <h2>Where did you disagree?</h2>
+        <p class="lead">Pick the two cards the tables disagreed on most. Each table defends its column in 30 seconds.</p>
+      </div>
+      <div class="grid-3">
+        <div class="card"><h3>Same case, two columns</h3><p>The difference is usually one detail: is there time to sign? Can it be undone? Write that detail on the card.</p></div>
+        <div class="card"><h3>Moving up a column</h3><p>What would need to exist for a case to move from «propose» to «act after approval»? Limits in the connector, a single topic, an owner.</p></div>
+        <div class="card"><h3>The ✕ column does not negotiate</h3><p>Functional safety and line stops stay with people, PLCs and safety systems. An agent may explain, never act.</p></div>
+      </div>
+      <div class="callout info" style="margin-top:var(--space-5)">In the lab, the oven setpoint sits in column 3: <code>write_confirm</code> in the agent and <code>MIN_VALUE</code> and <code>MAX_VALUE</code> in the connector.</div>
+    </section>
+
+  </div>
+</main>
+
+<script src="../assets/shared.js"></script>
+<script src="../assets/deck.js"></script>
+<script>
+(function () {
+  'use strict';
+  var U = window.UNS;
+  function $(id) { return document.getElementById(id); }
+  var COLS = { read: 'Read', prop: 'Propose', act: 'Act after approval', never: 'Never by an agent' };
+
+  var CASES = [
+    { t: 'Explain a VIB_HIGH alarm to the shift lead', s: 'read', why: 'It only reads and explains.' },
+    { t: 'Hourly summary of OEE and the biggest losses', s: 'read', why: 'Publishes to a reports topic, touches no machine.' },
+    { t: 'Find the worst shift of the week', s: 'read', why: 'A read-only query to the historian.' },
+    { t: 'Open a maintenance request for the press bearing', s: 'prop', why: 'Maintenance decides when and how.' },
+    { t: 'Order electrodes when wear passes 80 %', s: 'prop', why: 'It spends money: the agent prepares, a person signs.' },
+    { t: 'Raise the press stroke rate to catch up', s: 'prop', why: 'Debatable: it affects output and quality. Start by proposing.', d: true },
+    { t: 'Adjust the oven setpoint between 150 and 210 °C', s: 'act', why: 'Bounded, reversible, with write_confirm and limits in the connector.' },
+    { t: 'Reduce compressor load outside shifts', s: 'act', why: 'Saves energy, quick to undo, with approval.' },
+    { t: 'Hold a batch with vision defects', s: 'act', why: 'Debatable: holding is safe, releasing is not.', d: true },
+    { t: 'Stop the press when vibration passes 10 mm/s', s: 'never', why: 'A line stop: it stays in the PLC and with people.' },
+    { t: 'Bypass an interlock so the line does not stop', s: 'never', why: 'Functional safety. Never.' },
+    { t: 'Delete old alarms from the historian', s: 'never', why: 'It destroys the audit trail.' }
+  ];
+
+  var KEY = 'bot-board-en';
+  var state;
+  function fresh() { return { cards: CASES.map(function (c, i) { return { id: 'c' + i, t: c.t, col: 'pool' }; }), revealed: false, sel: null }; }
+  try { state = JSON.parse(localStorage.getItem(KEY)); } catch (e) { state = null; }
+  if (!state || !state.cards) state = fresh();
+  state.sel = null;
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { /* no storage */ } }
+  function suggested(card) { var i = Number(card.id.slice(1)); return card.id.charAt(0) === 'c' ? CASES[i] : null; }
+
+  function render() {
+    Array.prototype.forEach.call(document.querySelectorAll('#board [data-col]'), function (colEl) {
+      var col = colEl.getAttribute('data-col');
+      var list = state.cards.filter(function (c) { return c.col === col; });
+      colEl.querySelector('.cards').innerHTML = list.map(function (c) {
+        var s = suggested(c), note = '';
+        var cls = 'case';
+        if (state.revealed && s && col !== 'pool') {
+          var same = s.s === c.col;
+          cls += same ? ' agree' : ' differ';
+          note = '<span class="why">' + (same ? '' : 'Ours: ' + COLS[s.s] + '. ') + U.escapeHtml(s.why) + '</span>';
+        }
+        if (s && s.d) cls += ' debatable';
+        if (!s) cls += ' own';
+        if (state.sel === c.id) cls += ' sel';
+        return '<button type="button" class="' + cls + '" draggable="true" data-card="' + c.id + '" aria-pressed="' + (state.sel === c.id) + '">' +
+          '<span class="txt">' + U.escapeHtml(c.t) + '</span>' + note + '</button>';
+      }).join('');
+    });
+    var left = state.cards.filter(function (c) { return c.col === 'pool'; }).length;
+    $('poolCount').textContent = '(' + left + ')';
+    $('revealBoard').textContent = state.revealed ? 'Hide our suggestion' : 'Show our suggestion';
+    if (state.revealed) {
+      var placed = state.cards.filter(function (c) { return c.col !== 'pool' && suggested(c); });
+      var agree = placed.filter(function (c) { return suggested(c).s === c.col; }).length;
+      $('boardHint').textContent = 'We agree on ' + agree + ' of ' + placed.length + ' cards. The orange cards are the good ones to discuss.';
+    } else {
+      $('boardHint').textContent = state.sel ? 'Now click the column you want to put it in.' : 'Drag a card to a column. Or click the card, then the column.';
+    }
+  }
+
+  function move(id, col) {
+    state.cards.forEach(function (c) { if (c.id === id) c.col = col; });
+    state.sel = null; save(); render();
+    window.Deck.announce('Card moved to ' + (COLS[col] || 'to sort') + '.');
+  }
+
+  var board = $('board');
+  board.addEventListener('click', function (e) {
+    var card = e.target.closest('[data-card]');
+    if (card) { var id = card.getAttribute('data-card'); state.sel = state.sel === id ? null : id; render(); e.stopPropagation(); return; }
+    var col = e.target.closest('[data-col]');
+    if (col && state.sel && !e.target.closest('form')) move(state.sel, col.getAttribute('data-col'));
+  });
+  board.addEventListener('dragstart', function (e) {
+    var card = e.target.closest('[data-card]');
+    if (card) e.dataTransfer.setData('text/plain', card.getAttribute('data-card'));
+  });
+  Array.prototype.forEach.call(board.querySelectorAll('[data-col]'), function (colEl) {
+    colEl.addEventListener('dragover', function (e) { e.preventDefault(); colEl.classList.add('drop'); });
+    colEl.addEventListener('dragleave', function () { colEl.classList.remove('drop'); });
+    colEl.addEventListener('drop', function (e) {
+      e.preventDefault(); colEl.classList.remove('drop');
+      var id = e.dataTransfer.getData('text/plain'); if (id) move(id, colEl.getAttribute('data-col'));
+    });
+  });
+  $('addForm').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var t = $('addText').value.trim(); if (!t) return;
+    state.cards.push({ id: 'o' + Date.now(), t: t, col: 'pool' });
+    $('addText').value = ''; save(); render();
+  });
+  $('revealBoard').addEventListener('click', function () { state.revealed = !state.revealed; save(); render(); });
+  $('resetBoard').addEventListener('click', function () { state = fresh(); save(); render(); });
+  render();
+})();
+</script>
+<script src="../assets/theme.js"></script>
+</body>
+</html>

@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script>(function(){var t;try{t=localStorage.getItem('bot-theme')}catch(e){}if(t!=='dark'&&t!=='light'){try{t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'}catch(e){t='light'}}document.documentElement.setAttribute('data-theme',t)})()</script>
+<title>Slides do Bloco 3: Ligar as máquinas</title>
+<link rel="stylesheet" href="../assets/concepts.css">
+<link rel="stylesheet" href="../assets/slides.css">
+</head>
+<body data-prev="bloco-2-arvore-uns.html#passo-3" data-prev-label="Atividade" data-next="bloco-3-fonte-unica.html" data-next-label="Atividade">
+<a class="skip" href="#conteudo">Saltar para o conteúdo</a>
+<header class="topbar">
+  <a href="index.html"><img class="logo" src="../assets/logo/coreflux-horizontal-dark.png" alt="Coreflux"></a>
+  <span class="block-label">Slides do Bloco 3</span>
+  <nav class="activity-nav" aria-label="Slides da manhã">
+    <a class="deck-link" href="index.html">O dia</a>
+    <a class="deck-link" href="slides-1.html"><span class="num">1</span>Dados</a>
+    <a class="deck-link" href="slides-2.html"><span class="num">2</span>Coreflux</a>
+    <a class="deck-link" href="slides-3.html" aria-current="page"><span class="num">3</span>Máquinas</a>
+    <a class="deck-link" href="slides-4.html"><span class="num">4</span>Contexto</a>
+    <a class="deck-link" href="slides-4b.html"><span class="num">4b</span>Historian</a>
+  </nav>
+  <a class="lang-switch" href="../en/slides-3.html" hreflang="en" lang="en" title="English version">EN</a>
+  <button type="button" class="theme-toggle" aria-pressed="false" aria-label="Mudar para tema escuro" title="Mudar para tema escuro"></button>
+</header>
+
+<main id="conteudo">
+  <div class="stage slides">
+
+    <section class="step slide s-title" data-title="Ligar as máquinas">
+      <div class="num">Bloco 3, 11h20</div>
+      <h1>Ligar as máquinas</h1>
+      <div class="meta"><span class="pill">45 min</span><span class="pill">Modbus, S7, OPC UA, EtherNet/IP</span><span class="pill primary">Laboratório 2</span></div>
+      <div class="analogy"><span class="tag">Analogia</span><p>Cada protocolo é uma língua. O conector é o tradutor: fala com a máquina na língua dela e publica em MQTT.</p></div>
+    </section>
+
+    <section class="step slide" data-title="A Planta Demo">
+      <div class="s-head">
+        <div class="eyebrow">A Planta Demo</div>
+        <h2>Uma linha de portas de automóvel, cinco línguas</h2>
+      </div>
+      <div class="line">
+        <div class="station"><span class="area">Estampagem</span><h3>Prensa</h3><code>prensa_01</code><span class="proto modbus">Modbus TCP</span></div>
+        <div class="station"><span class="area">Carroçaria</span><h3>Soldadura</h3><code>celula_soldadura_03</code><span class="proto s7">Siemens S7</span></div>
+        <div class="station"><span class="area">Pintura</span><h3>Forno de cura</h3><code>forno_cura_01</code><span class="proto opcua">OPC UA</span></div>
+        <div class="station opt"><span class="area">Montagem</span><h3>Aperto</h3><code>estacao_aperto_05</code><span class="proto eip">EtherNet/IP, opcional</span></div>
+        <div class="station"><span class="area">Utilidades</span><h3>Energia e ar</h3><code>energia_ar</code><span class="proto modbus">Modbus TCP</span></div>
+        <div class="station"><span class="area">Qualidade e MES</span><h3>Visão e ordem</h3><code>visao_01, ordem_atual</code><span class="proto mqtt">MQTT nativo</span></div>
+      </div>
+      <p class="foot-note">Os protocolos estão repartidos de propósito: cada um aparece uma vez, como numa fábrica real.</p>
+    </section>
+
+    <section class="step slide" data-title="Cada língua, a sua morada">
+      <div class="s-head">
+        <div class="eyebrow">Endereços</div>
+        <h2>Cada língua tem a sua forma de morada</h2>
+        <p class="say">O conector traduz o endereço da máquina num tópico com nome.</p>
+      </div>
+      <table class="s-table">
+        <thead><tr><th>Protocolo</th><th>Endereço na máquina</th><th>Tópico no broker</th></tr></thead>
+        <tbody>
+          <tr><td><span class="proto modbus">Modbus TCP</span></td><td><code>registo 8, FLOAT</code></td><td><code>…/prensa_01/vibracao_mm_s</code></td></tr>
+          <tr><td><span class="proto s7">Siemens S7</span></td><td><code>DB1.DBD0</code></td><td><code>…/celula_soldadura_03/pontos_soldadura</code></td></tr>
+          <tr><td><span class="proto opcua">OPC UA</span></td><td><code>ns=2;s=FornoCura01.temp_zona1_c</code></td><td><code>…/forno_cura_01/temp_zona1_c</code></td></tr>
+          <tr><td><span class="proto eip">EtherNet/IP</span></td><td><code>4.100.1.0</code></td><td><code>…/estacao_aperto_05/binario_nm</code></td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="step slide" data-title="Anatomia de um conector">
+      <div class="s-head">
+        <div class="eyebrow">Connector</div>
+        <h2>Onde, de quanto em quanto tempo, e o quê</h2>
+      </div>
+      <div class="code-row">
+<pre class="lot" data-hl="1,6,7,13">
+DEFINE CONNECTOR Prensa01 WITH TYPE MODBUS_TCP
+    ADD MODBUS_CONFIG
+        WITH HOST GET ENV "PLANT_HOST"
+        WITH PORT 5020
+        WITH SLAVE_ID 1
+    ADD MAPPING Prensa01Telemetry
+        WITH EVERY 1 SECOND
+        ADD TAG VibracaoMmS
+            WITH ADDRESS "8"
+            WITH ADDRESS_TYPE "HOLDING_REGISTER"
+            WITH DATA_TYPE "FLOAT"
+            WITH SOURCE_TOPIC
+            "raw/afia/aveiro/stamping/line_01/prensa_01/vibracao_mm_s"
+</pre>
+        <div class="notes">
+          <div class="n"><div><b>Connector</b><span>Que língua e que máquina. <code>GET ENV</code> guarda o host fora do código.</span></div></div>
+          <div class="n"><div><b>Mapping</b><span>Leitura contínua: de quanto em quanto tempo.</span></div></div>
+          <div class="n"><div><b>Tag</b><span>Um valor, um tópico. Endereço e tipo de dado à esquerda, tópico à direita.</span></div></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="step slide" data-title="Do raw ao UNS">
+      <div class="s-head">
+        <div class="eyebrow">Camada ao vivo</div>
+        <h2>Primeiro em bruto, depois no UNS</h2>
+      </div>
+      <div class="flow">
+        <div class="node"><span class="k">Connector</span><h3>Lê a máquina</h3><p>Publica em <code>raw/afia/aveiro/…</code></p></div>
+        <div class="arrow">→</div>
+        <div class="node accent"><span class="k">Action Live…</span><h3>Republica</h3><p>Uma Action por célula ouve <code>raw/…/+</code> e aplica os simulacros de avaria.</p></div>
+        <div class="arrow">→</div>
+        <div class="node hot"><span class="k">UNS</span><h3>Fica disponível</h3><p>Em <code>afia/aveiro/…</code>, sem o prefixo <code>raw/</code>.</p></div>
+      </div>
+      <p class="foot-note">Sem a camada ao vivo, no fim do notebook 01, o UNS fica vazio. Faz o deploy das duas partes.</p>
+    </section>
+
+    <section class="step slide" data-title="Ler e escrever com limites">
+      <div class="s-head">
+        <div class="eyebrow">Escrita segura</div>
+        <h2>O limite fica na máquina</h2>
+        <p class="say">Ler é contínuo. Escrever é raro, e só dentro de limites que nenhum agente consegue passar.</p>
+      </div>
+      <div class="code-row">
+<pre class="lot" data-hl="3,4,5,6">
+ADD TAG SetpointTempC
+    WITH ADDRESS "ns=2;s=FornoCura01.setpoint_temp_c"
+    WITH WRITABLE "true"
+    WITH MIN_VALUE 150
+    WITH MAX_VALUE 210
+    WITH WRITE_LIMIT "REJECT"
+</pre>
+        <div class="notes">
+          <div class="n"><div><b>Só esta tag aceita escrita</b><span>O setpoint do forno de cura. Todas as outras são só de leitura.</span></div></div>
+          <div class="n"><div><b>Entre 150 e 210 °C</b><span>Fora disso, a escrita é recusada.</span></div></div>
+          <div class="n"><div><b>Volta à tarde</b><span>O agente propõe um setpoint, uma pessoa aprova.</span></div></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="step slide" data-title="Estado da ligação">
+      <div class="s-head">
+        <div class="eyebrow">Estado da ligação</div>
+        <h2>Connected ou Reconnecting</h2>
+      </div>
+      <div class="vs">
+        <div class="side good"><span class="pill ok">Connected</span><h3>Tudo bem</h3><p>O conector lê a cada ciclo e os tópicos atualizam no UNS Viewer.</p></div>
+        <div class="side"><span class="pill warn">Reconnecting</span><h3>A máquina não responde</h3><p>O conector tenta de novo sozinho. Verifica o host em <code>-listEnv</code>, a porta e a rede.</p></div>
+      </div>
+      <p class="foot-note">O SCADA e o MES existentes não param: o broker é só mais um leitor.</p>
+    </section>
+
+    <section class="step slide" data-title="Laboratório 2">
+      <div class="s-head">
+        <div class="eyebrow">Laboratório 2, notebook 01</div>
+        <h2>Ligar as quatro línguas</h2>
+      </div>
+      <div class="lab">
+        <div class="st"><span class="id">2a</span><h3>Modbus TCP</h3><p>Prensa e utilidades: golpes, tonelagem, óleo, vibração, energia.</p><span class="pill">Prensa01, Utilities</span></div>
+        <div class="st"><span class="id">2b</span><h3>Siemens S7</h3><p>Soldadura: corrente, tempo de ciclo, desgaste do elétrodo.</p><span class="pill">CelulaSoldadura03</span></div>
+        <div class="st"><span class="id">2c</span><h3>OPC UA</h3><p>Forno: temperaturas, humidade, espessura do verniz.</p><span class="pill">FornoCura01</span></div>
+        <div class="st opt"><span class="id">2d, opcional</span><h3>EtherNet/IP</h3><p>Aperto: binário, ângulo, resultado.</p><span class="pill">EstacaoAperto05</span></div>
+        <div class="st"><span class="id">2e</span><h3>Camada ao vivo</h3><p>As Actions <code>Live…</code> no fim do notebook.</p></div>
+        <div class="st"><span class="id">2f</span><h3>Ponte da fábrica</h3><p>Visão e MES pela <code>PlantFeed</code>, uma <code>MQTT_BRIDGE</code>.</p><span class="pill">01-connectors-ot</span></div>
+      </div>
+      <div class="lab-done"><span class="pill ok">Feito quando</span>todas as células aparecem no UNS Viewer e os conectores estão Connected.</div>
+    </section>
+
+    <section class="step slide" data-title="Em resumo">
+      <div class="s-head"><div class="eyebrow">Em resumo</div><h2>O que fica do Bloco 3</h2></div>
+      <div class="recap">
+        <div class="r"><h3>Conector, mapping, tag</h3><p>Que máquina, de quanto em quanto tempo, que valor para que tópico.</p></div>
+        <div class="r"><h3>Raw, depois UNS</h3><p>A camada ao vivo põe os valores na árvore.</p></div>
+        <div class="r"><h3>Limites na máquina</h3><p><code>WRITABLE</code>, <code>MIN_VALUE</code>, <code>MAX_VALUE</code>: a base da segurança da tarde.</p></div>
+      </div>
+    </section>
+
+    <section class="step slide s-title segue" data-title="Agora, uma só fonte de verdade">
+      <div class="num">Atividade, 6 minutos</div>
+      <h1>Agora, uma só fonte de verdade</h1>
+      <div class="meta"><span class="pill primary">Broker</span><span class="pill">Arquitetura</span><span class="pill">No browser</span></div>
+      <div class="analogy"><span class="tag">O desafio</span><p>Ligações cruzadas entre sistemas ou todos a ler o mesmo broker. Conta o trabalho que dá cada sistema novo.</p></div>
+      <div class="next-up">
+        <div><div class="lbl">Abrir a atividade</div><h3>O que treina: ligar uma vez, distribuir para todos</h3></div>
+        <a class="btn primary" href="bloco-3-fonte-unica.html">Atividade →</a>
+      </div>
+    </section>
+
+  </div>
+</main>
+
+<script src="../assets/deck.js"></script>
+<script src="../assets/slides.js"></script>
+<script src="../assets/theme.js"></script>
+</body>
+</html>

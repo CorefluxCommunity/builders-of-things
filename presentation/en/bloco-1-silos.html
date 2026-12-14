@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script>(function(){var t;try{t=localStorage.getItem('bot-theme')}catch(e){}if(t!=='dark'&&t!=='light'){try{t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'}catch(e){t='light'}}document.documentElement.setAttribute('data-theme',t)})()</script>
+<title>Block 1 activity: silos and data acquisition</title>
+<link rel="stylesheet" href="../assets/concepts.css">
+<style>
+  /* Step 1: silos and people */
+  .silos { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-5); }
+  .silo { position: relative; transition: opacity var(--dur) var(--ease), box-shadow var(--dur) var(--ease), border-color var(--dur) var(--ease); }
+  .silo header { display: flex; justify-content: space-between; align-items: baseline; gap: var(--space-2); margin-bottom: var(--space-3); }
+  .silo .where { font-size: 16px; color: var(--foreground-muted); }
+  .silo dl { margin: 0; display: grid; grid-template-columns: 1fr auto; gap: 6px var(--space-4); font-size: 18px; }
+  .silo dt { color: var(--foreground-muted); }
+  .silo dd { margin: 0; font-family: var(--font-mono); font-weight: 600; text-align: right; }
+  .silo .wall { margin-top: var(--space-4); font-size: 16px; color: var(--foreground-muted); display: flex; gap: var(--space-2); align-items: center; }
+  .silo.dim { opacity: 0.35; }
+  .silo.lit { border-color: var(--primary-base); box-shadow: 0 0 0 3px var(--primary-soft-2), var(--shadow-raised); }
+  .personas { display: flex; gap: var(--space-3); flex-wrap: wrap; margin: var(--space-6) 0 var(--space-4); align-items: center; }
+  .personas .label { font-weight: 600; margin-right: var(--space-2); }
+  .persona-answer { min-height: 64px; font-size: 20px; }
+
+  /* Step 2: connect to the broker */
+  .wire-grid { display: grid; grid-template-columns: minmax(240px, 1fr) 0.6fr minmax(200px, 0.8fr) minmax(320px, 1.5fr); grid-template-rows: repeat(3, auto); gap: var(--space-4) 0; align-items: center; }
+  .source { padding: var(--space-4) var(--space-5); }
+  .source h4 { font-size: 22px; }
+  .source .proto { font-size: 16px; color: var(--foreground-muted); margin: 2px 0 var(--space-3); }
+  .source.connected { border-color: var(--positive-base); }
+  .cable { height: 6px; margin: 0 -2px; background: repeating-linear-gradient(90deg, var(--borders-high-contrast) 0 10px, transparent 10px 20px); opacity: 0.35; position: relative; }
+  .cable.on { opacity: 1; background: repeating-linear-gradient(90deg, var(--primary-base) 0 14px, var(--primary-soft-2) 14px 22px); background-size: 22px 6px; animation: flow 0.9s linear infinite; }
+  @keyframes flow { from { background-position: 0 0; } to { background-position: 22px 0; } }
+  .broker { grid-column: 3; grid-row: 1 / 4; align-self: stretch; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; gap: var(--space-2); background: var(--surface-strong); color: var(--foreground-inverted); border-color: var(--surface-strong); }
+  .broker h4 { color: var(--foreground-inverted); }
+  .broker .count { font-family: var(--font-mono); font-size: 40px; font-weight: 600; color: var(--primary-focus); }
+  .broker small { font-size: 16px; opacity: 0.8; }
+  .topics { grid-column: 4; grid-row: 1 / 4; align-self: stretch; margin-left: var(--space-5); display: flex; flex-direction: column; }
+  .topics ul { list-style: none; padding: 0; margin: var(--space-3) 0 0; display: flex; flex-direction: column; gap: var(--space-2); }
+  .topics li { display: grid; grid-template-columns: 1fr auto; gap: var(--space-3); align-items: baseline; padding: var(--space-2) var(--space-3); background: var(--background-mid-tone); border-radius: var(--radius-small); animation: step-in var(--dur) var(--ease); }
+  .topics li .topic { font-size: 15px; }
+  .topics li .val { font-family: var(--font-mono); font-weight: 600; font-size: 17px; white-space: nowrap; }
+  .topics .empty { color: var(--foreground-muted); font-size: 18px; margin-top: var(--space-4); }
+  .wire-result { margin-top: var(--space-5); min-height: 72px; }
+
+  /* Step 3: read, translate, publish */
+  .pipeline { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-5); margin-top: var(--space-5); }
+  .stage-card { opacity: 0.35; transition: opacity var(--dur) var(--ease), border-color var(--dur) var(--ease); }
+  .stage-card.on { opacity: 1; border-color: var(--primary-base); }
+  .stage-card .k { font-family: var(--font-mono); font-size: 18px; color: var(--primary-base); font-weight: 600; }
+  .stage-card .big { font-family: var(--font-mono); font-size: 30px; font-weight: 600; margin: var(--space-3) 0; word-break: break-all; color: var(--foreground-high-contrast); }
+  .stage-card .big.topicish { font-size: 19px; }
+  .stage-card p { font-size: 18px; color: var(--foreground-muted); }
+  select.tag {
+    font: 600 18px var(--font-sans); padding: 12px 16px; border-radius: var(--radius-button);
+    border: 1px solid var(--borders-high-contrast); background: var(--background-primary); color: var(--foreground-base);
+  }
+
+  /* Step 4: realistic or hype */
+  .claims { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-4); }
+  .claim { padding: var(--space-4) var(--space-5); }
+  .claim p.q { font-size: 20px; font-weight: 600; color: var(--foreground-high-contrast); }
+  .claim .row { margin-top: var(--space-3); }
+  .claim .why { margin-top: var(--space-3); font-size: 17px; display: none; }
+  .claim.answered .why { display: block; }
+  .claim.right { border-color: var(--positive-base); }
+  .claim.wrong { border-color: var(--warning-base); }
+  .score { font-family: var(--font-mono); font-weight: 600; }
+
+  @media (max-width: 1200px) {
+    .wire-grid { grid-template-columns: 1fr 0.4fr 1fr; }
+    .topics { grid-column: 1 / 4; grid-row: auto; margin: var(--space-5) 0 0; }
+    .silos, .pipeline, .claims { grid-template-columns: 1fr; }
+  }
+  /* Ecrãs baixos (1280×720) / Short screens */
+  @media (max-height: 820px) {
+    .stage { padding-top: var(--space-4); padding-bottom: var(--space-3); }
+    .step-head { margin-bottom: var(--space-4) !important; }
+    .step-head .lead, .hist-head .lead { font-size: 20px; margin-top: var(--space-1); max-width: none !important; }
+    h2 { font-size: clamp(28px, 2.8vw, 40px); }
+    h3 { font-size: 22px; }
+    .card, .panel { padding: var(--space-4); }
+    .callout { padding-top: var(--space-3); padding-bottom: var(--space-3); }
+    .silo header { margin-bottom: var(--space-2); }
+    .silo dl { font-size: 17px; gap: 2px var(--space-4); }
+    .silo .wall { margin-top: var(--space-3); }
+    .personas { margin: var(--space-4) 0 var(--space-3); }
+    .persona-answer { min-height: 52px; font-size: 18px; }
+    .wire-grid { gap: var(--space-3) 0; grid-template-columns: minmax(300px, 1.2fr) 0.4fr minmax(180px, 0.7fr) minmax(320px, 1.5fr); }
+    .source { padding: var(--space-3) var(--space-4); display: grid; grid-template-columns: 1fr auto; column-gap: var(--space-3); align-items: center; }
+    .source h4 { font-size: 20px; grid-column: 1; }
+    .source .proto { margin: 0; grid-column: 1; font-size: 15px; }
+    .source > .btn, .source > .row { grid-column: 2; grid-row: 1 / span 3; }
+    .broker .count { font-size: 34px; }
+    .topics ul { gap: 4px; margin-top: var(--space-2); max-height: 220px; overflow: auto; }
+    .topics li { padding: 4px var(--space-3); }
+    .wire-result { margin-top: var(--space-3); min-height: 52px; }
+    .pipeline { margin-top: var(--space-4); }
+    .claims { gap: var(--space-3); grid-template-columns: repeat(3, 1fr); max-height: calc(100vh - 353px); overflow: auto; padding: 2px; margin: -2px; }
+    .claim { padding: var(--space-3) var(--space-4); }
+    .claim p.q { font-size: 18px; }
+    .claim .row { margin-top: var(--space-2); }
+    .claim .why { margin-top: var(--space-2); font-size: 15px; }
+  }
+  /* fim: ecrãs baixos */
+</style>
+</head>
+<body data-prev="slides-1.html#step-11" data-prev-label="Block 1 slides" data-next="slides-2.html" data-next-label="Block 2">
+<a class="skip" href="#conteudo">Skip to content</a>
+<header class="topbar">
+  <a href="index.html"><img class="logo" src="../assets/logo/coreflux-horizontal-dark.png" alt="Coreflux"></a>
+  <span class="block-label">Block 1 activity</span>
+  <nav class="activity-nav" aria-label="Morning activities">
+    <a href="index.html">The day</a>
+    <a href="bloco-1-silos.html" aria-current="page"><span class="num">1</span>Silos</a>
+    <a href="bloco-2-arvore-uns.html"><span class="num">2</span>UNS tree</a>
+    <a href="bloco-3-fonte-unica.html"><span class="num">3</span>Single source</a>
+    <a href="bloco-4b-agora-e-memoria.html"><span class="num">4b</span>Now and memory</a>
+  </nav>
+  <a class="lang-switch" href="../pt/bloco-1-silos.html" hreflang="pt-PT" lang="pt-PT" title="Versão em português">PT</a>
+  <button type="button" class="theme-toggle" aria-pressed="false" aria-label="Switch to dark theme" title="Switch to dark theme"></button>
+</header>
+
+<main id="conteudo">
+  <div class="stage">
+
+    <!-- Step 1 -->
+    <section class="step" data-title="One press, three silos">
+      <div class="step-head">
+        <div class="eyebrow">Block 1: Silos and data acquisition</div>
+        <h2>One press, three silos</h2>
+        <p class="lead">Press 1 in stamping produces data in three systems. Each one keeps its own part and does not talk to the others.</p>
+      </div>
+
+      <div class="silos">
+        <article class="card silo" data-silo="plc">
+          <header><h3>PLC</h3><span class="where">In the press cabinet</span></header>
+          <dl>
+            <dt>State</dt><dd>Run</dd>
+            <dt>Strokes</dt><dd data-live="golpes">18,412</dd>
+            <dt>Vibration</dt><dd data-live="vib">4.2 mm/s</dd>
+            <dt>Oil temp.</dt><dd data-live="oleo">46.1 °C</dd>
+          </dl>
+          <p class="wall"><span aria-hidden="true">🔒</span> Only whoever programs the PLC can read the registers.</p>
+        </article>
+        <article class="card silo" data-silo="scada">
+          <header><h3>SCADA</h3><span class="where">In the control room</span></header>
+          <dl>
+            <dt>Screen</dt><dd>Stamping L1</dd>
+            <dt>Active alarm</dt><dd>None</dd>
+            <dt>Last alarm</dt><dd>Yesterday 23:40</dd>
+            <dt>Trend</dt><dd>Last 8 h</dd>
+          </dl>
+          <p class="wall"><span aria-hidden="true">🔒</span> It stays on the screen of whoever is on shift.</p>
+        </article>
+        <article class="card silo" data-silo="mes">
+          <header><h3>MES</h3><span class="where">In the production database</span></header>
+          <dl>
+            <dt>Order</dt><dd>DOOR-FR-2026</dd>
+            <dt>Shift</dt><dd>T1</dd>
+            <dt>Good parts</dt><dd data-live="boas">1,284</dd>
+            <dt>Rejected</dt><dd data-live="rej">37</dd>
+          </dl>
+          <p class="wall"><span aria-hidden="true">🔒</span> It gets exported to Excel at the end of the day.</p>
+        </article>
+      </div>
+
+      <div class="personas" role="group" aria-label="Choose who is asking">
+        <span class="label">Who can see what?</span>
+        <button type="button" class="btn small" data-persona="manutencao">Maintenance technician</button>
+        <button type="button" class="btn small" data-persona="qualidade">Quality engineer</button>
+        <button type="button" class="btn small" data-persona="automacao">PLC programmer</button>
+        <button type="button" class="btn small" data-persona="ia">AI agent</button>
+      </div>
+      <div class="callout persona-answer" id="personaAnswer" aria-live="polite">
+        Pick a person. Question for the room: is the press rejecting more parts because it vibrates too much? How many systems do you have to open to answer?
+      </div>
+    </section>
+
+    <!-- Step 2 -->
+    <section class="step" data-title="Connect the sources to the broker">
+      <div class="step-head">
+        <div class="eyebrow">Block 1: Silos and data acquisition</div>
+        <h2>Connect the sources to the broker</h2>
+        <p class="lead">Each source speaks its own language. A connector translates and publishes to the broker. Connect all three and watch the data leave the silo.</p>
+      </div>
+
+      <div class="wire-grid">
+        <div class="card source" data-src="plc" style="grid-row:1">
+          <h4>Press PLC</h4>
+          <p class="proto">Modbus TCP · numbered registers</p>
+          <button type="button" class="btn small primary" data-connect="plc">Connect</button>
+        </div>
+        <div class="cable" data-cable="plc" style="grid-row:1" aria-hidden="true"></div>
+
+        <div class="card source" data-src="scada" style="grid-row:2">
+          <h4>SCADA</h4>
+          <p class="proto">OPC UA · named nodes</p>
+          <button type="button" class="btn small primary" data-connect="scada">Connect</button>
+        </div>
+        <div class="cable" data-cable="scada" style="grid-row:2" aria-hidden="true"></div>
+
+        <div class="card source" data-src="mes" style="grid-row:3">
+          <h4>MES</h4>
+          <p class="proto">Database · order and shift</p>
+          <button type="button" class="btn small primary" data-connect="mes">Connect</button>
+        </div>
+        <div class="cable" data-cable="mes" style="grid-row:3" aria-hidden="true"></div>
+
+        <div class="card broker">
+          <small>Coreflux MQTT Broker</small>
+          <h4>Plant broker</h4>
+          <div class="count" id="brokerCount">0 / 3</div>
+          <small>sources connected</small>
+        </div>
+
+        <div class="panel topics">
+          <h4>What is on the broker now</h4>
+          <ul id="topicList" aria-live="polite"></ul>
+          <p class="empty" id="topicEmpty">Still empty. Connect a source.</p>
+        </div>
+      </div>
+
+      <div class="wire-result" id="wireResult"></div>
+    </section>
+
+    <!-- Step 3 -->
+    <section class="step" data-title="Data acquisition in three moves">
+      <div class="step-head">
+        <div class="eyebrow">Block 1: Silos and data acquisition</div>
+        <h2>Data acquisition in three moves</h2>
+        <p class="lead">Read from the machine, translate into something people understand, publish it with a name. That is what the connector does in notebook 01, several times a second.</p>
+      </div>
+
+      <div class="row">
+        <label for="tagSelect" class="hint">Press value:</label>
+        <select id="tagSelect" class="tag">
+          <option value="vib">Vibration</option>
+          <option value="oleo">Oil temperature</option>
+          <option value="estado">State</option>
+        </select>
+        <button type="button" class="btn primary" id="gestureNext">Read</button>
+        <button type="button" class="btn ghost" id="gestureReset">Start again</button>
+      </div>
+
+      <div class="pipeline">
+        <div class="card stage-card" data-gesture="0">
+          <span class="k">1 · Read</span>
+          <div class="big" id="gRead">…</div>
+          <p id="gReadTxt">The PLC only holds numbers in registers. Without context, nobody knows what they are.</p>
+        </div>
+        <div class="card stage-card" data-gesture="1">
+          <span class="k">2 · Translate</span>
+          <div class="big" id="gTranslate">…</div>
+          <p id="gTranslateTxt">The connector knows the data type and the unit. The number gains meaning.</p>
+        </div>
+        <div class="card stage-card" data-gesture="2">
+          <span class="k">3 · Publish</span>
+          <div class="big topicish" id="gPublish">…</div>
+          <p>With a name that says where it is and what it is. Whoever needs it subscribes.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Step 4 -->
+    <section class="step" data-title="What about AI? Realistic or hype">
+      <div class="step-head">
+        <div class="eyebrow">Block 1: AIoT without the hype</div>
+        <h2>What about AI? Realistic or hype</h2>
+        <p class="lead">AIoT brings AI to plant data. It works once the data has left the silo, with a name and a history. Vote on each one.</p>
+      </div>
+
+      <div class="claims" id="claims"></div>
+      <div class="row" style="margin-top:var(--space-5)">
+        <span class="pill" id="claimScore">0 of 6 answered</span>
+        <button type="button" class="btn ghost small" id="claimReset">Restart the vote</button>
+      </div>
+    </section>
+
+  </div>
+</main>
+
+<script src="../assets/shared.js"></script>
+<script src="../assets/deck.js"></script>
+<script>
+(function () {
+  'use strict';
+  var U = window.UNS;
+  var rnd = U.seeded(7);
+
+  // ---------- Live values shared by the steps ----------
+  var state = { vib: 4.2, oleo: 46.1, golpes: 18412, boas: 1284, rej: 37, estado: 1 };
+  function tick() {
+    state.vib = Math.max(3.4, Math.min(5.2, state.vib + (rnd() - 0.5) * 0.4));
+    state.oleo = Math.max(44, Math.min(49, state.oleo + (rnd() - 0.5) * 0.3));
+    state.golpes += 1;
+    if (rnd() > 0.15) state.boas += 1; else state.rej += 1;
+    render();
+  }
+  var fmt = {
+    vib: function () { return U.num(state.vib, 1) + ' mm/s'; },
+    oleo: function () { return U.num(state.oleo, 1) + ' °C'; },
+    golpes: function () { return U.num(state.golpes); },
+    boas: function () { return U.num(state.boas); },
+    rej: function () { return U.num(state.rej); }
+  };
+  function render() {
+    Array.prototype.forEach.call(document.querySelectorAll('[data-live]'), function (el) {
+      el.textContent = fmt[el.getAttribute('data-live')]();
+    });
+    renderTopics();
+  }
+  window.setInterval(tick, 2000);
+
+  // ---------- Step 1: who sees what ----------
+  var personas = {
+    manutencao: { silos: ['scada'], text: 'The maintenance technician sees SCADA: they know there was an alarm last night. They cannot see the rejects, which are in the MES.' },
+    qualidade: { silos: ['mes'], text: 'The quality engineer sees the MES: she knows rejects went up. She cannot see the vibration, which is in the PLC.' },
+    automacao: { silos: ['plc'], text: 'The PLC programmer sees the registers: vibration is at 4.2 mm/s. He does not know which order is running or how many parts were rejected.' },
+    ia: { silos: [], text: 'The AI agent sees nothing. No connection, no data. AI does not get into the PLC cabinet on its own.' }
+  };
+  var silos = document.querySelectorAll('.silo');
+  Array.prototype.forEach.call(document.querySelectorAll('[data-persona]'), function (b) {
+    b.addEventListener('click', function () {
+      var p = personas[b.getAttribute('data-persona')];
+      Array.prototype.forEach.call(document.querySelectorAll('[data-persona]'), function (o) { o.setAttribute('aria-pressed', o === b ? 'true' : 'false'); o.classList.toggle('primary', o === b); });
+      Array.prototype.forEach.call(silos, function (s) {
+        var on = p.silos.indexOf(s.getAttribute('data-silo')) >= 0;
+        s.classList.toggle('lit', on);
+        s.classList.toggle('dim', !on);
+      });
+      document.getElementById('personaAnswer').textContent = p.text + ' Nobody has the whole answer.';
+    });
+  });
+
+  // ---------- Step 2: connect to the broker ----------
+  var sources = {
+    plc: [
+      { t: ['afia', 'aveiro', 'stamping', 'line_01', 'prensa_01', 'vibracao_mm_s'], v: function () { return state.vib.toFixed(1); } },
+      { t: ['afia', 'aveiro', 'stamping', 'line_01', 'prensa_01', 'temp_oleo_c'], v: function () { return state.oleo.toFixed(1); } },
+      { t: ['afia', 'aveiro', 'stamping', 'line_01', 'prensa_01', 'contador_golpes'], v: function () { return String(state.golpes); } }
+    ],
+    scada: [
+      { t: ['afia', 'aveiro', 'stamping', 'line_01', 'prensa_01', 'estado'], v: function () { return '1 (Run)'; } },
+      { t: ['afia', 'aveiro', 'alarms', 'prensa_01'], v: function () { return 'no alarms'; } }
+    ],
+    mes: [
+      { t: ['afia', 'aveiro', 'enterprise', 'mes', 'ordem_atual'], v: function () { return 'DOOR-FR-2026 · T1'; } },
+      { t: ['afia', 'aveiro', 'stamping', 'line_01', 'prensa_01', 'pecas_rejeitadas'], v: function () { return String(state.rej); } }
+    ]
+  };
+  var connected = { plc: false, scada: false, mes: false };
+  var list = document.getElementById('topicList');
+
+  function renderTopics() {
+    var rows = [];
+    ['plc', 'scada', 'mes'].forEach(function (k) {
+      if (!connected[k]) return;
+      sources[k].forEach(function (s) {
+        rows.push('<li><span class="topic">' + U.topicHtml(s.t) + '</span><span class="val">' + U.escapeHtml(s.v()) + '</span></li>');
+      });
+    });
+    var html = rows.join('');
+    if (list.innerHTML !== html) {
+      // Only rewrite what changed, so the entry animation does not replay
+      var existing = list.children.length;
+      if (rows.length === existing) {
+        Array.prototype.forEach.call(list.querySelectorAll('.val'), function (el, i) {
+          var m = /<span class="val">(.*)<\/span><\/li>$/.exec(rows[i]);
+          if (m) el.innerHTML = m[1];
+        });
+      } else {
+        list.innerHTML = html;
+      }
+    }
+    document.getElementById('topicEmpty').style.display = rows.length ? 'none' : 'block';
+  }
+
+  Array.prototype.forEach.call(document.querySelectorAll('[data-connect]'), function (b) {
+    b.addEventListener('click', function () {
+      var k = b.getAttribute('data-connect');
+      connected[k] = !connected[k];
+      b.textContent = connected[k] ? 'Disconnect' : 'Connect';
+      b.classList.toggle('primary', !connected[k]);
+      document.querySelector('[data-cable="' + k + '"]').classList.toggle('on', connected[k]);
+      document.querySelector('[data-src="' + k + '"]').classList.toggle('connected', connected[k]);
+      var n = Object.keys(connected).filter(function (x) { return connected[x]; }).length;
+      document.getElementById('brokerCount').textContent = n + ' / 3';
+      var msg = document.getElementById('wireResult');
+      if (n === 3) {
+        msg.className = 'wire-result callout ok';
+        msg.innerHTML = '<strong>All three silos are open.</strong> Vibration, rejects and the order are in the same place, with names people can read. Anyone with permission subscribes and answers the opening question without opening three systems.';
+      } else if (n > 0) {
+        msg.className = 'wire-result callout info';
+        msg.textContent = 'You connected ' + n + ' of 3. Notice: the topic name says where the data comes from in the plant, not which system it came from.';
+      } else {
+        msg.className = 'wire-result';
+        msg.textContent = '';
+      }
+      renderTopics();
+      window.Deck.announce(k.toUpperCase() + (connected[k] ? ' connected to the broker.' : ' disconnected.'));
+    });
+  });
+
+  // ---------- Step 3: read, translate, publish ----------
+  function floatWords(v) {
+    var dv = new DataView(new ArrayBuffer(4));
+    dv.setFloat32(0, v);
+    function hex(n) { return '0x' + n.toString(16).toUpperCase().padStart(4, '0'); }
+    return hex(dv.getUint16(0)) + ' ' + hex(dv.getUint16(2));
+  }
+  var tags = {
+    vib: function () { var v = Number(state.vib.toFixed(1)); return { read: 'Reg. 8 and 9 = ' + floatWords(v), readTxt: 'Two 16-bit registers. Together they form a decimal number (FLOAT).', tr: U.num(v, 1) + ' mm/s', trTxt: 'Vibration in millimetres per second. Above 7 mm/s, maintenance wants to know.', topic: ['afia', 'aveiro', 'stamping', 'line_01', 'prensa_01', 'vibracao_mm_s'], val: v.toFixed(1) }; },
+    oleo: function () { var v = Number(state.oleo.toFixed(1)); return { read: 'Reg. 6 and 7 = ' + floatWords(v), readTxt: 'Two more registers. Without the register map, it is just a number.', tr: U.num(v, 1) + ' °C', trTxt: 'Hydraulic oil temperature, in degrees Celsius.', topic: ['afia', 'aveiro', 'stamping', 'line_01', 'prensa_01', 'temp_oleo_c'], val: v.toFixed(1) }; },
+    estado: function () { return { read: 'Reg. 0 = 1', readTxt: 'An integer (INT16). Only the programmer knows what it means.', tr: '1 = Run', trTxt: 'PLC table: 0 stopped, 1 producing, 2 fault, 3 setup.', topic: ['afia', 'aveiro', 'stamping', 'line_01', 'prensa_01', 'estado'], val: '1' }; }
+  };
+  var gesture = -1;
+  var gBtn = document.getElementById('gestureNext');
+  var labels = ['Read', 'Translate', 'Publish', 'Done'];
+  function renderGesture() {
+    var d = tags[document.getElementById('tagSelect').value]();
+    document.getElementById('gRead').textContent = gesture >= 0 ? d.read : '…';
+    document.getElementById('gReadTxt').textContent = d.readTxt;
+    document.getElementById('gTranslate').textContent = gesture >= 1 ? d.tr : '…';
+    document.getElementById('gTranslateTxt').textContent = d.trTxt;
+    document.getElementById('gPublish').innerHTML = gesture >= 2 ? U.topicHtml(d.topic) + ' → ' + U.escapeHtml(d.val) : '…';
+    Array.prototype.forEach.call(document.querySelectorAll('[data-gesture]'), function (c) {
+      c.classList.toggle('on', Number(c.getAttribute('data-gesture')) <= gesture);
+    });
+    gBtn.textContent = labels[Math.min(gesture + 1, 3)];
+    gBtn.disabled = gesture >= 2;
+  }
+  gBtn.addEventListener('click', function () { gesture = Math.min(2, gesture + 1); renderGesture(); });
+  document.getElementById('gestureReset').addEventListener('click', function () { gesture = -1; renderGesture(); });
+  document.getElementById('tagSelect').addEventListener('change', function () { gesture = -1; renderGesture(); });
+  renderGesture();
+
+  // ---------- Step 4: realistic or hype ----------
+  var claims = [
+    { q: 'Sums up the night shift alarms in one sentence.', a: 'real', why: 'Realistic, if the alarms are on the broker or stored. Summarising text is something AI is good at.' },
+    { q: 'Explains why the press OEE dropped on Wednesday, by cross-checking vibration and rejects.', a: 'real', why: 'Realistic, with named data that has a history. Without the historian, there is no Wednesday to analyse.' },
+    { q: 'Connects to the PLC by itself and works out what each register means.', a: 'hype', why: 'Hype. Someone has to configure the acquisition and name the data. That is what we do this morning.' },
+    { q: 'Proposes lowering the oven setpoint and waits for someone to approve.', a: 'real', why: 'Realistic. It is the agent with human approval that we build in the afternoon block.' },
+    { q: 'Replaces the maintenance technician.', a: 'hype', why: 'Hype. It helps people decide faster. The decision and the hands on the machine still belong to people.' },
+    { q: 'Gets it right even with badly named data and no context.', a: 'hype', why: 'Hype. With confusing names, AI guesses. That is why the next activity is the naming tree.' }
+  ];
+  var answers = {};
+  var wrap = document.getElementById('claims');
+  function renderClaims() {
+    wrap.innerHTML = claims.map(function (c, i) {
+      var a = answers[i];
+      var cls = a ? (a === c.a ? ' answered right' : ' answered wrong') : '';
+      var verdict = a ? (a === c.a ? '<span class="pill ok">Right</span> ' : '<span class="pill warn">Worth discussing</span> ') : '';
+      return '<article class="card claim' + cls + '">' +
+        '<p class="q">' + U.escapeHtml(c.q) + '</p>' +
+        '<div class="row">' +
+        '<button type="button" class="btn small' + (a === 'real' ? ' primary' : '') + '" data-claim="' + i + '" data-v="real" aria-pressed="' + (a === 'real') + '">Realistic</button>' +
+        '<button type="button" class="btn small' + (a === 'hype' ? ' primary' : '') + '" data-claim="' + i + '" data-v="hype" aria-pressed="' + (a === 'hype') + '">Hype</button>' +
+        '</div>' +
+        '<p class="why">' + verdict + U.escapeHtml(c.why) + '</p>' +
+        '</article>';
+    }).join('');
+    var n = Object.keys(answers).length;
+    var right = Object.keys(answers).filter(function (k) { return answers[k] === claims[k].a; }).length;
+    document.getElementById('claimScore').textContent = n < claims.length ? n + ' of 6 answered' : right + ' of 6 in line with the training';
+  }
+  wrap.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-claim]');
+    if (!b) return;
+    var i = Number(b.getAttribute('data-claim'));
+    answers[i] = b.getAttribute('data-v');
+    renderClaims();
+    var again = wrap.querySelector('[data-claim="' + i + '"][data-v="' + answers[i] + '"]');
+    if (again) again.focus();
+  });
+  document.getElementById('claimReset').addEventListener('click', function () { answers = {}; renderClaims(); });
+  renderClaims();
+
+  render();
+})();
+</script>
+<script src="../assets/theme.js"></script>
+</body>
+</html>

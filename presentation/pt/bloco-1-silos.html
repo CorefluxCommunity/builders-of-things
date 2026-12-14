@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script>(function(){var t;try{t=localStorage.getItem('bot-theme')}catch(e){}if(t!=='dark'&&t!=='light'){try{t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'}catch(e){t='light'}}document.documentElement.setAttribute('data-theme',t)})()</script>
+<title>Atividade do Bloco 1: silos e aquisição de dados</title>
+<link rel="stylesheet" href="../assets/concepts.css">
+<style>
+  /* Passo 1: silos e pessoas */
+  .silos { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-5); }
+  .silo { position: relative; transition: opacity var(--dur) var(--ease), box-shadow var(--dur) var(--ease), border-color var(--dur) var(--ease); }
+  .silo header { display: flex; justify-content: space-between; align-items: baseline; gap: var(--space-2); margin-bottom: var(--space-3); }
+  .silo .where { font-size: 16px; color: var(--foreground-muted); }
+  .silo dl { margin: 0; display: grid; grid-template-columns: 1fr auto; gap: 6px var(--space-4); font-size: 18px; }
+  .silo dt { color: var(--foreground-muted); }
+  .silo dd { margin: 0; font-family: var(--font-mono); font-weight: 600; text-align: right; }
+  .silo .wall { margin-top: var(--space-4); font-size: 16px; color: var(--foreground-muted); display: flex; gap: var(--space-2); align-items: center; }
+  .silo.dim { opacity: 0.35; }
+  .silo.lit { border-color: var(--primary-base); box-shadow: 0 0 0 3px var(--primary-soft-2), var(--shadow-raised); }
+  .personas { display: flex; gap: var(--space-3); flex-wrap: wrap; margin: var(--space-6) 0 var(--space-4); align-items: center; }
+  .personas .label { font-weight: 600; margin-right: var(--space-2); }
+  .persona-answer { min-height: 64px; font-size: 20px; }
+
+  /* Passo 2: ligar ao broker */
+  .wire-grid { display: grid; grid-template-columns: minmax(240px, 1fr) 0.6fr minmax(200px, 0.8fr) minmax(320px, 1.5fr); grid-template-rows: repeat(3, auto); gap: var(--space-4) 0; align-items: center; }
+  .source { padding: var(--space-4) var(--space-5); }
+  .source h4 { font-size: 22px; }
+  .source .proto { font-size: 16px; color: var(--foreground-muted); margin: 2px 0 var(--space-3); }
+  .source.connected { border-color: var(--positive-base); }
+  .cable { height: 6px; margin: 0 -2px; background: repeating-linear-gradient(90deg, var(--borders-high-contrast) 0 10px, transparent 10px 20px); opacity: 0.35; position: relative; }
+  .cable.on { opacity: 1; background: repeating-linear-gradient(90deg, var(--primary-base) 0 14px, var(--primary-soft-2) 14px 22px); background-size: 22px 6px; animation: flow 0.9s linear infinite; }
+  @keyframes flow { from { background-position: 0 0; } to { background-position: 22px 0; } }
+  .broker { grid-column: 3; grid-row: 1 / 4; align-self: stretch; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; gap: var(--space-2); background: var(--surface-strong); color: var(--foreground-inverted); border-color: var(--surface-strong); }
+  .broker h4 { color: var(--foreground-inverted); }
+  .broker .count { font-family: var(--font-mono); font-size: 40px; font-weight: 600; color: var(--primary-focus); }
+  .broker small { font-size: 16px; opacity: 0.8; }
+  .topics { grid-column: 4; grid-row: 1 / 4; align-self: stretch; margin-left: var(--space-5); display: flex; flex-direction: column; }
+  .topics ul { list-style: none; padding: 0; margin: var(--space-3) 0 0; display: flex; flex-direction: column; gap: var(--space-2); }
+  .topics li { display: grid; grid-template-columns: 1fr auto; gap: var(--space-3); align-items: baseline; padding: var(--space-2) var(--space-3); background: var(--background-mid-tone); border-radius: var(--radius-small); animation: step-in var(--dur) var(--ease); }
+  .topics li .topic { font-size: 15px; }
+  .topics li .val { font-family: var(--font-mono); font-weight: 600; font-size: 17px; white-space: nowrap; }
+  .topics .empty { color: var(--foreground-muted); font-size: 18px; margin-top: var(--space-4); }
+  .wire-result { margin-top: var(--space-5); min-height: 72px; }
+
+  /* Passo 3: ler, traduzir, publicar */
+  .pipeline { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-5); margin-top: var(--space-5); }
+  .stage-card { opacity: 0.35; transition: opacity var(--dur) var(--ease), border-color var(--dur) var(--ease); }
+  .stage-card.on { opacity: 1; border-color: var(--primary-base); }
+  .stage-card .k { font-family: var(--font-mono); font-size: 18px; color: var(--primary-base); font-weight: 600; }
+  .stage-card .big { font-family: var(--font-mono); font-size: 30px; font-weight: 600; margin: var(--space-3) 0; word-break: break-all; color: var(--foreground-high-contrast); }
+  .stage-card .big.topicish { font-size: 19px; }
+  .stage-card p { font-size: 18px; color: var(--foreground-muted); }
+  select.tag {
+    font: 600 18px var(--font-sans); padding: 12px 16px; border-radius: var(--radius-button);
+    border: 1px solid var(--borders-high-contrast); background: var(--background-primary); color: var(--foreground-base);
+  }
+
+  /* Passo 4: realista ou exagero */
+  .claims { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-4); }
+  .claim { padding: var(--space-4) var(--space-5); }
+  .claim p.q { font-size: 20px; font-weight: 600; color: var(--foreground-high-contrast); }
+  .claim .row { margin-top: var(--space-3); }
+  .claim .why { margin-top: var(--space-3); font-size: 17px; display: none; }
+  .claim.answered .why { display: block; }
+  .claim.right { border-color: var(--positive-base); }
+  .claim.wrong { border-color: var(--warning-base); }
+  .score { font-family: var(--font-mono); font-weight: 600; }
+
+  @media (max-width: 1200px) {
+    .wire-grid { grid-template-columns: 1fr 0.4fr 1fr; }
+    .topics { grid-column: 1 / 4; grid-row: auto; margin: var(--space-5) 0 0; }
+    .silos, .pipeline, .claims { grid-template-columns: 1fr; }
+  }
+  /* Ecrãs baixos (1280×720) / Short screens */
+  @media (max-height: 820px) {
+    .stage { padding-top: var(--space-4); padding-bottom: var(--space-3); }
+    .step-head { margin-bottom: var(--space-4) !important; }
+    .step-head .lead, .hist-head .lead { font-size: 20px; margin-top: var(--space-1); max-width: none !important; }
+    h2 { font-size: clamp(28px, 2.8vw, 40px); }
+    h3 { font-size: 22px; }
+    .card, .panel { padding: var(--space-4); }
+    .callout { padding-top: var(--space-3); padding-bottom: var(--space-3); }
+    .silo header { margin-bottom: var(--space-2); }
+    .silo dl { font-size: 17px; gap: 2px var(--space-4); }
+    .silo .wall { margin-top: var(--space-3); }
+    .personas { margin: var(--space-4) 0 var(--space-3); }
+    .persona-answer { min-height: 52px; font-size: 18px; }
+    .wire-grid { gap: var(--space-3) 0; grid-template-columns: minmax(300px, 1.2fr) 0.4fr minmax(180px, 0.7fr) minmax(320px, 1.5fr); }
+    .source { padding: var(--space-3) var(--space-4); display: grid; grid-template-columns: 1fr auto; column-gap: var(--space-3); align-items: center; }
+    .source h4 { font-size: 20px; grid-column: 1; }
+    .source .proto { margin: 0; grid-column: 1; font-size: 15px; }
+    .source > .btn, .source > .row { grid-column: 2; grid-row: 1 / span 3; }
+    .broker .count { font-size: 34px; }
+    .topics ul { gap: 4px; margin-top: var(--space-2); max-height: 220px; overflow: auto; }
+    .topics li { padding: 4px var(--space-3); }
+    .wire-result { margin-top: var(--space-3); min-height: 52px; }
+    .pipeline { margin-top: var(--space-4); }
+    .claims { gap: var(--space-3); grid-template-columns: repeat(3, 1fr); max-height: calc(100vh - 353px); overflow: auto; padding: 2px; margin: -2px; }
+    .claim { padding: var(--space-3) var(--space-4); }
+    .claim p.q { font-size: 18px; }
+    .claim .row { margin-top: var(--space-2); }
+    .claim .why { margin-top: var(--space-2); font-size: 15px; }
+  }
+  /* fim: ecrãs baixos */
+</style>
+</head>
+<body data-prev="slides-1.html#passo-11" data-prev-label="Slides do Bloco 1" data-next="slides-2.html" data-next-label="Bloco 2">
+<a class="skip" href="#conteudo">Saltar para o conteúdo</a>
+<header class="topbar">
+  <a href="index.html"><img class="logo" src="../assets/logo/coreflux-horizontal-dark.png" alt="Coreflux"></a>
+  <span class="block-label">Atividade do Bloco 1</span>
+  <nav class="activity-nav" aria-label="Atividades da manhã">
+    <a href="index.html">O dia</a>
+    <a href="bloco-1-silos.html" aria-current="page"><span class="num">1</span>Silos</a>
+    <a href="bloco-2-arvore-uns.html"><span class="num">2</span>Árvore UNS</a>
+    <a href="bloco-3-fonte-unica.html"><span class="num">3</span>Fonte única</a>
+    <a href="bloco-4b-agora-e-memoria.html"><span class="num">4b</span>Agora e memória</a>
+  </nav>
+  <a class="lang-switch" href="../en/bloco-1-silos.html" hreflang="en" lang="en" title="English version">EN</a>
+  <button type="button" class="theme-toggle" aria-pressed="false" aria-label="Mudar para tema escuro" title="Mudar para tema escuro"></button>
+</header>
+
+<main id="conteudo">
+  <div class="stage">
+
+    <!-- Passo 1 -->
+    <section class="step" data-title="A mesma prensa, três silos">
+      <div class="step-head">
+        <div class="eyebrow">Bloco 1: Silos e aquisição de dados</div>
+        <h2>A mesma prensa, três silos</h2>
+        <p class="lead">A prensa 1 da estampagem gera dados em três sistemas. Cada um guarda a sua parte e não fala com os outros.</p>
+      </div>
+
+      <div class="silos">
+        <article class="card silo" data-silo="plc">
+          <header><h3>PLC</h3><span class="where">No armário da prensa</span></header>
+          <dl>
+            <dt>Estado</dt><dd>Run</dd>
+            <dt>Golpes</dt><dd data-live="golpes">18 412</dd>
+            <dt>Vibração</dt><dd data-live="vib">4,2 mm/s</dd>
+            <dt>Temp. óleo</dt><dd data-live="oleo">46,1 °C</dd>
+          </dl>
+          <p class="wall"><span aria-hidden="true">🔒</span> Só quem programa o PLC sabe ler os registos.</p>
+        </article>
+        <article class="card silo" data-silo="scada">
+          <header><h3>SCADA</h3><span class="where">Na sala de controlo</span></header>
+          <dl>
+            <dt>Ecrã</dt><dd>Estampagem L1</dd>
+            <dt>Alarme ativo</dt><dd>Nenhum</dd>
+            <dt>Último alarme</dt><dd>Ontem 23h40</dd>
+            <dt>Tendência</dt><dd>Últimas 8 h</dd>
+          </dl>
+          <p class="wall"><span aria-hidden="true">🔒</span> Fica no ecrã de quem está de turno.</p>
+        </article>
+        <article class="card silo" data-silo="mes">
+          <header><h3>MES</h3><span class="where">Na base de dados da produção</span></header>
+          <dl>
+            <dt>Ordem</dt><dd>DOOR-FR-2026</dd>
+            <dt>Turno</dt><dd>T1</dd>
+            <dt>Peças boas</dt><dd data-live="boas">1 284</dd>
+            <dt>Rejeitadas</dt><dd data-live="rej">37</dd>
+          </dl>
+          <p class="wall"><span aria-hidden="true">🔒</span> Exporta-se para Excel ao fim do dia.</p>
+        </article>
+      </div>
+
+      <div class="personas" role="group" aria-label="Escolhe quem pergunta">
+        <span class="label">Quem consegue ver o quê?</span>
+        <button type="button" class="btn small" data-persona="manutencao">Técnico de manutenção</button>
+        <button type="button" class="btn small" data-persona="qualidade">Engenheira de qualidade</button>
+        <button type="button" class="btn small" data-persona="automacao">Programador de PLC</button>
+        <button type="button" class="btn small" data-persona="ia">Agente de IA</button>
+      </div>
+      <div class="callout persona-answer" id="personaAnswer" aria-live="polite">
+        Escolhe uma pessoa. Pergunta para a sala: a prensa está a rejeitar mais peças porque vibra demais? Quantos sistemas é preciso abrir para responder?
+      </div>
+    </section>
+
+    <!-- Passo 2 -->
+    <section class="step" data-title="Liga as fontes ao broker">
+      <div class="step-head">
+        <div class="eyebrow">Bloco 1: Silos e aquisição de dados</div>
+        <h2>Liga as fontes ao broker</h2>
+        <p class="lead">Cada fonte fala a sua língua. Um conector traduz e publica no broker. Liga as três e vê os dados a sair do silo.</p>
+      </div>
+
+      <div class="wire-grid">
+        <div class="card source" data-src="plc" style="grid-row:1">
+          <h4>PLC da prensa</h4>
+          <p class="proto">Modbus TCP · registos numerados</p>
+          <button type="button" class="btn small primary" data-connect="plc">Ligar</button>
+        </div>
+        <div class="cable" data-cable="plc" style="grid-row:1" aria-hidden="true"></div>
+
+        <div class="card source" data-src="scada" style="grid-row:2">
+          <h4>SCADA</h4>
+          <p class="proto">OPC UA · nós com nome</p>
+          <button type="button" class="btn small primary" data-connect="scada">Ligar</button>
+        </div>
+        <div class="cable" data-cable="scada" style="grid-row:2" aria-hidden="true"></div>
+
+        <div class="card source" data-src="mes" style="grid-row:3">
+          <h4>MES</h4>
+          <p class="proto">Base de dados · ordem e turno</p>
+          <button type="button" class="btn small primary" data-connect="mes">Ligar</button>
+        </div>
+        <div class="cable" data-cable="mes" style="grid-row:3" aria-hidden="true"></div>
+
+        <div class="card broker">
+          <small>Coreflux MQTT Broker</small>
+          <h4>Broker da fábrica</h4>
+          <div class="count" id="brokerCount">0 / 3</div>
+          <small>fontes ligadas</small>
+        </div>
+
+        <div class="panel topics">
+          <h4>O que está no broker agora</h4>
+          <ul id="topicList" aria-live="polite"></ul>
+          <p class="empty" id="topicEmpty">Ainda vazio. Liga uma fonte.</p>
+        </div>
+      </div>
+
+      <div class="wire-result" id="wireResult"></div>
+    </section>
+
+    <!-- Passo 3 -->
+    <section class="step" data-title="Aquisição de dados em três gestos">
+      <div class="step-head">
+        <div class="eyebrow">Bloco 1: Silos e aquisição de dados</div>
+        <h2>Aquisição de dados em três gestos</h2>
+        <p class="lead">Ler da máquina, traduzir para algo que se entende, publicar com um nome. É isto que o conector faz no notebook 01, várias vezes por segundo.</p>
+      </div>
+
+      <div class="row">
+        <label for="tagSelect" class="hint">Dado da prensa:</label>
+        <select id="tagSelect" class="tag">
+          <option value="vib">Vibração</option>
+          <option value="oleo">Temperatura do óleo</option>
+          <option value="estado">Estado</option>
+        </select>
+        <button type="button" class="btn primary" id="gestureNext">Ler</button>
+        <button type="button" class="btn ghost" id="gestureReset">Recomeçar</button>
+      </div>
+
+      <div class="pipeline">
+        <div class="card stage-card" data-gesture="0">
+          <span class="k">1 · Ler</span>
+          <div class="big" id="gRead">…</div>
+          <p id="gReadTxt">O PLC só tem números em registos. Sem contexto, ninguém sabe o que são.</p>
+        </div>
+        <div class="card stage-card" data-gesture="1">
+          <span class="k">2 · Traduzir</span>
+          <div class="big" id="gTranslate">…</div>
+          <p id="gTranslateTxt">O conector sabe o tipo de dado e a unidade. O número ganha significado.</p>
+        </div>
+        <div class="card stage-card" data-gesture="2">
+          <span class="k">3 · Publicar</span>
+          <div class="big topicish" id="gPublish">…</div>
+          <p>Com um nome que diz onde está e o que é. Quem precisar, subscreve.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Passo 4 -->
+    <section class="step" data-title="E a IA? Realista ou exagero">
+      <div class="step-head">
+        <div class="eyebrow">Bloco 1: AIoT sem exageros</div>
+        <h2>E a IA? Realista ou exagero</h2>
+        <p class="lead">AIoT é juntar IA aos dados da fábrica. Funciona bem quando os dados já saíram do silo, com nome e história. Vota em cada frase.</p>
+      </div>
+
+      <div class="claims" id="claims"></div>
+      <div class="row" style="margin-top:var(--space-5)">
+        <span class="pill" id="claimScore">0 de 6 respondidas</span>
+        <button type="button" class="btn ghost small" id="claimReset">Recomeçar votação</button>
+      </div>
+    </section>
+
+  </div>
+</main>
+
+<script src="../assets/shared.js"></script>
+<script src="../assets/deck.js"></script>
+<script>
+(function () {
+  'use strict';
+  var U = window.UNS;
+  var rnd = U.seeded(7);
+
+  // ---------- Valores ao vivo partilhados pelos passos ----------
+  var state = { vib: 4.2, oleo: 46.1, golpes: 18412, boas: 1284, rej: 37, estado: 1 };
+  function tick() {
+    state.vib = Math.max(3.4, Math.min(5.2, state.vib + (rnd() - 0.5) * 0.4));
+    state.oleo = Math.max(44, Math.min(49, state.oleo + (rnd() - 0.5) * 0.3));
+    state.golpes += 1;
+    if (rnd() > 0.15) state.boas += 1; else state.rej += 1;
+    render();
+  }
+  var fmt = {
+    vib: function () { return U.num(state.vib, 1) + ' mm/s'; },
+    oleo: function () { return U.num(state.oleo, 1) + ' °C'; },
+    golpes: function () { return U.num(state.golpes); },
+    boas: function () { return U.num(state.boas); },
+    rej: function () { return U.num(state.rej); }
+  };
+  function render() {
+    Array.prototype.forEach.call(document.querySelectorAll('[data-live]'), function (el) {
+      el.textContent = fmt[el.getAttribute('data-live')]();
+    });
+    renderTopics();
+  }
+  window.setInterval(tick, 2000);
+
+  // ---------- Passo 1: quem vê o quê ----------
+  var personas = {
+    manutencao: { silos: ['scada'], text: 'O técnico de manutenção vê o SCADA: sabe que houve um alarme ontem à noite. Não vê as rejeições, que estão no MES.' },
+    qualidade: { silos: ['mes'], text: 'A engenheira de qualidade vê o MES: sabe que as rejeições subiram. Não vê a vibração, que está no PLC.' },
+    automacao: { silos: ['plc'], text: 'O programador de PLC vê os registos: a vibração está em 4,2 mm/s. Não sabe qual é a ordem nem quantas peças foram rejeitadas.' },
+    ia: { silos: [], text: 'O agente de IA não vê nada. Sem ligação, não há dados. A IA não entra no armário do PLC sozinha.' }
+  };
+  var silos = document.querySelectorAll('.silo');
+  Array.prototype.forEach.call(document.querySelectorAll('[data-persona]'), function (b) {
+    b.addEventListener('click', function () {
+      var p = personas[b.getAttribute('data-persona')];
+      Array.prototype.forEach.call(document.querySelectorAll('[data-persona]'), function (o) { o.setAttribute('aria-pressed', o === b ? 'true' : 'false'); o.classList.toggle('primary', o === b); });
+      Array.prototype.forEach.call(silos, function (s) {
+        var on = p.silos.indexOf(s.getAttribute('data-silo')) >= 0;
+        s.classList.toggle('lit', on);
+        s.classList.toggle('dim', !on);
+      });
+      document.getElementById('personaAnswer').textContent = p.text + ' Ninguém tem a resposta inteira.';
+    });
+  });
+
+  // ---------- Passo 2: ligar ao broker ----------
+  var sources = {
+    plc: [
+      { t: ['afia', 'aveiro', 'stamping', 'line_01', 'prensa_01', 'vibracao_mm_s'], v: function () { return state.vib.toFixed(1); } },
+      { t: ['afia', 'aveiro', 'stamping', 'line_01', 'prensa_01', 'temp_oleo_c'], v: function () { return state.oleo.toFixed(1); } },
+      { t: ['afia', 'aveiro', 'stamping', 'line_01', 'prensa_01', 'contador_golpes'], v: function () { return String(state.golpes); } }
+    ],
+    scada: [
+      { t: ['afia', 'aveiro', 'stamping', 'line_01', 'prensa_01', 'estado'], v: function () { return '1 (Run)'; } },
+      { t: ['afia', 'aveiro', 'alarms', 'prensa_01'], v: function () { return 'sem alarmes'; } }
+    ],
+    mes: [
+      { t: ['afia', 'aveiro', 'enterprise', 'mes', 'ordem_atual'], v: function () { return 'DOOR-FR-2026 · T1'; } },
+      { t: ['afia', 'aveiro', 'stamping', 'line_01', 'prensa_01', 'pecas_rejeitadas'], v: function () { return String(state.rej); } }
+    ]
+  };
+  var connected = { plc: false, scada: false, mes: false };
+  var list = document.getElementById('topicList');
+
+  function renderTopics() {
+    var rows = [];
+    ['plc', 'scada', 'mes'].forEach(function (k) {
+      if (!connected[k]) return;
+      sources[k].forEach(function (s) {
+        rows.push('<li><span class="topic">' + U.topicHtml(s.t) + '</span><span class="val">' + U.escapeHtml(s.v()) + '</span></li>');
+      });
+    });
+    var html = rows.join('');
+    if (list.innerHTML !== html) {
+      // Só reescreve o que mudou, para não repetir a animação de entrada
+      var existing = list.children.length;
+      if (rows.length === existing) {
+        Array.prototype.forEach.call(list.querySelectorAll('.val'), function (el, i) {
+          var m = /<span class="val">(.*)<\/span><\/li>$/.exec(rows[i]);
+          if (m) el.innerHTML = m[1];
+        });
+      } else {
+        list.innerHTML = html;
+      }
+    }
+    document.getElementById('topicEmpty').style.display = rows.length ? 'none' : 'block';
+  }
+
+  Array.prototype.forEach.call(document.querySelectorAll('[data-connect]'), function (b) {
+    b.addEventListener('click', function () {
+      var k = b.getAttribute('data-connect');
+      connected[k] = !connected[k];
+      b.textContent = connected[k] ? 'Desligar' : 'Ligar';
+      b.classList.toggle('primary', !connected[k]);
+      document.querySelector('[data-cable="' + k + '"]').classList.toggle('on', connected[k]);
+      document.querySelector('[data-src="' + k + '"]').classList.toggle('connected', connected[k]);
+      var n = Object.keys(connected).filter(function (x) { return connected[x]; }).length;
+      document.getElementById('brokerCount').textContent = n + ' / 3';
+      var msg = document.getElementById('wireResult');
+      if (n === 3) {
+        msg.className = 'wire-result callout ok';
+        msg.innerHTML = '<strong>Os três silos estão abertos.</strong> A vibração, as rejeições e a ordem estão no mesmo sítio, com nomes que se leem. Quem tiver permissão subscreve e responde à pergunta do início sem abrir três sistemas.';
+      } else if (n > 0) {
+        msg.className = 'wire-result callout info';
+        msg.textContent = 'Ligaste ' + n + ' de 3. Repara: o nome do tópico diz de onde vem o dado, não de que sistema veio.';
+      } else {
+        msg.className = 'wire-result';
+        msg.textContent = '';
+      }
+      renderTopics();
+      window.Deck.announce(k.toUpperCase() + (connected[k] ? ' ligado ao broker.' : ' desligado.'));
+    });
+  });
+
+  // ---------- Passo 3: ler, traduzir, publicar ----------
+  function floatWords(v) {
+    var dv = new DataView(new ArrayBuffer(4));
+    dv.setFloat32(0, v);
+    function hex(n) { return '0x' + n.toString(16).toUpperCase().padStart(4, '0'); }
+    return hex(dv.getUint16(0)) + ' ' + hex(dv.getUint16(2));
+  }
+  var tags = {
+    vib: function () { var v = Number(state.vib.toFixed(1)); return { read: 'Reg. 8 e 9 = ' + floatWords(v), readTxt: 'Dois registos de 16 bits. Juntos formam um número decimal (FLOAT).', tr: U.num(v, 1) + ' mm/s', trTxt: 'Vibração em milímetros por segundo. Acima de 7 mm/s, a manutenção quer saber.', topic: ['afia', 'aveiro', 'stamping', 'line_01', 'prensa_01', 'vibracao_mm_s'], val: v.toFixed(1) }; },
+    oleo: function () { var v = Number(state.oleo.toFixed(1)); return { read: 'Reg. 6 e 7 = ' + floatWords(v), readTxt: 'Mais dois registos. Para quem não tem o mapa de registos, é só um número.', tr: U.num(v, 1) + ' °C', trTxt: 'Temperatura do óleo hidráulico, em graus Celsius.', topic: ['afia', 'aveiro', 'stamping', 'line_01', 'prensa_01', 'temp_oleo_c'], val: v.toFixed(1) }; },
+    estado: function () { return { read: 'Reg. 0 = 1', readTxt: 'Um inteiro (INT16). Só o programador sabe o que quer dizer.', tr: '1 = Run', trTxt: 'Tabela do PLC: 0 parado, 1 a produzir, 2 avaria, 3 afinação.', topic: ['afia', 'aveiro', 'stamping', 'line_01', 'prensa_01', 'estado'], val: '1' }; }
+  };
+  var gesture = -1;
+  var gBtn = document.getElementById('gestureNext');
+  var labels = ['Ler', 'Traduzir', 'Publicar', 'Feito'];
+  function renderGesture() {
+    var d = tags[document.getElementById('tagSelect').value]();
+    document.getElementById('gRead').textContent = gesture >= 0 ? d.read : '…';
+    document.getElementById('gReadTxt').textContent = d.readTxt;
+    document.getElementById('gTranslate').textContent = gesture >= 1 ? d.tr : '…';
+    document.getElementById('gTranslateTxt').textContent = d.trTxt;
+    document.getElementById('gPublish').innerHTML = gesture >= 2 ? U.topicHtml(d.topic) + ' → ' + U.escapeHtml(d.val) : '…';
+    Array.prototype.forEach.call(document.querySelectorAll('[data-gesture]'), function (c) {
+      c.classList.toggle('on', Number(c.getAttribute('data-gesture')) <= gesture);
+    });
+    gBtn.textContent = labels[Math.min(gesture + 1, 3)];
+    gBtn.disabled = gesture >= 2;
+  }
+  gBtn.addEventListener('click', function () { gesture = Math.min(2, gesture + 1); renderGesture(); });
+  document.getElementById('gestureReset').addEventListener('click', function () { gesture = -1; renderGesture(); });
+  document.getElementById('tagSelect').addEventListener('change', function () { gesture = -1; renderGesture(); });
+  renderGesture();
+
+  // ---------- Passo 4: realista ou exagero ----------
+  var claims = [
+    { q: 'Resume numa frase os alarmes do turno da noite.', a: 'real', why: 'Realista, se os alarmes estiverem no broker ou guardados. Resumir texto é uma força da IA.' },
+    { q: 'Explica porque é que o OEE da prensa caiu na quarta, cruzando vibração e rejeições.', a: 'real', why: 'Realista, com dados com nome e com história. Sem o historian, não há quarta-feira para analisar.' },
+    { q: 'Liga-se sozinha ao PLC e descobre o que cada registo quer dizer.', a: 'hype', why: 'Exagero. Alguém tem de configurar a aquisição e dar nomes aos dados. É isso que fazemos hoje de manhã.' },
+    { q: 'Propõe baixar o setpoint do forno e espera que alguém aprove.', a: 'real', why: 'Realista. É o agente com aprovação humana que vamos construir no bloco da tarde.' },
+    { q: 'Substitui o técnico de manutenção.', a: 'hype', why: 'Exagero. Ajuda a decidir mais depressa. A decisão e a mão na máquina continuam a ser de pessoas.' },
+    { q: 'Acerta mesmo com dados mal nomeados e sem contexto.', a: 'hype', why: 'Exagero. Com nomes confusos, a IA adivinha. Por isso a próxima atividade é a árvore de nomes.' }
+  ];
+  var answers = {};
+  var wrap = document.getElementById('claims');
+  function renderClaims() {
+    wrap.innerHTML = claims.map(function (c, i) {
+      var a = answers[i];
+      var cls = a ? (a === c.a ? ' answered right' : ' answered wrong') : '';
+      var verdict = a ? (a === c.a ? '<span class="pill ok">Certo</span> ' : '<span class="pill warn">Vale a pena discutir</span> ') : '';
+      return '<article class="card claim' + cls + '">' +
+        '<p class="q">' + U.escapeHtml(c.q) + '</p>' +
+        '<div class="row">' +
+        '<button type="button" class="btn small' + (a === 'real' ? ' primary' : '') + '" data-claim="' + i + '" data-v="real" aria-pressed="' + (a === 'real') + '">Realista</button>' +
+        '<button type="button" class="btn small' + (a === 'hype' ? ' primary' : '') + '" data-claim="' + i + '" data-v="hype" aria-pressed="' + (a === 'hype') + '">Exagero</button>' +
+        '</div>' +
+        '<p class="why">' + verdict + U.escapeHtml(c.why) + '</p>' +
+        '</article>';
+    }).join('');
+    var n = Object.keys(answers).length;
+    var right = Object.keys(answers).filter(function (k) { return answers[k] === claims[k].a; }).length;
+    document.getElementById('claimScore').textContent = n < claims.length ? n + ' de 6 respondidas' : right + ' de 6 de acordo com a formação';
+  }
+  wrap.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-claim]');
+    if (!b) return;
+    var i = Number(b.getAttribute('data-claim'));
+    answers[i] = b.getAttribute('data-v');
+    renderClaims();
+    var again = wrap.querySelector('[data-claim="' + i + '"][data-v="' + answers[i] + '"]');
+    if (again) again.focus();
+  });
+  document.getElementById('claimReset').addEventListener('click', function () { answers = {}; renderClaims(); });
+  renderClaims();
+
+  render();
+})();
+</script>
+<script src="../assets/theme.js"></script>
+</body>
+</html>

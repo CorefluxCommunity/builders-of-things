@@ -1,0 +1,101 @@
+[
+  {
+    "kind": 1,
+    "language": "markdown",
+    "value": "# 06 — Fault drills\n\nThe plant is shared, so a fault cannot be injected into it. Instead you simulate a fault on **your own broker**: each Publish cell below sets a retained flag `lab/faults/<fault>` to `on`, and the live layer from notebook `01` applies the fault to the raw values before republishing them to the UNS. Your dashboards, the notebook `03` alarm and quality Actions, the notebook `04` historian and the notebook `05` agent all see the faulted values. Nothing reaches the simulator or the other participants.\n\n1. Deploy notebook `01` including its live layer, and notebook `03`.\n2. Run an **on** cell to start a drill. Several drills can run at once.\n3. Run the matching **off** cell to return to the plant's real values. To clear everything, run all four **off** cells.\n\nThe flags are retained, so a drill stays on until you turn it off, and the HUB Data Viewer shows which drills are on under `lab/faults/`."
+  },
+  {
+    "kind": 1,
+    "language": "markdown",
+    "value": "## Dashboard: watch the drills (`FaultDrills`)\n\nDeploy this cell and open **AFIA Aveiro: fault drills** in HUB → Dashboards, next to **AFIA Aveiro: plant alarms** from notebook `03`. Then run an **on** cell below:\n\n1. The drill flag turns red (green is off, grey means never set).\n2. The faulted signal moves in the plant alarms charts.\n3. Within seconds the alarm row appears: `VIB_HIGH`, `OVEN_TEMP_HIGH`, `WELD_103` or `AIR_PRESSURE_LOW`.\n4. The press, oven and weld drills also turn the vision result NOK; after 3 in a row, `VISION_NOK_BURST` fires.\n\nAfter an **off** cell, the flag turns green and the signal returns. The alarm row stays with the time the alarm last fired.\n\nValidated: broker 2.23.0 accepts this definition with no warnings, and it renders with live data in HUB 2.13.0."
+  },
+  {
+    "kind": 2,
+    "language": "lot",
+    "value": "DEFINE PANEL FaultDrills\n    WITH VISIBILITY PUBLIC\n    WITH STATE PUBLISHED\n    WITH TITLE \"AFIA Aveiro: fault drills\"\n    WITH LAYOUT \"grid\" COLUMNS 4\n    ADD COMPONENT \"Drill flags\" WITH TYPE \"header\"\n        AT COLUMN 1 ROW 1 SPAN 4 COLUMNS\n        SET CONTENT \"Drill flags on your broker (lab/faults/...): red is on, green is off, grey is never set\"\n        SET SIZE \"small\"\n    ADD COMPONENT \"press_vibration_drift\" WITH TYPE \"indicator\"\n        SET ON_VALUE \"on\" WITH COLOR \"red\"\n        SET ON_VALUE \"off\" WITH COLOR \"green\"\n        BIND STATE TO TOPIC \"lab/faults/press_vibration_drift\"\n    ADD COMPONENT \"oven_temp_excursion\" WITH TYPE \"indicator\"\n        SET ON_VALUE \"on\" WITH COLOR \"red\"\n        SET ON_VALUE \"off\" WITH COLOR \"green\"\n        BIND STATE TO TOPIC \"lab/faults/oven_temp_excursion\"\n    ADD COMPONENT \"weld_defect_burst\" WITH TYPE \"indicator\"\n        SET ON_VALUE \"on\" WITH COLOR \"red\"\n        SET ON_VALUE \"off\" WITH COLOR \"green\"\n        BIND STATE TO TOPIC \"lab/faults/weld_defect_burst\"\n    ADD COMPONENT \"compressor_pressure_drop\" WITH TYPE \"indicator\"\n        SET ON_VALUE \"on\" WITH COLOR \"red\"\n        SET ON_VALUE \"off\" WITH COLOR \"green\"\n        BIND STATE TO TOPIC \"lab/faults/compressor_pressure_drop\"\n    ADD COMPONENT \"Alarms raised by notebook 03\" WITH TYPE \"table\"\n        AT COLUMN 1 ROW 3 SPAN 4 COLUMNS\n        SET COLUMNS \"severity, cell, code, detail, ts\"\n        SET COLUMN_LABELS \"Severity, Cell, Code, Detail, Time\"\n        SET SORTABLE \"true\"\n        BIND DATA TO TOPIC \"afia/aveiro/alarms/+\"\n    ADD COMPONENT \"Vision result\" WITH TYPE \"indicator\"\n        SET ON_VALUE \"OK\" WITH COLOR \"green\"\n        SET ON_VALUE \"NOK\" WITH COLOR \"red\"\n        BIND STATE TO TOPIC \"afia/aveiro/kpi/quality/visao_01\" WITH JSON_PATH \"$.resultado\"\n    ADD COMPONENT \"Vision defect type\" WITH TYPE \"text\"\n        BIND CONTENT TO TOPIC \"afia/aveiro/kpi/quality/visao_01\" WITH JSON_PATH \"$.tipo_defeito\"\n    ADD COMPONENT \"Vision NOK streak\" WITH TYPE \"value\"\n        SET DECIMALS 0\n        BIND VALUE TO TOPIC \"afia/aveiro/kpi/quality/visao_01\" WITH JSON_PATH \"$.nok_streak\"\n    ADD COMPONENT \"Press OEE quality\" WITH TYPE \"value\"\n        SET DECIMALS 3\n        BIND VALUE TO TOPIC \"afia/aveiro/kpi/oee/prensa_01\" WITH JSON_PATH \"$.quality\""
+  },
+  {
+    "kind": 1,
+    "language": "markdown",
+    "value": "## Press bearing vibration drift (`press_vibration_drift`)\n\n`vibracao_mm_s` about +6.8 mm/s (`VIB_HIGH`), oil temperature up, tightening results NOK, vision NOK `dent`."
+  },
+  {
+    "kind": 2,
+    "language": "mqtt",
+    "value": "on",
+    "topic": "lab/faults/press_vibration_drift",
+    "retain": true,
+    "qos": 1
+  },
+  {
+    "kind": 2,
+    "language": "mqtt",
+    "value": "off",
+    "topic": "lab/faults/press_vibration_drift",
+    "retain": true,
+    "qos": 1
+  },
+  {
+    "kind": 1,
+    "language": "markdown",
+    "value": "## Paint oven runaway (`oven_temp_excursion`)\n\nzone temperatures about +18 C over setpoint (`OVEN_TEMP_HIGH`), thinner varnish, vision NOK `paint_run`."
+  },
+  {
+    "kind": 2,
+    "language": "mqtt",
+    "value": "on",
+    "topic": "lab/faults/oven_temp_excursion",
+    "retain": true,
+    "qos": 1
+  },
+  {
+    "kind": 2,
+    "language": "mqtt",
+    "value": "off",
+    "topic": "lab/faults/oven_temp_excursion",
+    "retain": true,
+    "qos": 1
+  },
+  {
+    "kind": 1,
+    "language": "markdown",
+    "value": "## Spot-weld defect burst (`weld_defect_burst`)\n\nweld current up, `alarme` 103 (`WELD_103`), vision NOK `weld_spatter`."
+  },
+  {
+    "kind": 2,
+    "language": "mqtt",
+    "value": "on",
+    "topic": "lab/faults/weld_defect_burst",
+    "retain": true,
+    "qos": 1
+  },
+  {
+    "kind": 2,
+    "language": "mqtt",
+    "value": "off",
+    "topic": "lab/faults/weld_defect_burst",
+    "retain": true,
+    "qos": 1
+  },
+  {
+    "kind": 1,
+    "language": "markdown",
+    "value": "## Compressed-air leak (`compressor_pressure_drop`)\n\n`pressao_bar` about 4.2 bar (`AIR_PRESSURE_LOW`), compressor load 98 %, site power up; the historian stores the drill values."
+  },
+  {
+    "kind": 2,
+    "language": "mqtt",
+    "value": "on",
+    "topic": "lab/faults/compressor_pressure_drop",
+    "retain": true,
+    "qos": 1
+  },
+  {
+    "kind": 2,
+    "language": "mqtt",
+    "value": "off",
+    "topic": "lab/faults/compressor_pressure_drop",
+    "retain": true,
+    "qos": 1
+  }
+]

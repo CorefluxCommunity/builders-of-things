@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script>(function(){var t;try{t=localStorage.getItem('bot-theme')}catch(e){}if(t!=='dark'&&t!=='light'){try{t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'}catch(e){t='light'}}document.documentElement.setAttribute('data-theme',t)})()</script>
+<title>Slides do Bloco 6: Agentes que dão insights</title>
+<link rel="stylesheet" href="../assets/concepts.css">
+<link rel="stylesheet" href="../assets/slides.css">
+</head>
+<body data-prev="slides-5.html" data-prev-label="Bloco 5" data-next="bloco-6-diagnostico.html" data-next-label="Atividade">
+<a class="skip" href="#conteudo">Saltar para o conteúdo</a>
+<header class="topbar">
+  <a href="index.html"><img class="logo" src="../assets/logo/coreflux-horizontal-dark.png" alt="Coreflux"></a>
+  <span class="block-label">Slides do Bloco 6</span>
+  <nav class="activity-nav" aria-label="Slides da tarde">
+    <a class="deck-link" href="index.html">O dia</a>
+    <a class="deck-link" href="slides-5.html"><span class="num">5</span>Agente</a>
+    <a class="deck-link" href="slides-6.html" aria-current="page"><span class="num">6</span>Insights</a>
+    <a class="deck-link" href="slides-7.html"><span class="num">7</span>Decisões</a>
+    <a class="deck-link" href="slides-8.html"><span class="num">8</span>Segurança</a>
+    <a class="deck-link" href="slides-9.html"><span class="num">9</span>MCP</a>
+  </nav>
+  <a class="lang-switch" href="../en/slides-6.html" hreflang="en" lang="en" title="English version">EN</a>
+  <button type="button" class="theme-toggle" aria-pressed="false" aria-label="Mudar para tema escuro" title="Mudar para tema escuro"></button>
+</header>
+
+<main id="conteudo">
+  <div class="stage slides">
+
+    <section class="step slide s-title" data-title="Agentes que dão insights">
+      <div class="num">Bloco 6, 15h30</div>
+      <h1>Agentes que dão insights, agora e no histórico</h1>
+      <div class="meta"><span class="pill">30 min</span><span class="pill">Só leitura</span><span class="pill primary">Laboratório 5</span></div>
+      <div class="analogy"><span class="tag">Analogia</span><p>Um analista sentado ao lado do chefe de turno. Olha para o quadro de avisos e folheia o diário de bordo antes de responder, e não toca em nada.</p></div>
+    </section>
+
+    <section class="step slide" data-title="Duas fontes">
+      <div class="s-head">
+        <div class="eyebrow">Perguntar em linguagem natural</div>
+        <h2>Cada pergunta tem a sua fonte e a sua ferramenta</h2>
+      </div>
+      <table class="s-table">
+        <thead><tr><th>Pergunta</th><th>Fonte</th><th>Ferramenta</th></tr></thead>
+        <tbody>
+          <tr><td>«Que célula está pior agora?»</td><td>UNS</td><td><code>mqtt_read</code></td></tr>
+          <tr><td>«OEE da prensa por turno esta semana»</td><td>Historian</td><td><code>connector_query</code></td></tr>
+          <tr><td>«Alarmes de vibração desde segunda-feira»</td><td>Historian</td><td><code>connector_query</code></td></tr>
+          <tr><td>«O forno está a seguir o setpoint?»</td><td>UNS</td><td><code>mqtt_read</code></td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="step slide" data-title="Ler o histórico">
+      <div class="s-head">
+        <div class="eyebrow">AGENT_QUERIES "read"</div>
+        <h2>O historian abre-se aos agentes só para ler</h2>
+      </div>
+      <div class="code-row">
+<pre class="lot" data-hl="4,5,7,11,12">
+DEFINE CONNECTOR PlantHistorian WITH TYPE POSTGRESQL
+    ADD SQL_CONFIG
+        …
+        WITH AGENT_QUERIES "read"
+        WITH AGENT_USERNAME "historian_ro"
+        WITH AGENT_PASSWORD GET SECRET "PG_AGENT_PASSWORD"
+        WITH AGENT_MAX_ROWS 50
+
+DEFINE AGENT PlantAdvisor
+    …
+    ADD TOOL "connector_query"
+        WITH TARGET "PlantHistorian"
+</pre>
+        <div class="notes">
+          <div class="n"><div><b>Só <code>SELECT</code></b><span>Nunca altera nem apaga dados.</span></div></div>
+          <div class="n"><div><b>Outro utilizador</b><span><code>historian_ro</code>, não o que escreve.</span></div></div>
+          <div class="n"><div><b>A ferramenta do agente</b><span><code>connector_query</code> aponta para um conector concreto.</span></div></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="step slide" data-title="Por dentro de uma resposta">
+      <div class="s-head">
+        <div class="eyebrow">Por dentro</div>
+        <h2>«Em que turno o OEE da prensa foi pior?»</h2>
+      </div>
+      <div class="flow">
+        <div class="node"><span class="k">connector_query</span><h3>OEE por turno</h3><p><code>SELECT</code> em <code>oee_shift</code>, por turno.</p></div>
+        <div class="arrow">→</div>
+        <div class="node"><span class="k">connector_query</span><h3>Alarmes do turno</h3><p>Os <code>alarms</code> da prensa nesse período.</p></div>
+        <div class="arrow">→</div>
+        <div class="node"><span class="k">mqtt_read</span><h3>E agora?</h3><p>A vibração atual, para comparar.</p></div>
+        <div class="arrow">→</div>
+        <div class="node hot"><span class="k">Resposta</span><h3>Turno e causa</h3><p>Com as linhas que leu como evidência.</p></div>
+      </div>
+      <p class="foot-note">A tua base já traz um turno mau. O agente deve encontrá-lo sozinho.</p>
+    </section>
+
+    <section class="step slide" data-title="Três padrões">
+      <div class="s-head">
+        <div class="eyebrow">Padrões de insight</div>
+        <h2>Perguntar, relatar, triar</h2>
+      </div>
+      <div class="terms">
+        <div class="term"><span class="k">A pedido</span><h3>Perguntar</h3><p>Alguém pergunta no HUB e o agente responde.</p><div class="ex">«Qual a linha com pior OEE agora?»</div></div>
+        <div class="term"><span class="k">CALL AGENT</span><h3>Relatório</h3><p>Uma Action temporizada chama o agente e publica um resumo.</p><div class="ex">Resumo horário de OEE e das maiores perdas</div></div>
+        <div class="term"><span class="k">Por alarme</span><h3>Triagem</h3><p>Cada alarme ganha uma explicação curta e o que verificar.</p><div class="ex"><code>VIB_HIGH</code> na prensa 01</div></div>
+      </div>
+    </section>
+
+    <section class="step slide" data-title="Resposta com forma fixa">
+      <div class="two">
+        <div>
+          <div class="eyebrow">OUTPUT_MODEL</div>
+          <h2>Uma resposta com forma fixa</h2>
+          <p class="say">Texto livre é bom para pessoas. Para relatórios comparáveis, ecrãs e o historian, o agente responde sempre com os mesmos campos.</p>
+        </div>
+<pre class="json"><span style="color:var(--foreground-muted)">exemplo de forma</span>
+{
+  <span class="key">"cell"</span>: <span class="val">"prensa_01"</span>,
+  <span class="key">"worst_shift"</span>: <span class="val">"B"</span>,
+  <span class="key">"oee"</span>: <span class="val">0.61</span>,
+  <span class="key">"main_loss"</span>: <span class="val">"VIB_HIGH"</span>,
+  <span class="key">"check"</span>: <span class="val">"rolamento"</span>
+}</pre>
+      </div>
+    </section>
+
+    <section class="step slide" data-title="Triagem de alarmes">
+      <div class="s-head">
+        <div class="eyebrow">Triagem de alarmes</div>
+        <h2>Um alarme chega com contexto, não só com um código</h2>
+      </div>
+      <div class="flow">
+        <div class="node"><span class="k">Alarme</span><h3><code>VIB_HIGH</code></h3><p>Em <code>…/alarms/prensa_01</code>.</p></div>
+        <div class="arrow">→</div>
+        <div class="node"><span class="k">Agora</span><h3>O que mais mudou</h3><p>Vibração, óleo, peças rejeitadas.</p></div>
+        <div class="arrow">→</div>
+        <div class="node"><span class="k">Memória</span><h3>Já aconteceu?</h3><p>Alarmes iguais no historian.</p></div>
+        <div class="arrow">→</div>
+        <div class="node hot"><span class="k">Explicação</span><h3>O que verificar</h3><p>Curta, para quem está na linha.</p></div>
+      </div>
+    </section>
+
+    <section class="step slide" data-title="Laboratório 5">
+      <div class="s-head">
+        <div class="eyebrow">Laboratório 5, notebooks 05 e 06</div>
+        <h2>Perguntar à fábrica</h2>
+      </div>
+      <div class="lab" style="--cols:4">
+        <div class="st"><span class="id">5a</span><h3>Agora</h3><p>«Que célula está pior agora, e porquê?»</p><span class="pill">05-agents-hitl</span></div>
+        <div class="st"><span class="id">5b</span><h3>Histórico</h3><p>«Em que turno o OEE da prensa foi pior, e desde quando?»</p></div>
+        <div class="st"><span class="id">5c</span><h3>Triagem</h3><p>Liga <code>press_vibration_drift</code>, vê o <code>VIB_HIGH</code> no painel de alarmes e pede a explicação.</p><span class="pill">06-fault-drills</span></div>
+        <div class="st"><span class="id">5d</span><h3>Ver por dentro</h3><p>No HUB, segue cada leitura e cada consulta da tarefa.</p></div>
+      </div>
+      <p class="foot-note">No fim, corre a célula <strong>off</strong> do simulacro.</p>
+    </section>
+
+    <section class="step slide" data-title="Em resumo">
+      <div class="s-head"><div class="eyebrow">Em resumo</div><h2>O que fica do Bloco 6</h2></div>
+      <div class="recap">
+        <div class="r"><h3>Duas fontes</h3><p>O agora no UNS, a memória no historian.</p></div>
+        <div class="r"><h3>Só leitura</h3><p><code>AGENT_QUERIES "read"</code> e um utilizador próprio.</p></div>
+        <div class="r"><h3>Insight com evidência</h3><p>A pedido, em relatório ou por alarme.</p></div>
+      </div>
+    </section>
+
+    <section class="step slide s-title segue" data-title="Agora, diagnóstico às cegas">
+      <div class="num">Atividade em pares, 10 minutos</div>
+      <h1>Agora, diagnóstico às cegas</h1>
+      <div class="meta"><span class="pill primary">Em pares</span><span class="pill">Notebooks 05 e 06</span><span class="pill">5 minutos para investigar</span></div>
+      <div class="analogy"><span class="tag">O desafio</span><p>Uma pessoa liga uma avaria às escondidas. A outra só pode perguntar ao agente, e tem de provar o que diz.</p></div>
+      <div class="next-up">
+        <div><div class="lbl">Abrir a atividade</div><h3>O que treina: perguntas que trazem provas</h3></div>
+        <a class="btn primary" href="bloco-6-diagnostico.html">Atividade →</a>
+      </div>
+    </section>
+
+  </div>
+</main>
+
+<script src="../assets/deck.js"></script>
+<script src="../assets/slides.js"></script>
+<script src="../assets/theme.js"></script>
+</body>
+</html>

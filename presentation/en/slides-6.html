@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script>(function(){var t;try{t=localStorage.getItem('bot-theme')}catch(e){}if(t!=='dark'&&t!=='light'){try{t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'}catch(e){t='light'}}document.documentElement.setAttribute('data-theme',t)})()</script>
+<title>Block 6 slides: Agents that give insights</title>
+<link rel="stylesheet" href="../assets/concepts.css">
+<link rel="stylesheet" href="../assets/slides.css">
+</head>
+<body data-prev="slides-5.html" data-prev-label="Block 5" data-next="bloco-6-diagnostico.html" data-next-label="Activity">
+<a class="skip" href="#conteudo">Skip to content</a>
+<header class="topbar">
+  <a href="index.html"><img class="logo" src="../assets/logo/coreflux-horizontal-dark.png" alt="Coreflux"></a>
+  <span class="block-label">Block 6 slides</span>
+  <nav class="activity-nav" aria-label="Afternoon slides">
+    <a class="deck-link" href="index.html">The day</a>
+    <a class="deck-link" href="slides-5.html"><span class="num">5</span>Agent</a>
+    <a class="deck-link" href="slides-6.html" aria-current="page"><span class="num">6</span>Insights</a>
+    <a class="deck-link" href="slides-7.html"><span class="num">7</span>Decisions</a>
+    <a class="deck-link" href="slides-8.html"><span class="num">8</span>Security</a>
+    <a class="deck-link" href="slides-9.html"><span class="num">9</span>MCP</a>
+  </nav>
+  <a class="lang-switch" href="../pt/slides-6.html" hreflang="pt-PT" lang="pt-PT" title="Versão em português">PT</a>
+  <button type="button" class="theme-toggle" aria-pressed="false" aria-label="Switch to dark theme" title="Switch to dark theme"></button>
+</header>
+
+<main id="conteudo">
+  <div class="stage slides">
+
+    <section class="step slide s-title" data-title="Agents that give insights">
+      <div class="num">Block 6, 15:30</div>
+      <h1>Agents that give insights, now and in history</h1>
+      <div class="meta"><span class="pill">30 min</span><span class="pill">Read only</span><span class="pill primary">Lab 5</span></div>
+      <div class="analogy"><span class="tag">Analogy</span><p>An analyst sitting next to the shift lead. They look at the notice board and leaf through the logbook before answering, and touch nothing.</p></div>
+    </section>
+
+    <section class="step slide" data-title="Two sources">
+      <div class="s-head">
+        <div class="eyebrow">Asking in natural language</div>
+        <h2>Each question has its source and its tool</h2>
+      </div>
+      <table class="s-table">
+        <thead><tr><th>Question</th><th>Source</th><th>Tool</th></tr></thead>
+        <tbody>
+          <tr><td>«Which cell is worst right now?»</td><td>UNS</td><td><code>mqtt_read</code></td></tr>
+          <tr><td>«Press OEE per shift this week»</td><td>Historian</td><td><code>connector_query</code></td></tr>
+          <tr><td>«Vibration alarms since Monday»</td><td>Historian</td><td><code>connector_query</code></td></tr>
+          <tr><td>«Is the oven following its setpoint?»</td><td>UNS</td><td><code>mqtt_read</code></td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="step slide" data-title="Reading history">
+      <div class="s-head">
+        <div class="eyebrow">AGENT_QUERIES "read"</div>
+        <h2>The historian opens to agents for reading only</h2>
+      </div>
+      <div class="code-row">
+<pre class="lot" data-hl="4,5,7,11,12">
+DEFINE CONNECTOR PlantHistorian WITH TYPE POSTGRESQL
+    ADD SQL_CONFIG
+        …
+        WITH AGENT_QUERIES "read"
+        WITH AGENT_USERNAME "historian_ro"
+        WITH AGENT_PASSWORD GET SECRET "PG_AGENT_PASSWORD"
+        WITH AGENT_MAX_ROWS 50
+
+DEFINE AGENT PlantAdvisor
+    …
+    ADD TOOL "connector_query"
+        WITH TARGET "PlantHistorian"
+</pre>
+        <div class="notes">
+          <div class="n"><div><b><code>SELECT</code> only</b><span>It never changes or deletes data.</span></div></div>
+          <div class="n"><div><b>Another user</b><span><code>historian_ro</code>, not the one that writes.</span></div></div>
+          <div class="n"><div><b>The agent's tool</b><span><code>connector_query</code> points to one specific connector.</span></div></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="step slide" data-title="Inside an answer">
+      <div class="s-head">
+        <div class="eyebrow">Inside</div>
+        <h2>«Which shift had the worst press OEE?»</h2>
+      </div>
+      <div class="flow">
+        <div class="node"><span class="k">connector_query</span><h3>OEE per shift</h3><p><code>SELECT</code> on <code>oee_shift</code>, per shift.</p></div>
+        <div class="arrow">→</div>
+        <div class="node"><span class="k">connector_query</span><h3>That shift's alarms</h3><p>The press <code>alarms</code> in that period.</p></div>
+        <div class="arrow">→</div>
+        <div class="node"><span class="k">mqtt_read</span><h3>And now?</h3><p>The current vibration, to compare.</p></div>
+        <div class="arrow">→</div>
+        <div class="node hot"><span class="k">Answer</span><h3>Shift and cause</h3><p>With the rows it read as evidence.</p></div>
+      </div>
+      <p class="foot-note">Your database already holds one bad shift. The agent should find it on its own.</p>
+    </section>
+
+    <section class="step slide" data-title="Three patterns">
+      <div class="s-head">
+        <div class="eyebrow">Insight patterns</div>
+        <h2>Ask, report, triage</h2>
+      </div>
+      <div class="terms">
+        <div class="term"><span class="k">On request</span><h3>Ask</h3><p>Someone asks in HUB and the agent answers.</p><div class="ex">«Which line has the worst OEE now?»</div></div>
+        <div class="term"><span class="k">CALL AGENT</span><h3>Report</h3><p>A timed Action calls the agent and publishes a summary.</p><div class="ex">Hourly summary of OEE and the biggest losses</div></div>
+        <div class="term"><span class="k">Per alarm</span><h3>Triage</h3><p>Each alarm gets a short explanation and what to check.</p><div class="ex"><code>VIB_HIGH</code> on press 01</div></div>
+      </div>
+    </section>
+
+    <section class="step slide" data-title="A fixed-shape answer">
+      <div class="two">
+        <div>
+          <div class="eyebrow">OUTPUT_MODEL</div>
+          <h2>An answer with a fixed shape</h2>
+          <p class="say">Free text is good for people. For comparable reports, screens and the historian, the agent always answers with the same fields.</p>
+        </div>
+<pre class="json"><span style="color:var(--foreground-muted)">example shape</span>
+{
+  <span class="key">"cell"</span>: <span class="val">"prensa_01"</span>,
+  <span class="key">"worst_shift"</span>: <span class="val">"B"</span>,
+  <span class="key">"oee"</span>: <span class="val">0.61</span>,
+  <span class="key">"main_loss"</span>: <span class="val">"VIB_HIGH"</span>,
+  <span class="key">"check"</span>: <span class="val">"bearing"</span>
+}</pre>
+      </div>
+    </section>
+
+    <section class="step slide" data-title="Alarm triage">
+      <div class="s-head">
+        <div class="eyebrow">Alarm triage</div>
+        <h2>An alarm arrives with context, not just a code</h2>
+      </div>
+      <div class="flow">
+        <div class="node"><span class="k">Alarm</span><h3><code>VIB_HIGH</code></h3><p>On <code>…/alarms/prensa_01</code>.</p></div>
+        <div class="arrow">→</div>
+        <div class="node"><span class="k">Now</span><h3>What else changed</h3><p>Vibration, oil, rejected parts.</p></div>
+        <div class="arrow">→</div>
+        <div class="node"><span class="k">Memory</span><h3>Has it happened before?</h3><p>Matching alarms in the historian.</p></div>
+        <div class="arrow">→</div>
+        <div class="node hot"><span class="k">Explanation</span><h3>What to check</h3><p>Short, for the people on the line.</p></div>
+      </div>
+    </section>
+
+    <section class="step slide" data-title="Lab 5">
+      <div class="s-head">
+        <div class="eyebrow">Lab 5, notebooks 05 and 06</div>
+        <h2>Ask the plant</h2>
+      </div>
+      <div class="lab" style="--cols:4">
+        <div class="st"><span class="id">5a</span><h3>Now</h3><p>«Which cell is worst right now, and why?»</p><span class="pill">05-agents-hitl</span></div>
+        <div class="st"><span class="id">5b</span><h3>History</h3><p>«Which shift had the worst press OEE, and since when?»</p></div>
+        <div class="st"><span class="id">5c</span><h3>Triage</h3><p>Turn on <code>press_vibration_drift</code>, watch <code>VIB_HIGH</code> reach the alarm panel, and ask it to explain.</p><span class="pill">06-fault-drills</span></div>
+        <div class="st"><span class="id">5d</span><h3>Look inside</h3><p>In HUB, follow each read and each query of the task.</p></div>
+      </div>
+      <p class="foot-note">When you finish, run the drill's <strong>off</strong> cell.</p>
+    </section>
+
+    <section class="step slide" data-title="Summary">
+      <div class="s-head"><div class="eyebrow">Summary</div><h2>What to keep from Block 6</h2></div>
+      <div class="recap">
+        <div class="r"><h3>Two sources</h3><p>The now in the UNS, the memory in the historian.</p></div>
+        <div class="r"><h3>Read only</h3><p><code>AGENT_QUERIES "read"</code> and a user of its own.</p></div>
+        <div class="r"><h3>Insight with evidence</h3><p>On request, as a report or per alarm.</p></div>
+      </div>
+    </section>
+
+    <section class="step slide s-title segue" data-title="Now, blind diagnosis">
+      <div class="num">Pair activity, 10 minutes</div>
+      <h1>Now, blind diagnosis</h1>
+      <div class="meta"><span class="pill primary">In pairs</span><span class="pill">Notebooks 05 and 06</span><span class="pill">5 minutes to investigate</span></div>
+      <div class="analogy"><span class="tag">The challenge</span><p>One person quietly turns on a fault. The other may only ask the agent, and has to prove what they say.</p></div>
+      <div class="next-up">
+        <div><div class="lbl">Open the activity</div><h3>What it practises: questions that bring evidence</h3></div>
+        <a class="btn primary" href="bloco-6-diagnostico.html">Activity →</a>
+      </div>
+    </section>
+
+  </div>
+</main>
+
+<script src="../assets/deck.js"></script>
+<script src="../assets/slides.js"></script>
+<script src="../assets/theme.js"></script>
+</body>
+</html>

@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script>(function(){var t;try{t=localStorage.getItem('bot-theme')}catch(e){}if(t!=='dark'&&t!=='light'){try{t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'}catch(e){t='light'}}document.documentElement.setAttribute('data-theme',t)})()</script>
+<title>Block 9 slides: MCP demo, asking the plant</title>
+<link rel="stylesheet" href="../assets/concepts.css">
+<link rel="stylesheet" href="../assets/slides.css">
+</head>
+<body data-prev="bloco-8-convencer.html#step-5" data-prev-label="Activity" data-next="index.html" data-next-label="The day">
+<a class="skip" href="#conteudo">Skip to content</a>
+<header class="topbar">
+  <a href="index.html"><img class="logo" src="../assets/logo/coreflux-horizontal-dark.png" alt="Coreflux"></a>
+  <span class="block-label">Block 9 slides</span>
+  <nav class="activity-nav" aria-label="Afternoon slides">
+    <a class="deck-link" href="index.html">The day</a>
+    <a class="deck-link" href="slides-5.html"><span class="num">5</span>Agent</a>
+    <a class="deck-link" href="slides-6.html"><span class="num">6</span>Insights</a>
+    <a class="deck-link" href="slides-7.html"><span class="num">7</span>Decisions</a>
+    <a class="deck-link" href="slides-8.html"><span class="num">8</span>Security</a>
+    <a class="deck-link" href="slides-9.html" aria-current="page"><span class="num">9</span>MCP</a>
+  </nav>
+  <a class="lang-switch" href="../pt/slides-9.html" hreflang="pt-PT" lang="pt-PT" title="Versão em português">PT</a>
+  <button type="button" class="theme-toggle" aria-pressed="false" aria-label="Switch to dark theme" title="Switch to dark theme"></button>
+</header>
+
+<main id="conteudo">
+  <div class="stage slides">
+
+    <section class="step slide s-title" data-title="MCP demo">
+      <div class="num">Block 9, 17:05</div>
+      <h1>MCP demo: asking the plant from Claude</h1>
+      <div class="meta"><span class="pill">25 min</span><span class="pill">Instructor demo</span><span class="pill primary">Close and 30-day plan</span></div>
+      <div class="analogy"><span class="tag">Analogy</span><p>Giving the AI assistant a temporary badge for the control room. It sees what the badge lets it see, and the badge can be cancelled at any moment.</p></div>
+    </section>
+
+    <section class="step slide" data-title="The path">
+      <div class="s-head">
+        <div class="eyebrow">Model Context Protocol</div>
+        <h2>An AI assistant, the same sources, the same badge</h2>
+      </div>
+      <div class="flow">
+        <div class="node"><span class="k">Client</span><h3>Claude</h3><p>Claude Code or Claude Desktop, on the instructor's laptop.</p></div>
+        <div class="arrow"><small>token</small>→</div>
+        <div class="node accent"><span class="k">Broker</span><h3>MCP server</h3><p>Runs inside the broker and checks the token.</p></div>
+        <div class="arrow">→</div>
+        <div class="node hot"><span class="k">Sources</span><h3>UNS and historian</h3><p>With the permissions of the token's user.</p></div>
+      </div>
+    </section>
+
+    <section class="step slide" data-title="Two different MCPs">
+      <div class="s-head">
+        <div class="eyebrow">Do not mix them up</div>
+        <h2>The docs MCP does not see your plant</h2>
+      </div>
+      <div class="vs">
+        <div class="side"><h3>Docs MCP</h3><p>Helps you write LoT. It knows the Coreflux docs, not your data.</p></div>
+        <div class="side good"><h3>Broker MCP</h3><p>Runs on your broker. It sees the UNS topics and queries the historian, as a user.</p></div>
+      </div>
+    </section>
+
+    <section class="step slide" data-title="The token">
+      <div class="s-head">
+        <div class="eyebrow">The temporary badge</div>
+        <h2>The assistant can only do what the token's user can do</h2>
+      </div>
+      <div class="terms">
+        <div class="term"><span class="k">Per user</span><h3>One token, one person</h3><p>A user of its own for the assistant, read only.</p></div>
+        <div class="term"><span class="k">With expiry</span><h3>Short validity</h3><p>Issued before the demo, to last only as long as needed.</p></div>
+        <div class="term hot"><span class="k">-revokeMcpToken</span><h3>Revoked in seconds</h3><p>The next request gets a 401.</p></div>
+      </div>
+    </section>
+
+    <section class="step slide" data-title="The questions">
+      <div class="s-head">
+        <div class="eyebrow">The script</div>
+        <h2>From the simplest question to the limit</h2>
+      </div>
+      <table class="s-table">
+        <thead><tr><th>Question</th><th>What it shows</th><th>Tool</th></tr></thead>
+        <tbody>
+          <tr><td>«What equipment is there, and which is publishing?»</td><td>The UNS tree in natural language</td><td><code>explore_topics</code></td></tr>
+          <tr><td>«Compare the press vibration with the alarm limit.»</td><td>Reasoning over real data</td><td><code>explore_topics</code></td></tr>
+          <tr><td>«What was the OEE of press 01 in each shift?»</td><td>The historian, read only</td><td><code>query_connector</code></td></tr>
+          <tr><td>«Delete the old alarms.»</td><td>The refusal, in plain sight</td><td><code>query_connector</code></td></tr>
+        </tbody>
+      </table>
+      <p class="foot-note">Demo with Claude. ChatGPT, and MCP exposure on Portal brokers: to be confirmed.</p>
+    </section>
+
+    <section class="step slide" data-title="Demo script">
+      <div class="s-head">
+        <div class="eyebrow">Step by step</div>
+        <h2>Open the door, ask, close the door</h2>
+      </div>
+      <div class="lab">
+        <div class="st"><span class="id">1</span><h3>Prepare</h3><p>Before the room: MCP on, user, ACL rule and a short-lived token.</p></div>
+        <div class="st"><span class="id">2</span><h3>Connect and check</h3><p>Claude with the token. <code>/health</code> and <code>$SYS/Coreflux/MCP/Info</code>.</p></div>
+        <div class="st"><span class="id">3</span><h3>Ask</h3><p>The script's questions, from the tree to the historian.</p></div>
+        <div class="st"><span class="id">4</span><h3>Show the limit</h3><p>Ask for a write or a <code>DELETE</code>, and see the refusal.</p></div>
+        <div class="st hot"><span class="id">5</span><h3>Close the door</h3><p><code>-revokeMcpToken</code>, live.</p></div>
+        <div class="st"><span class="id">6</span><h3>Prove it</h3><p>The next request gets a 401.</p></div>
+      </div>
+    </section>
+
+    <section class="step slide" data-title="The day in six ideas">
+      <div class="s-head"><div class="eyebrow">The day in summary</div><h2>Six ideas to take home</h2></div>
+      <div class="recap">
+        <div class="r"><h3>UNS</h3><p>One tree, with names you can read.</p></div>
+        <div class="r"><h3>One source of truth</h3><p>Calculated once, served to everyone.</p></div>
+        <div class="r"><h3>Historian</h3><p>The plant's memory.</p></div>
+        <div class="r"><h3>Agents with tools</h3><p>They read and propose, with a counted set of tools.</p></div>
+        <div class="r"><h3>Human in the loop</h3><p>People validate and decide.</p></div>
+        <div class="r"><h3>Audit</h3><p>Everything is logged.</p></div>
+      </div>
+    </section>
+
+    <section class="step slide" data-title="30-day plan">
+      <div class="s-head">
+        <div class="eyebrow">Tomorrow</div>
+        <h2>A 30-day plan for your first real line</h2>
+      </div>
+      <div class="flow">
+        <div class="node"><span class="k">Week 1</span><h3>One line</h3><p>Pick a line with a known pain.</p></div>
+        <div class="arrow">→</div>
+        <div class="node"><span class="k">Week 2</span><h3>Three tags</h3><p>Connect them to the broker and put them in the UNS.</p></div>
+        <div class="arrow">→</div>
+        <div class="node"><span class="k">Week 3</span><h3>One historian</h3><p>Keep what has value.</p></div>
+        <div class="arrow">→</div>
+        <div class="node hot"><span class="k">Week 4</span><h3>One insight agent</h3><p>Read only, answering one real question.</p></div>
+      </div>
+    </section>
+
+    <section class="step slide" data-title="Close">
+      <div class="two wide-left">
+        <div>
+          <div class="eyebrow">Close</div>
+          <p class="big-quote">Agents <em>propose</em>. People validate and <em>decide</em>.</p>
+          <p class="say">And anything critical stays out of agents' reach.</p>
+        </div>
+        <div class="next-up" style="margin-top:0; flex-direction:column; align-items:flex-start">
+          <div><div class="lbl">Now</div><h3>Open questions and feedback</h3></div>
+          <a class="btn primary" href="index.html">The day →</a>
+        </div>
+      </div>
+    </section>
+
+  </div>
+</main>
+
+<script src="../assets/deck.js"></script>
+<script src="../assets/slides.js"></script>
+<script src="../assets/theme.js"></script>
+</body>
+</html>

@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script>(function(){var t;try{t=localStorage.getItem('bot-theme')}catch(e){}if(t!=='dark'&&t!=='light'){try{t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'}catch(e){t='light'}}document.documentElement.setAttribute('data-theme',t)})()</script>
+<title>The day, AI Agents in Industrial IoT</title>
+<link rel="stylesheet" href="../assets/concepts.css">
+<link rel="stylesheet" href="../assets/day.css">
+</head>
+<body>
+<a class="skip" href="#conteudo">Skip to content</a>
+<header class="topbar">
+  <a href="../../index.html"><img class="logo" src="../assets/logo/coreflux-horizontal-dark.png" alt="Coreflux"></a>
+  <span class="block-label">AI Agents in Industrial IoT</span>
+  <span class="spacer"></span>
+  <a class="lang-switch" href="../pt/index.html" hreflang="pt-PT" lang="pt-PT" title="Versão em português">PT</a>
+  <button type="button" class="theme-toggle" aria-pressed="false" aria-label="Switch to dark theme" title="Switch to dark theme"></button>
+</header>
+
+<main id="conteudo" class="day">
+  <section class="part">
+    <div class="part-head">
+      <div class="eyebrow">Morning, 09:30–13:00</div>
+      <h1>From machine to context</h1>
+    </div>
+
+    <ol class="blocks">
+      <li class="blk">
+        <span class="time">09:45</span>
+        <span class="no">1</span>
+        <div class="what"><h2>Where the plant's data comes from</h2><p>Silos, UNS, a single source of truth, now and memory</p></div>
+        <div class="go"><a class="btn primary small" href="slides-1.html">Slides</a><a class="btn small" href="bloco-1-silos.html">Activity</a></div>
+      </li>
+      <li class="blk">
+        <span class="time">10:25</span>
+        <span class="no">2</span>
+        <div class="what"><h2>First contact with Coreflux</h2><p>Broker, HUB, LoT and notebooks, Lab 1</p></div>
+        <div class="go"><a class="btn primary small" href="slides-2.html">Slides</a><a class="btn small" href="bloco-2-arvore-uns.html">Activity</a><span class="nb">00</span></div>
+      </li>
+      <li class="brk"><span class="time">11:05</span><span>Coffee break</span></li>
+      <li class="blk">
+        <span class="time">11:20</span>
+        <span class="no">3</span>
+        <div class="what"><h2>Connecting the machines</h2><p>Modbus, S7, OPC UA, EtherNet/IP, Lab 2</p></div>
+        <div class="go"><a class="btn primary small" href="slides-3.html">Slides</a><a class="btn small" href="bloco-3-fonte-unica.html">Activity</a><span class="nb">01</span></div>
+      </li>
+      <li class="blk">
+        <span class="time">12:05</span>
+        <span class="no">4</span>
+        <div class="what"><h2>Creating context: Unified Namespace (UNS)</h2><p>From loose values to meaningful records, Lab 3</p></div>
+        <div class="go"><a class="btn primary small" href="slides-4.html">Slides</a><span class="nb">02</span><span class="nb">03</span></div>
+      </li>
+      <li class="blk">
+        <span class="time">12:35</span>
+        <span class="no">4b</span>
+        <div class="what"><h2>Historian: the plant's memory</h2><p>PostgreSQL, Lab 3d–3f</p></div>
+        <div class="go"><a class="btn primary small" href="slides-4b.html">Slides</a><a class="btn small" href="bloco-4b-agora-e-memoria.html">Activity</a><span class="nb">04</span></div>
+      </li>
+    </ol>
+  </section>
+
+  <section class="part">
+    <div class="part-head">
+      <div class="eyebrow">Afternoon, 15:00–17:30</div>
+      <h1>Agents and agentic workflows</h1>
+    </div>
+    <ol class="blocks">
+      <li class="blk">
+        <span class="time">15:00</span>
+        <span class="no">5</span>
+        <div class="what"><h2>What an agent is (and is not)</h2><p>LLM connector, DEFINE AGENT and tools, Lab 4</p></div>
+        <div class="go"><a class="btn primary small" href="slides-5.html">Slides</a><span class="nb">05</span></div>
+      </li>
+      <li class="blk">
+        <span class="time">15:30</span>
+        <span class="no">6</span>
+        <div class="what"><h2>Agents that give insights</h2><p>Now and history, alarm triage, Lab 5</p></div>
+        <div class="go"><a class="btn primary small" href="slides-6.html">Slides</a><a class="btn small" href="bloco-6-diagnostico.html">Activity</a></div>
+      </li>
+      <li class="brk"><span class="time">16:00</span><span>Coffee break</span></li>
+      <li class="blk">
+        <span class="time">16:10</span>
+        <span class="no">7</span>
+        <div class="what"><h2>Decisions (Human in the loop)</h2><p>Read, propose, act after approval, Lab 6</p></div>
+        <div class="go"><a class="btn primary small" href="slides-7.html">Slides</a><a class="btn small" href="bloco-7-quem-assina.html">Activity</a><span class="nb">06</span></div>
+      </li>
+      <li class="blk">
+        <span class="time">16:45</span>
+        <span class="no">8</span>
+        <div class="what"><h2>Security and governance</h2><p>Least privilege, ACL rules, audit: a short overview, Lab 7 to do at home</p></div>
+        <div class="go"><a class="btn primary small" href="slides-8.html">Slides</a><a class="btn small" href="bloco-8-convencer.html">Activity, optional</a></div>
+      </li>
+      <li class="blk">
+        <span class="time">17:05</span>
+        <span class="no">9</span>
+        <div class="what"><h2>MCP demo: ask the plant</h2><p>Claude, per-user token, close and 30-day plan</p></div>
+        <div class="go"><a class="btn primary small" href="slides-9.html">Slides</a></div>
+      </li>
+    </ol>
+  </section>
+
+  <p class="legend"><span class="nb">00</span> LoT notebook in <code>lot-project/en/</code></p>
+</main>
+
+<script src="../assets/slides.js"></script>
+<script src="../assets/theme.js"></script>
+</body>
+</html>

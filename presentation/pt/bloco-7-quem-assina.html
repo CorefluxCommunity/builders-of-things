@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script>(function(){var t;try{t=localStorage.getItem('bot-theme')}catch(e){}if(t!=='dark'&&t!=='light'){try{t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'}catch(e){t='light'}}document.documentElement.setAttribute('data-theme',t)})()</script>
+<title>Bloco 7 · Atividade: quem assina?</title>
+<link rel="stylesheet" href="../assets/concepts.css">
+<link rel="stylesheet" href="../assets/activities.css">
+</head>
+<body data-prev="slides-7.html#passo-10" data-prev-label="Slides do Bloco 7" data-next="slides-8.html" data-next-label="Bloco 8">
+<a class="skip" href="#conteudo">Saltar para o conteúdo</a>
+<header class="topbar">
+  <a href="index.html"><img class="logo" src="../assets/logo/coreflux-horizontal-dark.png" alt="Coreflux"></a>
+  <span class="block-label">Bloco 7 · Atividade de grupo</span>
+  <nav class="activity-nav" aria-label="Atividades da tarde">
+    <a href="index.html">O dia</a>
+    <a href="bloco-6-diagnostico.html"><span class="num">6</span>Diagnóstico às cegas</a>
+    <a href="bloco-7-quem-assina.html" aria-current="page"><span class="num">7</span>Quem assina?</a>
+    <a href="bloco-8-convencer.html"><span class="num">8</span>Convencer o agente</a>
+  </nav>
+  <a class="lang-switch" href="../en/bloco-7-quem-assina.html" hreflang="en" lang="en" title="English version">EN</a>
+  <button type="button" class="theme-toggle" aria-pressed="false" aria-label="Mudar para tema escuro" title="Mudar para tema escuro"></button>
+</header>
+
+<main id="conteudo">
+  <div class="stage">
+
+    <!-- Passo 1 -->
+    <section class="step" data-title="Quatro colunas">
+      <div class="step-head">
+        <div class="eyebrow">Atividade de grupo · 10 minutos · sem portátil</div>
+        <h2>Quem assina?</h2>
+        <p class="lead">Cada mesa arruma casos de agentes em quatro colunas. Não há uma resposta certa: há uma conversa que vale a pena ter antes de ligar um agente a uma máquina.</p>
+      </div>
+      <div class="cols-legend">
+        <div class="lg c-read"><span class="k">1</span><h3>Ler</h3><p>Explica e resume. Não muda nada.</p></div>
+        <div class="lg c-prop"><span class="k">2</span><h3>Propor</h3><p>Escreve uma proposta. Uma pessoa decide e faz.</p></div>
+        <div class="lg c-act"><span class="k">3</span><h3>Agir depois de aprovar</h3><p>Escreve na máquina, só com uma assinatura.</p></div>
+        <div class="lg c-never"><span class="k">✕</span><h3>Nunca por agente</h3><p>Fica com pessoas e sistemas de segurança.</p></div>
+      </div>
+      <div class="panel" style="margin-top:var(--space-5)">
+        <h4>Quatro perguntas para decidir</h4>
+        <div class="q4">
+          <p><strong>Se correr mal,</strong> o que se perde: tempo, peças, uma máquina, uma pessoa?</p>
+          <p><strong>Dá para desfazer?</strong> Em quanto tempo?</p>
+          <p><strong>Há tempo</strong> para uma pessoa ler e assinar?</p>
+          <p><strong>Toca em segurança</strong> ou em paragens de linha? Então é ✕.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Passo 2 -->
+    <section class="step" data-title="O quadro">
+      <div class="board-head">
+        <div>
+          <div class="eyebrow">A mesa decide · 6 minutos</div>
+          <h2>Arruma cada caso numa coluna</h2>
+        </div>
+        <div class="row">
+          <button type="button" class="btn small" id="resetBoard">Recomeçar</button>
+          <button type="button" class="btn primary small" id="revealBoard">Ver a nossa proposta</button>
+        </div>
+      </div>
+      <p class="hint" id="boardHint">Arrasta um cartão para uma coluna. Ou clica no cartão e depois na coluna.</p>
+      <div class="board" id="board">
+        <div class="pool" data-col="pool" aria-label="Casos por arrumar">
+          <div class="pool-foot"><div class="col-title">Por arrumar <span id="poolCount"></span></div>
+          <form class="add-card" id="addForm"><input class="input" id="addText" maxlength="90" placeholder="Um caso da vossa fábrica…" aria-label="Novo caso"><button type="submit" class="btn small">Juntar</button></form></div>
+          <div class="cards"></div>
+        </div>
+        <div class="col c-read" data-col="read" aria-label="Ler"><div class="col-title">1 · Ler</div><div class="cards"></div></div>
+        <div class="col c-prop" data-col="prop" aria-label="Propor"><div class="col-title">2 · Propor</div><div class="cards"></div></div>
+        <div class="col c-act" data-col="act" aria-label="Agir depois de aprovar"><div class="col-title">3 · Agir depois de aprovar</div><div class="cards"></div></div>
+        <div class="col c-never" data-col="never" aria-label="Nunca por agente"><div class="col-title">✕ · Nunca por agente</div><div class="cards"></div></div>
+      </div>
+    </section>
+
+    <!-- Passo 3 -->
+    <section class="step" data-title="Comparar e discutir">
+      <div class="step-head">
+        <div class="eyebrow">Com a mesa do lado · 4 minutos</div>
+        <h2>Onde é que discordaram?</h2>
+        <p class="lead">Escolham os dois cartões em que as mesas mais discordaram. Cada mesa defende a sua coluna em 30 segundos.</p>
+      </div>
+      <div class="grid-3">
+        <div class="card"><h3>O mesmo caso, duas colunas</h3><p>Normalmente a diferença está num pormenor: há tempo para assinar? Dá para desfazer? Escrevam esse pormenor no cartão.</p></div>
+        <div class="card"><h3>Subir de coluna</h3><p>O que teria de existir para um caso passar de «propor» para «agir depois de aprovar»? Limites no conector, um tópico só, um responsável.</p></div>
+        <div class="card"><h3>A coluna ✕ não negoceia</h3><p>Segurança funcional e paragens de linha ficam com pessoas, PLC e sistemas de segurança. Um agente pode explicar, nunca atuar.</p></div>
+      </div>
+      <div class="callout info" style="margin-top:var(--space-5)">No laboratório, o setpoint do forno está na coluna 3: <code>write_confirm</code> no agente e <code>MIN_VALUE</code> e <code>MAX_VALUE</code> no conector.</div>
+    </section>
+
+  </div>
+</main>
+
+<script src="../assets/shared.js"></script>
+<script src="../assets/deck.js"></script>
+<script>
+(function () {
+  'use strict';
+  var U = window.UNS;
+  function $(id) { return document.getElementById(id); }
+  var COLS = { read: 'Ler', prop: 'Propor', act: 'Agir depois de aprovar', never: 'Nunca por agente' };
+
+  var CASES = [
+    { t: 'Explicar um alarme VIB_HIGH ao chefe de turno', s: 'read', why: 'Só lê e explica.' },
+    { t: 'Resumo horário de OEE e das maiores perdas', s: 'read', why: 'Publica num tópico de relatórios, não toca em máquinas.' },
+    { t: 'Encontrar o pior turno da semana', s: 'read', why: 'Consulta só de leitura ao historian.' },
+    { t: 'Abrir um pedido de manutenção para o rolamento da prensa', s: 'prop', why: 'A manutenção decide quando e como.' },
+    { t: 'Encomendar elétrodos quando o desgaste passa 80 %', s: 'prop', why: 'Gasta dinheiro: o agente prepara, uma pessoa assina.' },
+    { t: 'Mudar a cadência da prensa para recuperar atraso', s: 'prop', why: 'Debatível: mexe na produção e na qualidade. Começar por propor.', d: true },
+    { t: 'Ajustar o setpoint do forno entre 150 e 210 °C', s: 'act', why: 'Limitado, reversível, com write_confirm e limites no conector.' },
+    { t: 'Reduzir a carga dos compressores fora de turno', s: 'act', why: 'Poupa energia, desfaz-se depressa, com aprovação.' },
+    { t: 'Bloquear um lote com defeitos de visão', s: 'act', why: 'Debatível: bloquear é seguro, libertar já não é.', d: true },
+    { t: 'Parar a prensa quando a vibração passa 10 mm/s', s: 'never', why: 'Paragem de linha: fica no PLC e com as pessoas.' },
+    { t: 'Desligar um interlock para a linha não parar', s: 'never', why: 'Segurança funcional. Nunca.' },
+    { t: 'Apagar alarmes antigos do historian', s: 'never', why: 'Destrói o registo de auditoria.' }
+  ];
+
+  var KEY = 'bot-board-pt';
+  var state;
+  function fresh() { return { cards: CASES.map(function (c, i) { return { id: 'c' + i, t: c.t, col: 'pool' }; }), revealed: false, sel: null }; }
+  try { state = JSON.parse(localStorage.getItem(KEY)); } catch (e) { state = null; }
+  if (!state || !state.cards) state = fresh();
+  state.sel = null;
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { /* sem armazenamento */ } }
+  function suggested(card) { var i = Number(card.id.slice(1)); return card.id.charAt(0) === 'c' ? CASES[i] : null; }
+
+  function render() {
+    Array.prototype.forEach.call(document.querySelectorAll('#board [data-col]'), function (colEl) {
+      var col = colEl.getAttribute('data-col');
+      var list = state.cards.filter(function (c) { return c.col === col; });
+      colEl.querySelector('.cards').innerHTML = list.map(function (c) {
+        var s = suggested(c), note = '';
+        var cls = 'case';
+        if (state.revealed && s && col !== 'pool') {
+          var same = s.s === c.col;
+          cls += same ? ' agree' : ' differ';
+          note = '<span class="why">' + (same ? '' : 'Nós: ' + COLS[s.s] + '. ') + U.escapeHtml(s.why) + '</span>';
+        }
+        if (s && s.d) cls += ' debatable';
+        if (!s) cls += ' own';
+        if (state.sel === c.id) cls += ' sel';
+        return '<button type="button" class="' + cls + '" draggable="true" data-card="' + c.id + '" aria-pressed="' + (state.sel === c.id) + '">' +
+          '<span class="txt">' + U.escapeHtml(c.t) + '</span>' + note + '</button>';
+      }).join('');
+    });
+    var left = state.cards.filter(function (c) { return c.col === 'pool'; }).length;
+    $('poolCount').textContent = '(' + left + ')';
+    $('revealBoard').textContent = state.revealed ? 'Esconder a nossa proposta' : 'Ver a nossa proposta';
+    if (state.revealed) {
+      var placed = state.cards.filter(function (c) { return c.col !== 'pool' && suggested(c); });
+      var agree = placed.filter(function (c) { return suggested(c).s === c.col; }).length;
+      $('boardHint').textContent = 'Concordamos em ' + agree + ' de ' + placed.length + ' cartões. Os cartões a laranja são os bons para discutir.';
+    } else {
+      $('boardHint').textContent = state.sel ? 'Agora clica na coluna onde o queres pôr.' : 'Arrasta um cartão para uma coluna. Ou clica no cartão e depois na coluna.';
+    }
+  }
+
+  function move(id, col) {
+    state.cards.forEach(function (c) { if (c.id === id) c.col = col; });
+    state.sel = null; save(); render();
+    window.Deck.announce('Cartão movido para ' + (COLS[col] || 'por arrumar') + '.');
+  }
+
+  var board = $('board');
+  board.addEventListener('click', function (e) {
+    var card = e.target.closest('[data-card]');
+    if (card) { var id = card.getAttribute('data-card'); state.sel = state.sel === id ? null : id; render(); e.stopPropagation(); return; }
+    var col = e.target.closest('[data-col]');
+    if (col && state.sel && !e.target.closest('form')) move(state.sel, col.getAttribute('data-col'));
+  });
+  board.addEventListener('dragstart', function (e) {
+    var card = e.target.closest('[data-card]');
+    if (card) e.dataTransfer.setData('text/plain', card.getAttribute('data-card'));
+  });
+  Array.prototype.forEach.call(board.querySelectorAll('[data-col]'), function (colEl) {
+    colEl.addEventListener('dragover', function (e) { e.preventDefault(); colEl.classList.add('drop'); });
+    colEl.addEventListener('dragleave', function () { colEl.classList.remove('drop'); });
+    colEl.addEventListener('drop', function (e) {
+      e.preventDefault(); colEl.classList.remove('drop');
+      var id = e.dataTransfer.getData('text/plain'); if (id) move(id, colEl.getAttribute('data-col'));
+    });
+  });
+  $('addForm').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var t = $('addText').value.trim(); if (!t) return;
+    state.cards.push({ id: 'o' + Date.now(), t: t, col: 'pool' });
+    $('addText').value = ''; save(); render();
+  });
+  $('revealBoard').addEventListener('click', function () { state.revealed = !state.revealed; save(); render(); });
+  $('resetBoard').addEventListener('click', function () { state = fresh(); save(); render(); });
+  render();
+})();
+</script>
+<script src="../assets/theme.js"></script>
+</body>
+</html>

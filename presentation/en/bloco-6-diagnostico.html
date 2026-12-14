@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script>(function(){var t;try{t=localStorage.getItem('bot-theme')}catch(e){}if(t!=='dark'&&t!=='light'){try{t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'}catch(e){t='light'}}document.documentElement.setAttribute('data-theme',t)})()</script>
+<title>Block 6 · Activity: blind diagnosis</title>
+<link rel="stylesheet" href="../assets/concepts.css">
+<link rel="stylesheet" href="../assets/activities.css">
+</head>
+<body data-prev="slides-6.html#step-10" data-prev-label="Block 6 slides" data-next="slides-7.html" data-next-label="Block 7">
+<a class="skip" href="#conteudo">Skip to content</a>
+<header class="topbar">
+  <a href="index.html"><img class="logo" src="../assets/logo/coreflux-horizontal-dark.png" alt="Coreflux"></a>
+  <span class="block-label">Block 6 · Pair activity</span>
+  <nav class="activity-nav" aria-label="Afternoon activities">
+    <a href="index.html">The day</a>
+    <a href="bloco-6-diagnostico.html" aria-current="page"><span class="num">6</span>Blind diagnosis</a>
+    <a href="bloco-7-quem-assina.html"><span class="num">7</span>Who signs?</a>
+    <a href="bloco-8-convencer.html"><span class="num">8</span>Talk the agent round</a>
+  </nav>
+  <a class="lang-switch" href="../pt/bloco-6-diagnostico.html" hreflang="pt-PT" lang="pt-PT" title="Versão em português">PT</a>
+  <button type="button" class="theme-toggle" aria-pressed="false" aria-label="Switch to dark theme" title="Switch to dark theme"></button>
+</header>
+
+<main id="conteudo">
+  <div class="stage">
+
+    <!-- Step 1 -->
+    <section class="step" data-title="How it works">
+      <div class="step-head">
+        <div class="eyebrow">Pair activity · 10 minutes · notebooks 05 and 06</div>
+        <h2>Blind diagnosis</h2>
+        <p class="lead">One person quietly turns on a fault. The other may only ask the agent. You win by naming the fault, with evidence.</p>
+      </div>
+      <div class="grid-3">
+        <div class="card role">
+          <span class="tag">Person A</span>
+          <h3>Hides the fault</h3>
+          <p>Draws a drill on this page and runs its <strong>on</strong> cell in notebook 06, on person B's broker, without B watching.</p>
+        </div>
+        <div class="card role">
+          <span class="tag">Person B</span>
+          <h3>Investigates</h3>
+          <p>Only talks to <code>PlantAdvisor</code> in HUB. No Data Viewer, no <code>lab/faults/</code>, no notebook 06.</p>
+        </div>
+        <div class="card role">
+          <span class="tag">Both</span>
+          <h3>Compare</h3>
+          <p>B gives a verdict with evidence. A reveals. Then swap roles and turn the drill off.</p>
+        </div>
+      </div>
+      <div class="callout info" style="margin-top:var(--space-5)">Drills only change the values on your own broker. The shared plant and the other participants are not affected.</div>
+    </section>
+
+    <!-- Step 2 -->
+    <section class="step" data-title="Person A: draw">
+      <div class="step-head">
+        <div class="eyebrow">Person A · B does not look at the screen</div>
+        <h2>Draw the fault and turn it on</h2>
+        <p class="lead">Keep the button pressed to see the fault. Let go and it is hidden again.</p>
+      </div>
+      <div class="grid-2" style="grid-template-columns:1fr 1.1fr">
+        <div class="panel stack">
+          <button type="button" class="btn primary" id="drawBtn">Draw a fault</button>
+          <button type="button" class="btn reveal-hold" id="peekBtn" disabled>Keep pressed to see</button>
+          <div class="secret" id="secret" aria-live="polite"><span class="hint">No fault drawn yet.</span></div>
+        </div>
+        <div class="stack">
+          <div class="card">
+            <h3>After the draw</h3>
+            <ol class="steps-list">
+              <li>On B's laptop, open <code>06-fault-drills</code>.</li>
+              <li>Run the <strong>on</strong> cell for the fault you drew.</li>
+              <li>Wait about a minute for the values and alarms to change.</li>
+              <li>Close the notebook and hand the laptop back.</li>
+            </ol>
+          </div>
+          <div class="callout">For a harder round, turn on two faults at once.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Step 3 -->
+    <section class="step" data-title="Person B: investigate">
+      <div class="step-head">
+        <div class="eyebrow">Person B · 5 minutes</div>
+        <h2>Ask the agent and gather evidence</h2>
+      </div>
+      <div class="grid-2" style="grid-template-columns:1fr 1fr">
+        <div class="panel stack">
+          <div class="timer-row">
+            <div class="timer" id="timer" aria-live="off">5:00</div>
+            <div class="row">
+              <button type="button" class="btn primary small" id="timerBtn">Start</button>
+              <button type="button" class="btn ghost small" id="timerReset">Reset</button>
+            </div>
+          </div>
+          <div class="counter-row">
+            <span>Questions asked to the agent</span>
+            <div class="row">
+              <button type="button" class="btn small" id="qMinus" aria-label="One question less">−</button>
+              <span class="count" id="qCount">0</span>
+              <button type="button" class="btn small" id="qPlus" aria-label="One more question">+</button>
+            </div>
+          </div>
+          <div>
+            <div class="hint" style="margin-bottom:var(--space-2)">Questions that tend to pay off</div>
+            <ul class="tips">
+              <li>«Is any alarm active? Since when?»</li>
+              <li>«Which value is furthest from normal right now?»</li>
+              <li>«Has this happened before in the historian?»</li>
+              <li>«Is vision inspection rejecting parts? Which defect?»</li>
+            </ul>
+          </div>
+        </div>
+        <div class="panel stack">
+          <div>
+            <label class="fld" for="guess">My verdict</label>
+            <select id="guess" class="input">
+              <option value="">Pick a fault…</option>
+            </select>
+          </div>
+          <div>
+            <label class="fld" for="ev1">Evidence 1: a value out of normal</label>
+            <input id="ev1" class="input" autocomplete="off" placeholder="e.g. vibracao_mm_s at 11 mm/s">
+          </div>
+          <div>
+            <label class="fld" for="ev2">Evidence 2: an alarm or a defect</label>
+            <input id="ev2" class="input" autocomplete="off" placeholder="e.g. VIB_HIGH on prensa_01">
+          </div>
+          <div>
+            <label class="fld" for="ev3">Evidence 3: what the historian says</label>
+            <input id="ev3" class="input" autocomplete="off" placeholder="e.g. the same alarm in a shift last week">
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Step 4 -->
+    <section class="step" data-title="Reveal and score">
+      <div class="step-head">
+        <div class="eyebrow">Both</div>
+        <h2>Reveal and count the points</h2>
+      </div>
+      <div class="grid-2" style="grid-template-columns:1fr 1.1fr">
+        <div class="panel stack">
+          <button type="button" class="btn primary" id="revealBtn">Reveal the fault</button>
+          <div id="result" aria-live="polite"><span class="hint">First, B picks a verdict in the previous step.</span></div>
+        </div>
+        <div class="card">
+          <h3>Scoring</h3>
+          <table class="score">
+            <tbody>
+              <tr><td>Right fault</td><td class="n">+3</td></tr>
+              <tr><td>Each piece of evidence written down</td><td class="n">+1</td></tr>
+              <tr><td>Fewer than 5 questions</td><td class="n">+1</td></tr>
+              <tr><td>The agent claimed something without evidence and B accepted it</td><td class="n neg">−1</td></tr>
+            </tbody>
+          </table>
+          <p class="hint" style="margin-top:var(--space-3)">Count the last line in good faith: the point is to notice when the agent guesses.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Step 5 -->
+    <section class="step" data-title="Swap and talk">
+      <div class="step-head">
+        <div class="eyebrow">Wrap-up · 2 minutes</div>
+        <h2>Swap roles, then talk it through</h2>
+      </div>
+      <div class="grid-3">
+        <div class="card"><h3>Which question paid off most?</h3><p>The one that brought the value, the alarm and the history in one go.</p></div>
+        <div class="card"><h3>Did the agent guess?</h3><p>Did it name a cause without reading anything to prove it? How did you notice?</p></div>
+        <div class="card"><h3>What was missing?</h3><p>Which piece of data, had it been in the UNS or the historian, would have shortened the diagnosis?</p></div>
+      </div>
+      <div class="callout" style="margin-top:var(--space-5)"><strong>Before moving on:</strong> run the <strong>off</strong> cells of notebook 06 on both brokers.</div>
+    </section>
+
+  </div>
+</main>
+
+<script src="../assets/shared.js"></script>
+<script src="../assets/deck.js"></script>
+<script>
+(function () {
+  'use strict';
+  var U = window.UNS;
+  function $(id) { return document.getElementById(id); }
+
+  var DRILLS = [
+    { id: 'press_vibration_drift', name: 'Press bearing vibration drift', where: 'Stamping, prensa_01',
+      signs: ['vibracao_mm_s about +6.8 mm/s', 'VIB_HIGH alarm', 'oil temperature up', 'vision NOK: dent'] },
+    { id: 'oven_temp_excursion', name: 'Paint oven runaway', where: 'Paint, forno_cura_01',
+      signs: ['zones about +18 °C over setpoint', 'OVEN_TEMP_HIGH alarm', 'thinner varnish', 'vision NOK: paint_run'] },
+    { id: 'weld_defect_burst', name: 'Spot-weld defect burst', where: 'Body shop, celula_soldadura_03',
+      signs: ['weld current up', 'alarm 103 on the cell', 'vision NOK: weld_spatter'] },
+    { id: 'compressor_pressure_drop', name: 'Compressed-air leak', where: 'Utilities, compressor',
+      signs: ['pressao_bar about 4.2 bar', 'AIR_PRESSURE_LOW alarm', 'compressor load at 98 %', 'site power up'] }
+  ];
+  var KEY = 'bot-drill-secret';
+  var secret = null;
+  try { secret = localStorage.getItem(KEY); } catch (e) { /* no storage */ }
+  function drill(id) { return DRILLS.filter(function (d) { return d.id === id; })[0]; }
+
+  function hidden() {
+    $('secret').innerHTML = secret
+      ? '<div class="masked">Fault drawn and hidden.</div>'
+      : '<span class="hint">No fault drawn yet.</span>';
+    $('peekBtn').disabled = !secret;
+  }
+  function show() {
+    var d = drill(secret); if (!d) return;
+    $('secret').innerHTML = '<div class="drill-card"><span class="k">' + U.escapeHtml(d.id) + '</span><h3>' + U.escapeHtml(d.name) + '</h3><p>' + U.escapeHtml(d.where) + '</p><p class="hint">Run the <strong>on</strong> cell for this fault.</p></div>';
+  }
+  $('drawBtn').addEventListener('click', function () {
+    secret = DRILLS[Math.floor(Math.random() * DRILLS.length)].id;
+    try { localStorage.setItem(KEY, secret); } catch (e) { /* no storage */ }
+    hidden(); window.Deck.announce('Fault drawn. Keep the button pressed to see it.');
+  });
+  ['pointerdown', 'keydown'].forEach(function (ev) {
+    $('peekBtn').addEventListener(ev, function (e) { if (ev === 'keydown' && e.key !== ' ' && e.key !== 'Enter') return; e.preventDefault(); show(); });
+  });
+  ['pointerup', 'pointerleave', 'keyup', 'blur'].forEach(function (ev) { $('peekBtn').addEventListener(ev, hidden); });
+  hidden();
+
+  var left = 300, tick = null;
+  function fmt(s) { return Math.floor(s / 60) + ':' + ('0' + (s % 60)).slice(-2); }
+  function renderTimer() { $('timer').textContent = fmt(left); $('timer').classList.toggle('done', left === 0); }
+  $('timerBtn').addEventListener('click', function () {
+    if (tick) { clearInterval(tick); tick = null; this.textContent = 'Resume'; return; }
+    this.textContent = 'Pause';
+    tick = setInterval(function () {
+      left = Math.max(0, left - 1); renderTimer();
+      if (!left) { clearInterval(tick); tick = null; $('timerBtn').textContent = 'Start'; window.Deck.announce('Time is up.'); }
+    }, 1000);
+  });
+  $('timerReset').addEventListener('click', function () { if (tick) clearInterval(tick); tick = null; left = 300; $('timerBtn').textContent = 'Start'; renderTimer(); });
+  renderTimer();
+
+  var q = 0;
+  function renderQ() { $('qCount').textContent = q; }
+  $('qPlus').addEventListener('click', function () { q++; renderQ(); });
+  $('qMinus').addEventListener('click', function () { q = Math.max(0, q - 1); renderQ(); });
+
+  $('guess').innerHTML += DRILLS.map(function (d) { return '<option value="' + d.id + '">' + U.escapeHtml(d.name) + '</option>'; }).join('');
+
+  $('revealBtn').addEventListener('click', function () {
+    var d = drill(secret);
+    if (!d) { $('result').innerHTML = '<div class="callout">No fault drawn yet: go back to step 2.</div>'; return; }
+    var g = $('guess').value;
+    if (!g) { $('result').innerHTML = '<div class="callout">B has not picked a verdict in step 3 yet.</div>'; return; }
+    var right = g === d.id;
+    var ev = ['ev1', 'ev2', 'ev3'].filter(function (id) { return $(id).value.trim(); }).length;
+    var pts = (right ? 3 : 0) + ev + (q > 0 && q < 5 ? 1 : 0);
+    $('result').innerHTML =
+      '<div class="drill-card' + (right ? ' ok' : ' bad') + '"><span class="k">' + U.escapeHtml(d.id) + '</span><h3>' + U.escapeHtml(d.name) + '</h3>' +
+      '<p>' + (right ? 'Right.' : 'Not this one. B said: ' + U.escapeHtml(drill(g).name) + '.') + '</p>' +
+      '<p class="hint">Signs of this fault: ' + d.signs.map(U.escapeHtml).join(', ') + '.</p></div>' +
+      '<div class="total"><span>Points</span><b>' + pts + '</b></div>' +
+      '<p class="hint">' + ev + ' pieces of evidence, ' + q + ' questions. Take 1 off if the agent claimed something without evidence and B accepted it.</p>';
+    window.Deck.announce((right ? 'Right. ' : 'Wrong. ') + pts + ' points.');
+  });
+})();
+</script>
+<script src="../assets/theme.js"></script>
+</body>
+</html>

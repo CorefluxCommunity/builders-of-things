@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script>(function(){var t;try{t=localStorage.getItem('bot-theme')}catch(e){}if(t!=='dark'&&t!=='light'){try{t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'}catch(e){t='light'}}document.documentElement.setAttribute('data-theme',t)})()</script>
+<title>Slides do Bloco 4: Criar contexto, Unified Namespace (UNS)</title>
+<link rel="stylesheet" href="../assets/concepts.css">
+<link rel="stylesheet" href="../assets/slides.css">
+</head>
+<body data-prev="bloco-3-fonte-unica.html#passo-2" data-prev-label="Atividade" data-next="slides-4b.html" data-next-label="Bloco 4b">
+<a class="skip" href="#conteudo">Saltar para o conteúdo</a>
+<header class="topbar">
+  <a href="index.html"><img class="logo" src="../assets/logo/coreflux-horizontal-dark.png" alt="Coreflux"></a>
+  <span class="block-label">Slides do Bloco 4</span>
+  <nav class="activity-nav" aria-label="Slides da manhã">
+    <a class="deck-link" href="index.html">O dia</a>
+    <a class="deck-link" href="slides-1.html"><span class="num">1</span>Dados</a>
+    <a class="deck-link" href="slides-2.html"><span class="num">2</span>Coreflux</a>
+    <a class="deck-link" href="slides-3.html"><span class="num">3</span>Máquinas</a>
+    <a class="deck-link" href="slides-4.html" aria-current="page"><span class="num">4</span>Contexto</a>
+    <a class="deck-link" href="slides-4b.html"><span class="num">4b</span>Historian</a>
+  </nav>
+  <a class="lang-switch" href="../en/slides-4.html" hreflang="en" lang="en" title="English version">EN</a>
+  <button type="button" class="theme-toggle" aria-pressed="false" aria-label="Mudar para tema escuro" title="Mudar para tema escuro"></button>
+</header>
+
+<main id="conteudo">
+  <div class="stage slides">
+
+    <section class="step slide s-title" data-title="Criar contexto">
+      <div class="num">Bloco 4, 12h05</div>
+      <h1>Criar contexto: Unified Namespace (UNS)</h1>
+      <div class="meta"><span class="pill">30 min</span><span class="pill primary">Laboratório 3</span></div>
+      <div class="analogy"><span class="tag">Analogia</span><p>Um Model é um formulário. Cada campo vai buscar o valor a um sítio, e o formulário sai sempre com as mesmas linhas.</p></div>
+    </section>
+
+    <section class="step slide" data-title="De valores soltos a um registo">
+      <div class="s-head">
+        <div class="eyebrow">Model</div>
+        <h2>Sete tópicos soltos, um registo com sentido</h2>
+      </div>
+      <div class="two">
+        <ul class="topic-list">
+          <li><span class="dim">…/prensa_01/</span>estado</li>
+          <li><span class="dim">…/prensa_01/</span>contador_golpes</li>
+          <li><span class="dim">…/prensa_01/</span>tonelagem_kn</li>
+          <li><span class="dim">…/prensa_01/</span>temp_oleo_c</li>
+          <li><span class="dim">…/prensa_01/</span>vibracao_mm_s</li>
+          <li><span class="dim">…/prensa_01/</span>pecas_boas</li>
+          <li><span class="dim">…/prensa_01/</span>pecas_rejeitadas</li>
+        </ul>
+<pre class="json"><span class="dim" style="color:var(--foreground-muted)">afia/aveiro/stamping/line_01/prensa_01/state</span>
+{
+  <span class="key">"estado"</span>: <span class="val">1</span>,
+  <span class="key">"contador_golpes"</span>: <span class="val">18234</span>,
+  <span class="key">"tonelagem_kn"</span>: <span class="val">812.4</span>,
+  <span class="key">"temp_oleo_c"</span>: <span class="val">46.2</span>,
+  <span class="key">"vibracao_mm_s"</span>: <span class="val">4.1</span>,
+  <span class="key">"pecas_boas"</span>: <span class="val">1712</span>,
+  <span class="key">"pecas_rejeitadas"</span>: <span class="val">38</span>,
+  <span class="key">"ts"</span>: <span class="val">"2026-12-15T10:42:07Z"</span>
+}</pre>
+      </div>
+    </section>
+
+    <section class="step slide" data-title="Model em LoT">
+      <div class="s-head">
+        <div class="eyebrow">DEFINE MODEL</div>
+        <h2>O campo de disparo decide quando o formulário sai</h2>
+      </div>
+      <div class="code-row">
+<pre class="lot" data-hl="1,3">
+DEFINE MODEL Prensa01State COLLAPSED
+  WITH TOPIC "afia/aveiro/stamping/line_01/prensa_01/state"
+    ADD INT "contador_golpes" WITH TOPIC "…/contador_golpes" AS TRIGGER
+    ADD DOUBLE "temp_oleo_c" WITH TOPIC "…/temp_oleo_c"
+    ADD DOUBLE "vibracao_mm_s" WITH TOPIC "…/vibracao_mm_s"
+    ADD STRING "ts" WITH TIMESTAMP "ISO"
+</pre>
+        <div class="notes">
+          <div class="n"><div><b>Onde sai</b><span>Um tópico <code>state</code> por equipamento, ao lado das métricas.</span></div></div>
+          <div class="n"><div><b>Quando sai</b><span><code>AS TRIGGER</code>: a cada golpe novo da prensa.</span></div></div>
+          <div class="n"><div><b>Com carimbo temporal</b><span>Cada registo leva a hora em <code>ts</code>.</span></div></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="step slide" data-title="OEE">
+      <div class="s-head">
+        <div class="eyebrow">OEE, Overall Equipment Effectiveness</div>
+        <h2>Quanto do tempo planeado a máquina produziu bem</h2>
+      </div>
+      <div class="formula">
+        <div class="f"><span class="pct">96%</span><h3>Disponibilidade</h3><p>Esteve a trabalhar quando devia?</p><span class="q">Paragens</span></div>
+        <div class="op">×</div>
+        <div class="f"><span class="pct">92%</span><h3>Desempenho</h3><p>Trabalhou à cadência certa?</p><span class="q">Lentidão</span></div>
+        <div class="op">×</div>
+        <div class="f"><span class="pct">98%</span><h3>Qualidade</h3><p>Das peças feitas, quantas boas?</p><span class="q">Rejeições</span></div>
+        <div class="op">=</div>
+        <div class="f total"><span class="pct">86,6%</span><h3>OEE</h3><p>Um só número, comparável entre turnos e máquinas.</p></div>
+      </div>
+    </section>
+
+    <section class="step slide" data-title="OEE em LoT">
+      <div class="s-head">
+        <div class="eyebrow">Action de cálculo</div>
+        <h2>Calculado uma vez, no broker, para todos</h2>
+      </div>
+      <div class="code-row">
+<pre class="lot" data-hl="2,6,7">
+DEFINE ACTION CalculatePressOee
+ON EVERY 15 SECONDS DO
+    SET "good" WITH GET TOPIC "…/pecas_boas" AS INT
+    SET "rej" WITH GET TOPIC "…/pecas_rejeitadas" AS INT
+    SET "mes" WITH GET TOPIC "…/mes/ordem_atual" AS STRING
+    SET "oee" WITH {avail} * {perf} * {qual}
+    PUBLISH MODEL OeeShiftKpi TO "afia/aveiro/kpi/oee/prensa_01" WITH
+        shift = {shift}
+        oee = {oee}
+</pre>
+        <div class="notes">
+          <div class="n"><div><b>De 15 em 15 segundos</b><span>Uma Action temporizada.</span></div></div>
+          <div class="n"><div><b>Dados da máquina e do MES</b><span>Peças da prensa, turno da ordem atual.</span></div></div>
+          <div class="n"><div><b>Publica no espaço <code>kpi/</code></b><span>Ao lado da hierarquia <span class="nw">ISA-95</span>, com o Model <code>OeeShiftKpi</code>.</span></div></div>
+        </div>
+      </div>
+      <p class="foot-note">Versão didática: a disponibilidade e o desempenho usam valores fixos. A estrutura é a de um cálculo real.</p>
+    </section>
+
+    <section class="step slide" data-title="Alarmes e espaços funcionais">
+      <div class="two wide-left">
+        <div>
+          <div class="eyebrow">Alarmes</div>
+          <h2>Ao lado da árvore <span class="nw">ISA-95</span>, espaços por função</h2>
+          <p class="say">As medições ficam no equipamento. O que é calculado ou decidido tem o seu espaço.</p>
+          <p class="say"><code>MonitorPressVibration</code> publica <code>VIB_HIGH</code> quando a vibração passa 7,0 mm/s.</p>
+        </div>
+<pre class="tree">afia/aveiro/
+├── stamping/…/prensa_01/   <span class="lv">medições</span>
+├── <span class="fn">kpi/</span>
+│   ├── oee/prensa_01       <span class="lv">OeeShiftKpi</span>
+│   └── energy/site         <span class="lv">SiteEnergyState</span>
+└── <span class="fn">alarms/</span>
+    ├── <span class="me">prensa_01</span>           <span class="lv">PlantAlarm</span>
+    ├── forno_cura_01
+    └── celula_soldadura_03</pre>
+      </div>
+    </section>
+
+    <section class="step slide" data-title="Convivência">
+      <div class="s-head">
+        <div class="eyebrow">Convivência</div>
+        <h2>Nada do que existe para</h2>
+      </div>
+      <div class="vs">
+        <div class="side"><h3>SCADA e MES</h3><p>Continuam a fazer o que fazem. Ninguém os desliga nem os substitui.</p></div>
+        <div class="side good"><h3>Broker Coreflux</h3><p>É mais uma camada que lê. Junta, dá nomes e contexto, e serve a quem precisar: ecrãs, historian, agentes.</p></div>
+      </div>
+    </section>
+
+    <section class="step slide" data-title="Laboratório 3">
+      <div class="s-head">
+        <div class="eyebrow">Laboratório 3, notebooks 02 e 03</div>
+        <h2>Models, OEE e alarmes</h2>
+      </div>
+      <div class="lab" style="--cols:4">
+        <div class="st"><span class="id">3a</span><h3>Models</h3><p>Faz deploy dos Models de estado e de KPI.</p><span class="pill">02-uns-models</span></div>
+        <div class="st"><span class="id">3b</span><h3>OEE e alarmes</h3><p>As Actions de OEE, qualidade, energia e alarmes.</p><span class="pill">03-kpi-actions</span></div>
+        <div class="st"><span class="id">3c</span><h3>Verificar</h3><p>No Data Viewer: <code>…/prensa_01/state</code> e <code>kpi/oee/prensa_01</code> a atualizar.</p></div>
+        <div class="st opt"><span class="id">3d, opcional</span><h3>Painéis</h3><p>Em HUB → Dashboards, abre a visão geral, o OEE e os alarmes.</p><span class="pill">HUB Dashboards</span></div>
+      </div>
+    </section>
+
+    <section class="step slide" data-title="Em resumo">
+      <div class="s-head"><div class="eyebrow">Em resumo</div><h2>O que fica do Bloco 4</h2></div>
+      <div class="recap">
+        <div class="r"><h3>Model = formulário</h3><p>Valores soltos viram um registo JSON, com hora.</p></div>
+        <div class="r"><h3>OEE calculado uma vez</h3><p>Disponibilidade × desempenho × qualidade, no broker.</p></div>
+        <div class="r"><h3>Espaços funcionais</h3><p><code>kpi/</code> e <code>alarms/</code> ao lado da árvore <span class="nw">ISA-95</span>.</p></div>
+      </div>
+      <div class="next-up">
+        <div><div class="lbl">A seguir</div><h3>Bloco 4b: o historian, a memória da fábrica</h3></div>
+        <a class="btn primary" href="slides-4b.html">Bloco 4b →</a>
+      </div>
+    </section>
+
+  </div>
+</main>
+
+<script src="../assets/deck.js"></script>
+<script src="../assets/slides.js"></script>
+<script src="../assets/theme.js"></script>
+</body>
+</html>

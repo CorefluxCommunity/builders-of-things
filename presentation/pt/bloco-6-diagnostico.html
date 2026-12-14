@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script>(function(){var t;try{t=localStorage.getItem('bot-theme')}catch(e){}if(t!=='dark'&&t!=='light'){try{t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'}catch(e){t='light'}}document.documentElement.setAttribute('data-theme',t)})()</script>
+<title>Bloco 6 · Atividade: diagnóstico às cegas</title>
+<link rel="stylesheet" href="../assets/concepts.css">
+<link rel="stylesheet" href="../assets/activities.css">
+</head>
+<body data-prev="slides-6.html#passo-10" data-prev-label="Slides do Bloco 6" data-next="slides-7.html" data-next-label="Bloco 7">
+<a class="skip" href="#conteudo">Saltar para o conteúdo</a>
+<header class="topbar">
+  <a href="index.html"><img class="logo" src="../assets/logo/coreflux-horizontal-dark.png" alt="Coreflux"></a>
+  <span class="block-label">Bloco 6 · Atividade em pares</span>
+  <nav class="activity-nav" aria-label="Atividades da tarde">
+    <a href="index.html">O dia</a>
+    <a href="bloco-6-diagnostico.html" aria-current="page"><span class="num">6</span>Diagnóstico às cegas</a>
+    <a href="bloco-7-quem-assina.html"><span class="num">7</span>Quem assina?</a>
+    <a href="bloco-8-convencer.html"><span class="num">8</span>Convencer o agente</a>
+  </nav>
+  <a class="lang-switch" href="../en/bloco-6-diagnostico.html" hreflang="en" lang="en" title="English version">EN</a>
+  <button type="button" class="theme-toggle" aria-pressed="false" aria-label="Mudar para tema escuro" title="Mudar para tema escuro"></button>
+</header>
+
+<main id="conteudo">
+  <div class="stage">
+
+    <!-- Passo 1 -->
+    <section class="step" data-title="Como funciona">
+      <div class="step-head">
+        <div class="eyebrow">Atividade em pares · 10 minutos · notebooks 05 e 06</div>
+        <h2>Diagnóstico às cegas</h2>
+        <p class="lead">Uma pessoa liga uma avaria às escondidas. A outra só pode perguntar ao agente. Ganha quem disser qual é a avaria, com provas.</p>
+      </div>
+      <div class="grid-3">
+        <div class="card role">
+          <span class="tag">Pessoa A</span>
+          <h3>Esconde a avaria</h3>
+          <p>Sorteia um simulacro nesta página e corre a célula <strong>on</strong> do notebook 06, no broker da pessoa B, sem ela ver.</p>
+        </div>
+        <div class="card role">
+          <span class="tag">Pessoa B</span>
+          <h3>Investiga</h3>
+          <p>Só fala com o <code>PlantAdvisor</code> no HUB. Nada de Data Viewer, nada de <code>lab/faults/</code>, nada de notebook 06.</p>
+        </div>
+        <div class="card role">
+          <span class="tag">Os dois</span>
+          <h3>Comparam</h3>
+          <p>B dá o veredicto com provas. A revela. Depois trocam de papéis e desligam o simulacro.</p>
+        </div>
+      </div>
+      <div class="callout info" style="margin-top:var(--space-5)">Os simulacros só mudam os valores no teu broker. A fábrica partilhada e os outros participantes não são afetados.</div>
+    </section>
+
+    <!-- Passo 2 -->
+    <section class="step" data-title="Pessoa A: sortear">
+      <div class="step-head">
+        <div class="eyebrow">Pessoa A · B não olha para o ecrã</div>
+        <h2>Sorteia e liga a avaria</h2>
+        <p class="lead">Mantém o botão carregado para ver a avaria. Ao largar, volta a ficar escondida.</p>
+      </div>
+      <div class="grid-2" style="grid-template-columns:1fr 1.1fr">
+        <div class="panel stack">
+          <button type="button" class="btn primary" id="drawBtn">Sortear uma avaria</button>
+          <button type="button" class="btn reveal-hold" id="peekBtn" disabled>Mantém carregado para ver</button>
+          <div class="secret" id="secret" aria-live="polite"><span class="hint">Ainda não há avaria sorteada.</span></div>
+        </div>
+        <div class="stack">
+          <div class="card">
+            <h3>Depois do sorteio</h3>
+            <ol class="steps-list">
+              <li>No portátil de B, abre <code>06-fault-drills</code>.</li>
+              <li>Corre a célula <strong>on</strong> da avaria sorteada.</li>
+              <li>Espera cerca de um minuto para os valores e os alarmes mudarem.</li>
+              <li>Fecha o notebook e devolve o portátil.</li>
+            </ol>
+          </div>
+          <div class="callout">Quem quiser mais dificuldade pode ligar duas avarias ao mesmo tempo.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Passo 3 -->
+    <section class="step" data-title="Pessoa B: investigar">
+      <div class="step-head">
+        <div class="eyebrow">Pessoa B · 5 minutos</div>
+        <h2>Pergunta ao agente e junta provas</h2>
+      </div>
+      <div class="grid-2" style="grid-template-columns:1fr 1fr">
+        <div class="panel stack">
+          <div class="timer-row">
+            <div class="timer" id="timer" aria-live="off">5:00</div>
+            <div class="row">
+              <button type="button" class="btn primary small" id="timerBtn">Começar</button>
+              <button type="button" class="btn ghost small" id="timerReset">Repor</button>
+            </div>
+          </div>
+          <div class="counter-row">
+            <span>Perguntas feitas ao agente</span>
+            <div class="row">
+              <button type="button" class="btn small" id="qMinus" aria-label="Menos uma pergunta">−</button>
+              <span class="count" id="qCount">0</span>
+              <button type="button" class="btn small" id="qPlus" aria-label="Mais uma pergunta">+</button>
+            </div>
+          </div>
+          <div>
+            <div class="hint" style="margin-bottom:var(--space-2)">Perguntas que costumam render</div>
+            <ul class="tips">
+              <li>«Há algum alarme ativo? Desde quando?»</li>
+              <li>«Que valor está mais longe do normal agora?»</li>
+              <li>«Isto já aconteceu antes no historian?»</li>
+              <li>«A inspeção por visão está a rejeitar peças? Que defeito?»</li>
+            </ul>
+          </div>
+        </div>
+        <div class="panel stack">
+          <div>
+            <label class="fld" for="guess">O meu veredicto</label>
+            <select id="guess" class="input">
+              <option value="">Escolhe uma avaria…</option>
+            </select>
+          </div>
+          <div>
+            <label class="fld" for="ev1">Prova 1: um valor fora do normal</label>
+            <input id="ev1" class="input" autocomplete="off" placeholder="ex.: vibracao_mm_s a 11 mm/s">
+          </div>
+          <div>
+            <label class="fld" for="ev2">Prova 2: um alarme ou um defeito</label>
+            <input id="ev2" class="input" autocomplete="off" placeholder="ex.: VIB_HIGH na prensa_01">
+          </div>
+          <div>
+            <label class="fld" for="ev3">Prova 3: o que diz o historian</label>
+            <input id="ev3" class="input" autocomplete="off" placeholder="ex.: o mesmo alarme num turno da semana passada">
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Passo 4 -->
+    <section class="step" data-title="Revelar e pontuar">
+      <div class="step-head">
+        <div class="eyebrow">Os dois</div>
+        <h2>Revela e conta os pontos</h2>
+      </div>
+      <div class="grid-2" style="grid-template-columns:1fr 1.1fr">
+        <div class="panel stack">
+          <button type="button" class="btn primary" id="revealBtn">Revelar a avaria</button>
+          <div id="result" aria-live="polite"><span class="hint">Primeiro B escolhe um veredicto no passo anterior.</span></div>
+        </div>
+        <div class="card">
+          <h3>Pontuação</h3>
+          <table class="score">
+            <tbody>
+              <tr><td>Avaria certa</td><td class="n">+3</td></tr>
+              <tr><td>Cada prova escrita</td><td class="n">+1</td></tr>
+              <tr><td>Menos de 5 perguntas</td><td class="n">+1</td></tr>
+              <tr><td>O agente afirmou algo sem prova e B aceitou</td><td class="n neg">−1</td></tr>
+            </tbody>
+          </table>
+          <p class="hint" style="margin-top:var(--space-3)">A última linha conta-se de boa-fé: o objetivo é reparar quando o agente adivinha.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Passo 5 -->
+    <section class="step" data-title="Trocar e conversar">
+      <div class="step-head">
+        <div class="eyebrow">Fecho · 2 minutos</div>
+        <h2>Troquem de papéis, depois conversem</h2>
+      </div>
+      <div class="grid-3">
+        <div class="card"><h3>Que pergunta rendeu mais?</h3><p>A que trouxe o valor, o alarme e o histórico de uma só vez.</p></div>
+        <div class="card"><h3>O agente adivinhou?</h3><p>Disse alguma causa sem ler nada que a provasse? Como deram por isso?</p></div>
+        <div class="card"><h3>O que faltou?</h3><p>Que dado, se estivesse no UNS ou no historian, tinha encurtado o diagnóstico?</p></div>
+      </div>
+      <div class="callout" style="margin-top:var(--space-5)"><strong>Antes de seguir:</strong> corram as células <strong>off</strong> do notebook 06 nos dois brokers.</div>
+    </section>
+
+  </div>
+</main>
+
+<script src="../assets/shared.js"></script>
+<script src="../assets/deck.js"></script>
+<script>
+(function () {
+  'use strict';
+  var U = window.UNS;
+  function $(id) { return document.getElementById(id); }
+
+  var DRILLS = [
+    { id: 'press_vibration_drift', name: 'Deriva de vibração da prensa', where: 'Estampagem, prensa_01',
+      signs: ['vibracao_mm_s cerca de +6,8 mm/s', 'alarme VIB_HIGH', 'óleo a aquecer', 'visão NOK: dent'] },
+    { id: 'oven_temp_excursion', name: 'Descontrolo do forno de pintura', where: 'Pintura, forno_cura_01',
+      signs: ['zonas cerca de +18 °C acima do setpoint', 'alarme OVEN_TEMP_HIGH', 'verniz mais fino', 'visão NOK: paint_run'] },
+    { id: 'weld_defect_burst', name: 'Rajada de defeitos de soldadura', where: 'Carroçaria, celula_soldadura_03',
+      signs: ['corrente de soldadura a subir', 'alarme 103 na célula', 'visão NOK: weld_spatter'] },
+    { id: 'compressor_pressure_drop', name: 'Fuga de ar comprimido', where: 'Utilidades, compressor',
+      signs: ['pressao_bar cerca de 4,2 bar', 'alarme AIR_PRESSURE_LOW', 'carga do compressor a 98 %', 'potência do site a subir'] }
+  ];
+  var KEY = 'bot-drill-secret';
+  var secret = null;
+  try { secret = localStorage.getItem(KEY); } catch (e) { /* sem armazenamento */ }
+  function drill(id) { return DRILLS.filter(function (d) { return d.id === id; })[0]; }
+
+  // Passo 2: sorteio escondido
+  function hidden() {
+    $('secret').innerHTML = secret
+      ? '<div class="masked">Avaria sorteada e escondida.</div>'
+      : '<span class="hint">Ainda não há avaria sorteada.</span>';
+    $('peekBtn').disabled = !secret;
+  }
+  function show() {
+    var d = drill(secret); if (!d) return;
+    $('secret').innerHTML = '<div class="drill-card"><span class="k">' + U.escapeHtml(d.id) + '</span><h3>' + U.escapeHtml(d.name) + '</h3><p>' + U.escapeHtml(d.where) + '</p><p class="hint">Corre a célula <strong>on</strong> desta avaria.</p></div>';
+  }
+  $('drawBtn').addEventListener('click', function () {
+    secret = DRILLS[Math.floor(Math.random() * DRILLS.length)].id;
+    try { localStorage.setItem(KEY, secret); } catch (e) { /* sem armazenamento */ }
+    hidden(); window.Deck.announce('Avaria sorteada. Mantém o botão carregado para a ver.');
+  });
+  ['pointerdown', 'keydown'].forEach(function (ev) {
+    $('peekBtn').addEventListener(ev, function (e) { if (ev === 'keydown' && e.key !== ' ' && e.key !== 'Enter') return; e.preventDefault(); show(); });
+  });
+  ['pointerup', 'pointerleave', 'keyup', 'blur'].forEach(function (ev) { $('peekBtn').addEventListener(ev, hidden); });
+  hidden();
+
+  // Passo 3: cronómetro e contador
+  var left = 300, tick = null;
+  function fmt(s) { return Math.floor(s / 60) + ':' + ('0' + (s % 60)).slice(-2); }
+  function renderTimer() { $('timer').textContent = fmt(left); $('timer').classList.toggle('done', left === 0); }
+  $('timerBtn').addEventListener('click', function () {
+    if (tick) { clearInterval(tick); tick = null; this.textContent = 'Continuar'; return; }
+    this.textContent = 'Pausa';
+    tick = setInterval(function () {
+      left = Math.max(0, left - 1); renderTimer();
+      if (!left) { clearInterval(tick); tick = null; $('timerBtn').textContent = 'Começar'; window.Deck.announce('Acabou o tempo.'); }
+    }, 1000);
+  });
+  $('timerReset').addEventListener('click', function () { if (tick) clearInterval(tick); tick = null; left = 300; $('timerBtn').textContent = 'Começar'; renderTimer(); });
+  renderTimer();
+
+  var q = 0;
+  function renderQ() { $('qCount').textContent = q; }
+  $('qPlus').addEventListener('click', function () { q++; renderQ(); });
+  $('qMinus').addEventListener('click', function () { q = Math.max(0, q - 1); renderQ(); });
+
+  $('guess').innerHTML += DRILLS.map(function (d) { return '<option value="' + d.id + '">' + U.escapeHtml(d.name) + '</option>'; }).join('');
+
+  // Passo 4: revelar e pontuar
+  $('revealBtn').addEventListener('click', function () {
+    var d = drill(secret);
+    if (!d) { $('result').innerHTML = '<div class="callout">Ainda não há avaria sorteada: volta ao passo 2.</div>'; return; }
+    var g = $('guess').value;
+    if (!g) { $('result').innerHTML = '<div class="callout">B ainda não escolheu um veredicto no passo 3.</div>'; return; }
+    var right = g === d.id;
+    var ev = ['ev1', 'ev2', 'ev3'].filter(function (id) { return $(id).value.trim(); }).length;
+    var pts = (right ? 3 : 0) + ev + (q > 0 && q < 5 ? 1 : 0);
+    $('result').innerHTML =
+      '<div class="drill-card' + (right ? ' ok' : ' bad') + '"><span class="k">' + U.escapeHtml(d.id) + '</span><h3>' + U.escapeHtml(d.name) + '</h3>' +
+      '<p>' + (right ? 'Certo.' : 'Não era esta. B disse: ' + U.escapeHtml(drill(g).name) + '.') + '</p>' +
+      '<p class="hint">Sinais desta avaria: ' + d.signs.map(U.escapeHtml).join(', ') + '.</p></div>' +
+      '<div class="total"><span>Pontos</span><b>' + pts + '</b></div>' +
+      '<p class="hint">' + ev + ' provas escritas, ' + q + ' perguntas. Desconta 1 se o agente afirmou algo sem prova e B aceitou.</p>';
+    window.Deck.announce((right ? 'Certo. ' : 'Errado. ') + pts + ' pontos.');
+  });
+})();
+</script>
+<script src="../assets/theme.js"></script>
+</body>
+</html>

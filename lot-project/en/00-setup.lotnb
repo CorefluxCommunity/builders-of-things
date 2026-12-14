@@ -1,0 +1,76 @@
+[
+  {
+    "kind": 1,
+    "language": "markdown",
+    "value": "# 00 — Setup for your broker\n\nYour broker comes from the workshop's Coreflux Portal event organisation. Before deploying notebooks `01` to `06`, give it the values your instructor hands out. Each cell below publishes one command to `$SYS/Coreflux/Command`; the broker answers on `$SYS/Coreflux/Command/Output`.\n\n| Setting | What it is |\n|---|---|\n| `PLANT_HOST` | The shared plant: every simulator (Modbus, S7, EtherNet/IP), the historian database and the plant broker answer on this one host. |\n| `OPCUA_ENDPOINT` | The paint oven's OPC UA endpoint on the same host, as a full `opc.tcp://` URL. |\n| `PARTICIPANT_ID` | Your id for the day, for example `p07`. It is the name of your own historian database and your client id on the plant broker. |\n| `PG_PASSWORD`, `PG_AGENT_PASSWORD` | Secrets: the historian passwords, for writing (`historian`) and for the agent's read-only queries (`historian_ro`). |\n| `LLM_API_KEY` | Secret: the key for the afternoon agent (notebook `05`). |\n\n- **No passwords or API keys live in these notebooks.** The code reads them with `GET ENV` and `GET SECRET`.\n- **The plant is shared.** Every participant reads the same simulator, and there is one paint curing oven with one setpoint. An approved setpoint write from your agent changes the oven for everyone, and the oven returns to 180 °C 15 minutes after the last write. Faults are yours to simulate: notebook `06` runs fault drills on your own broker only.\n\nReplace each `<…>` with your value, then run the cells one by one."
+  },
+  {
+    "kind": 2,
+    "language": "mqtt",
+    "value": "-setEnv PLANT_HOST=<plant-host>",
+    "topic": "$SYS/Coreflux/Command",
+    "retain": false,
+    "qos": 0
+  },
+  {
+    "kind": 2,
+    "language": "mqtt",
+    "value": "-setEnv OPCUA_ENDPOINT=opc.tcp://<plant-host>:4840/afia/paint",
+    "topic": "$SYS/Coreflux/Command",
+    "retain": false,
+    "qos": 0
+  },
+  {
+    "kind": 2,
+    "language": "mqtt",
+    "value": "-setEnv PARTICIPANT_ID=<your-participant-id>",
+    "topic": "$SYS/Coreflux/Command",
+    "retain": false,
+    "qos": 0
+  },
+  {
+    "kind": 2,
+    "language": "mqtt",
+    "value": "-setSecret PG_PASSWORD=<historian-password>",
+    "topic": "$SYS/Coreflux/Command",
+    "retain": false,
+    "qos": 0
+  },
+  {
+    "kind": 2,
+    "language": "mqtt",
+    "value": "-setSecret PG_AGENT_PASSWORD=<historian-readonly-password>",
+    "topic": "$SYS/Coreflux/Command",
+    "retain": false,
+    "qos": 0
+  },
+  {
+    "kind": 2,
+    "language": "mqtt",
+    "value": "-setSecret LLM_API_KEY=<llm-api-key>",
+    "topic": "$SYS/Coreflux/Command",
+    "retain": false,
+    "qos": 0
+  },
+  {
+    "kind": 1,
+    "language": "markdown",
+    "value": "## Check\n\nPublish `-listEnv` and `-listSecrets` and read the answer on `$SYS/Coreflux/Command/Output`: `PLANT_HOST`, `OPCUA_ENDPOINT` and `PARTICIPANT_ID` must be listed, and the three secrets too (their values are never shown)."
+  },
+  {
+    "kind": 2,
+    "language": "mqtt",
+    "value": "-listEnv",
+    "topic": "$SYS/Coreflux/Command",
+    "retain": false,
+    "qos": 0
+  },
+  {
+    "kind": 2,
+    "language": "mqtt",
+    "value": "-listSecrets",
+    "topic": "$SYS/Coreflux/Command",
+    "retain": false,
+    "qos": 0
+  }
+]

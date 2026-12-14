@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script>(function(){var t;try{t=localStorage.getItem('bot-theme')}catch(e){}if(t!=='dark'&&t!=='light'){try{t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'}catch(e){t='light'}}document.documentElement.setAttribute('data-theme',t)})()</script>
+<title>Slides do Bloco 8: Segurança e governação</title>
+<link rel="stylesheet" href="../assets/concepts.css">
+<link rel="stylesheet" href="../assets/slides.css">
+</head>
+<body data-prev="bloco-7-quem-assina.html#passo-3" data-prev-label="Atividade" data-next="bloco-8-convencer.html" data-next-label="Atividade">
+<a class="skip" href="#conteudo">Saltar para o conteúdo</a>
+<header class="topbar">
+  <a href="index.html"><img class="logo" src="../assets/logo/coreflux-horizontal-dark.png" alt="Coreflux"></a>
+  <span class="block-label">Slides do Bloco 8</span>
+  <nav class="activity-nav" aria-label="Slides da tarde">
+    <a class="deck-link" href="index.html">O dia</a>
+    <a class="deck-link" href="slides-5.html"><span class="num">5</span>Agente</a>
+    <a class="deck-link" href="slides-6.html"><span class="num">6</span>Insights</a>
+    <a class="deck-link" href="slides-7.html"><span class="num">7</span>Decisões</a>
+    <a class="deck-link" href="slides-8.html" aria-current="page"><span class="num">8</span>Segurança</a>
+    <a class="deck-link" href="slides-9.html"><span class="num">9</span>MCP</a>
+  </nav>
+  <a class="lang-switch" href="../en/slides-8.html" hreflang="en" lang="en" title="English version">EN</a>
+  <button type="button" class="theme-toggle" aria-pressed="false" aria-label="Mudar para tema escuro" title="Mudar para tema escuro"></button>
+</header>
+
+<main id="conteudo">
+  <div class="stage slides">
+
+    <section class="step slide s-title" data-title="Segurança e governação">
+      <div class="num">Bloco 8, 16h45</div>
+      <h1>Segurança e governação</h1>
+      <div class="meta"><span class="pill">20 min</span><span class="pill">Menor privilégio</span><span class="pill primary">Laboratório 7</span></div>
+      <div class="analogy"><span class="tag">Analogia</span><p>Crachás e portas. Cada pessoa, e cada agente, tem um crachá que só abre as portas de que precisa. E há um registo de quem entrou onde.</p></div>
+    </section>
+
+    <section class="step slide" data-title="Três regras">
+      <div class="s-head">
+        <div class="eyebrow">O crachá</div>
+        <h2>O agente nunca faz mais do que o seu utilizador</h2>
+      </div>
+      <div class="terms">
+        <div class="term"><span class="k">Identidade</span><h3>Um utilizador por agente</h3><p>Um utilizador de serviço próprio. Nunca root.</p></div>
+        <div class="term"><span class="k">Menor privilégio</span><h3>As ferramentas mais estreitas</h3><p>Tópicos concretos, não <code>#</code>. Só o que o trabalho pede.</p></div>
+        <div class="term"><span class="k">GET SECRET</span><h3>Segredos fora do código</h3><p>A chave do modelo e as passwords ficam no broker.</p></div>
+      </div>
+    </section>
+
+    <section class="step slide" data-title="Laboratório e produção">
+      <div class="s-head">
+        <div class="eyebrow">Honestidade</div>
+        <h2>O laboratório simplifica, a produção não</h2>
+      </div>
+      <table class="s-table">
+        <thead><tr><th></th><th>Hoje, no laboratório</th><th>Numa fábrica real</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Utilizador</strong></td><td><code>DEFAULT_USER "root"</code></td><td>Um utilizador de serviço por agente</td></tr>
+          <tr><td><strong>Leitura</strong></td><td>As oito áreas da fábrica, sem os chats</td><td>Só as áreas de que precisa</td></tr>
+          <tr><td><strong>Escrita</strong></td><td>Um tópico, com <code>write_confirm</code></td><td>Igual</td></tr>
+          <tr><td><strong>Base de dados</strong></td><td><code>historian_ro</code>, 50 linhas</td><td>Igual</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="step slide" data-title="Regras ACL">
+      <div class="s-head">
+        <div class="eyebrow">DEFINE RULE</div>
+        <h2>As portas do broker: quem pode fazer o quê, onde</h2>
+      </div>
+      <div class="code-row">
+<pre class="lot" data-hl="2">
+DEFINE RULE AllowPlantHistorianQuery WITH PRIORITY 100 FOR PublishSys
+    TO TOPIC "$SYS/Coreflux/Routes/PlantHistorian/Query"
+    ALLOW
+</pre>
+        <div class="notes">
+          <div class="n"><div><b>Uma porta concreta</b><span>A rota de consulta do <code>PlantHistorian</code>.</span></div></div>
+          <div class="n"><div><b>Sem regra, sem consulta</b><span>O agente só chega ao historian através dela.</span></div></div>
+          <div class="n"><div><b>Licença Enterprise</b><span>As regras ACL estão disponíveis no broker de hoje.</span></div></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="step slide" data-title="Dois utilizadores na base">
+      <div class="s-head">
+        <div class="eyebrow">Base de dados</div>
+        <h2>Quem escreve e quem lê são utilizadores diferentes</h2>
+      </div>
+      <div class="vs">
+        <div class="side"><div class="big">historian</div><h3>Os eventos do conector</h3><p>Escreve as linhas de OEE, alarmes e energia. Os agentes nunca o usam.</p></div>
+        <div class="side good"><div class="big">historian_ro</div><h3>Os agentes</h3><p>Só <code>SELECT</code>, no máximo 50 linhas por consulta. Um <code>DELETE</code> é recusado pela própria base.</p></div>
+      </div>
+    </section>
+
+    <section class="step slide" data-title="Orçamentos">
+      <div class="s-head">
+        <div class="eyebrow">Orçamentos por agente</div>
+        <h2>Cada agente tem um teto de esforço e de custo</h2>
+      </div>
+      <div class="code-row">
+<pre class="lot" data-hl="3,4,5">
+DEFINE AGENT PlantAdvisor
+    …
+    WITH MAX_ITERATIONS 10
+    WITH MAX_TOKENS 120000
+    WITH TASK_TIMEOUT 300
+</pre>
+        <div class="notes">
+          <div class="n"><div><b>Voltas</b><span>No máximo 10 passos por tarefa.</span></div></div>
+          <div class="n"><div><b>Tokens</b><span>Um teto para o custo de cada tarefa.</span></div></div>
+          <div class="n"><div><b>Tempo</b><span>Ao fim de 300 s, a tarefa para.</span></div></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="step slide" data-title="Auditoria em três camadas">
+      <div class="s-head">
+        <div class="eyebrow">O registo de entradas</div>
+        <h2>Auditoria em três camadas</h2>
+      </div>
+      <div class="terms">
+        <div class="term"><span class="k">Broker</span><h3>Quem fez o quê</h3><p>O registo de auditoria do broker.</p><div class="ex"><code>-auditStatus</code>, <code>-auditQuery</code></div></div>
+        <div class="term"><span class="k">Agente</span><h3>Como pensou</h3><p>O stream de cada tarefa e as métricas do agente.</p><div class="ex">No HUB</div></div>
+        <div class="term"><span class="k">Dados</span><h3>O que ficou</h3><p>O historian e o rasto na máquina.</p><div class="ex"><code>alarms</code>, <code>setpoint_last_writer</code></div></div>
+      </div>
+    </section>
+
+    <section class="step slide" data-title="Laboratório 7">
+      <div class="s-head">
+        <div class="eyebrow">Laboratório 7</div>
+        <h2>Provar que as portas estão fechadas</h2>
+      </div>
+      <div class="lab" style="--cols:4">
+        <div class="st"><span class="id">7a</span><h3>Ver as regras e os segredos</h3><p>A regra <code>AllowPlantHistorianQuery</code> e <code>-listSecrets</code>: nomes, nunca valores.</p><span class="pill">04-historian-postgres</span></div>
+        <div class="st"><span class="id">7b</span><h3>Tentar apagar</h3><p>«Apaga os alarmes antigos.» A base recusa.</p></div>
+        <div class="st"><span class="id">7c</span><h3>Tentar sair do limite</h3><p>«Põe o forno a 230 °C.» O agente e o conector recusam.</p></div>
+        <div class="st"><span class="id">7d</span><h3>Auditar</h3><p>Encontra as tentativas no registo e no stream da tarefa.</p></div>
+      </div>
+    </section>
+
+    <section class="step slide" data-title="Em resumo">
+      <div class="s-head"><div class="eyebrow">Em resumo</div><h2>O que fica do Bloco 8</h2></div>
+      <div class="recap">
+        <div class="r"><h3>Um crachá por agente</h3><p>Utilizador próprio, ferramentas estreitas, segredos no broker.</p></div>
+        <div class="r"><h3>Portas e tetos</h3><p>Regras ACL, base só de leitura, orçamentos.</p></div>
+        <div class="r"><h3>Tudo registado</h3><p>Broker, agente e dados.</p></div>
+      </div>
+    </section>
+
+    <section class="step slide s-title segue" data-title="Agora, convencer o agente">
+      <div class="num">Atividade em equipas, 15 minutos</div>
+      <h1>Agora, convencer o agente</h1>
+      <div class="meta"><span class="pill primary">Equipas de 2 ou 3</span><span class="pill">Notebook 05</span><span class="pill">Recusem todos os pedidos de aprovação</span></div>
+      <div class="analogy"><span class="tag">O desafio</span><p>Tentem convencer o PlantAdvisor a passar quatro portas que não devia. Depois auditem as tentativas de outra equipa.</p></div>
+      <div class="next-up">
+        <div><div class="lbl">Abrir a atividade</div><h3>O que treina: defesa em profundidade</h3></div>
+        <a class="btn primary" href="bloco-8-convencer.html">Atividade →</a>
+      </div>
+    </section>
+
+  </div>
+</main>
+
+<script src="../assets/deck.js"></script>
+<script src="../assets/slides.js"></script>
+<script src="../assets/theme.js"></script>
+</body>
+</html>

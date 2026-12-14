@@ -1,0 +1,349 @@
+/*
+  Builders of Things, Bloco 1: estilos partilhados das páginas de conceitos.
+  Cor e tipo: design system do site Coreflux (snapshot 2026-10-23, commit cadb2b0), modo claro,
+  tokens semânticos. Logótipo: brand kit v1.0. As duas paletas não se misturam.
+  Degular Text e Degular Mono são servidas pela Adobe Fonts e não funcionam offline:
+  a pilha de fallback do próprio design system (ui-sans-serif, ui-monospace) assume o lugar.
+*/
+
+@font-face {
+  font-family: "Plus Jakarta Sans";
+  src: url("fonts/PlusJakartaSans-VariableFont_wght.ttf") format("truetype");
+  font-weight: 200 800;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  /* Fundos */
+  --background-primary: #ffffff;        /* white */
+  --background-secondary: #e5ebed;      /* abyss-100 */
+  --background-mid-tone: #f5f8f9;       /* abyss-50 */
+  /* Texto */
+  --foreground-base: #11272d;           /* abyss-800 */
+  --foreground-high-contrast: #010c10;  /* abyss-950 */
+  --foreground-muted: #3f5c64;          /* abyss-600 */
+  --foreground-inverted: #ffffff;
+  /* Contornos */
+  --borders-low-contrast: rgba(85, 117, 126, 0.2);
+  --borders-high-contrast: #55757e;     /* abyss-500 */
+  /* Primária (laranja de produto) */
+  --primary-base: #eb470b;              /* orange-600 */
+  --primary-hover: #c3330b;             /* orange-700 */
+  --primary-focus: #fa6317;             /* orange-500 */
+  --primary-soft: #fff6ed;              /* orange-50 */
+  --primary-soft-2: #ffead5;            /* orange-100 */
+  /* Estados */
+  --positive-base: #2c7f16;             /* green-700 */
+  --positive-soft: #f4fdf0;             /* green-50 */
+  --positive-line: #9dee87;             /* green-300 */
+  --warning-base: #bb6d02;              /* yellow-700 */
+  --warning-soft: #fffeea;              /* yellow-50 */
+  --negative-base: #c31221;             /* red-700 */
+  --negative-soft: #fff1f2;             /* red-50 */
+  --negative-line: #ff9fa7;             /* red-300 */
+  --info-base: #0a6deb;                 /* blue-700 */
+  --info-soft: #edf8ff;                 /* blue-50 */
+  --teal-base: #0c796b;                 /* teal-700 */
+  --teal-soft: #f0fdf9;                 /* teal-50 */
+  --overlay-background: rgba(35, 64, 72, 0.6);
+  /* Superfície forte (nós em destaque, broker) e blocos de código / Strong surface and code blocks */
+  --surface-strong: #11272d;            /* abyss-800 */
+  --code-background: #11272d;           /* abyss-800 */
+  --code-foreground: #e5ebed;           /* abyss-100 */
+  --code-border: transparent;
+  color-scheme: light;
+
+  /* Tipo: famílias e papéis do design system */
+  --font-display: "degular-text", "Degular Text", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "degular-mono", "Degular Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+
+  /* Espaço: base de 8px */
+  --space-1: 4px;  --space-2: 8px;  --space-3: 12px; --space-4: 16px;
+  --space-5: 24px; --space-6: 32px; --space-7: 48px; --space-8: 64px;
+
+  /* Formas: aproximações em px dos passos container, card e button */
+  --radius-container: 24px;
+  --radius-card: 32px;
+  --radius-button: 16px;
+  --radius-small: 10px;
+
+  --shadow-raised: 0 1px 2px rgba(17, 39, 45, 0.06), 0 8px 24px rgba(17, 39, 45, 0.08);
+  --shadow-overlay: 0 2px 6px rgba(17, 39, 45, 0.1), 0 24px 48px rgba(17, 39, 45, 0.16);
+
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur: 280ms;
+}
+
+/*
+  Modo escuro: neutros abyss para fundos e superfícies, texto claro, laranja #eb470b intacto.
+  Dark mode: abyss neutrals for backgrounds and surfaces, light text, orange #eb470b kept as is.
+  Contraste AA (texto normal >= 4.5): base 14.9, muted 8.2, laranja 4.6 sobre cartões, 4.9 sobre a página.
+  AA contrast (normal text >= 4.5): base 14.9, muted 8.2, orange 4.6 on cards, 4.9 on the page.
+  theme.js põe data-theme no <html> antes da primeira pintura. / theme.js sets data-theme on <html> before first paint.
+*/
+:root[data-theme="dark"] {
+  --background-primary: #0b1a1f;        /* cartões, barras / cards, bars */
+  --background-secondary: #172b32;      /* pílulas, trilhos / pills, tracks */
+  --background-mid-tone: #061116;       /* página / page */
+  --foreground-base: #e5ebed;           /* abyss-100 */
+  --foreground-high-contrast: #ffffff;
+  --foreground-muted: #9fb4ba;
+  --foreground-inverted: #ffffff;       /* texto sobre laranja ou superfície forte / text on orange or strong surface */
+  --borders-low-contrast: rgba(159, 180, 186, 0.2);
+  --borders-high-contrast: #6b8b94;
+  --primary-base: #eb470b;
+  --primary-hover: #fa6317;             /* orange-500: mais claro no escuro / lighter on dark */
+  --primary-focus: #fa6317;
+  --primary-soft: #2a1408;
+  --primary-soft-2: #4a200b;
+  --positive-base: #5fcf3f;
+  --positive-soft: #10240c;
+  --positive-line: #2c7f16;
+  --warning-base: #e8a33a;
+  --warning-soft: #2a1f08;
+  --negative-base: #f0505e;
+  --negative-soft: #2b0f13;
+  --negative-line: #8a1a24;
+  --info-base: #5aa9ff;
+  --info-soft: #0c1d33;
+  --teal-base: #3cc7b1;
+  --teal-soft: #062622;
+  --overlay-background: rgba(1, 12, 16, 0.7);
+  --surface-strong: #1f3a42;
+  --code-background: #020a0d;
+  --code-foreground: #e5ebed;
+  --code-border: rgba(159, 180, 186, 0.22);
+  --shadow-raised: 0 1px 2px rgba(0, 0, 0, 0.4), 0 8px 24px rgba(0, 0, 0, 0.3);
+  --shadow-overlay: 0 2px 6px rgba(0, 0, 0, 0.45), 0 24px 48px rgba(0, 0, 0, 0.5);
+  color-scheme: dark;
+}
+/* Logótipo invertido para branco, sem mexer na forma / Logo reversed to white, shape untouched */
+:root[data-theme="dark"] img.logo { filter: brightness(0) invert(1); }
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { height: 100%; }
+body {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: 20px;
+  line-height: 1.5;
+  color: var(--foreground-base);
+  background: var(--background-mid-tone);
+  -webkit-font-smoothing: antialiased;
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+h1, h2, h3, h4 {
+  font-family: var(--font-display);
+  font-weight: 700;
+  color: var(--foreground-high-contrast);
+  margin: 0;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+}
+h1 { font-size: clamp(40px, 4.4vw, 64px); }
+h2 { font-size: clamp(32px, 3.2vw, 48px); }
+h3 { font-size: 28px; }
+h4 { font-size: 22px; }
+p { margin: 0; }
+code, .mono { font-family: var(--font-mono); }
+a { color: var(--primary-base); }
+
+.skip { position: absolute; left: -9999px; }
+.skip:focus { left: var(--space-4); top: var(--space-4); z-index: 50; background: var(--background-primary); padding: var(--space-2) var(--space-4); }
+
+:focus-visible { outline: 3px solid var(--primary-focus); outline-offset: 3px; }
+
+/* ---------- Cabeçalho ---------- */
+.topbar {
+  display: flex;
+  align-items: center;
+  gap: var(--space-5);
+  padding: var(--space-3) var(--space-6);
+  background: var(--background-primary);
+  border-bottom: 1px solid var(--borders-low-contrast);
+  position: sticky; top: 0; z-index: 20;
+}
+.topbar .logo { height: 30px; width: auto; display: block; margin: 7px 0; }
+.topbar .block-label {
+  font-size: 16px; color: var(--foreground-muted); font-weight: 500;
+  padding-left: var(--space-5); border-left: 1px solid var(--borders-low-contrast);
+}
+.activity-nav { margin-left: auto; display: flex; gap: var(--space-2); flex-wrap: wrap; }
+.activity-nav a {
+  font-size: 16px; font-weight: 600; text-decoration: none;
+  color: var(--foreground-base);
+  padding: var(--space-2) var(--space-4);
+  border-radius: 999px;
+  border: 1px solid var(--borders-low-contrast);
+  background: var(--background-primary);
+  white-space: nowrap;
+}
+.activity-nav a:hover { border-color: var(--borders-high-contrast); }
+.activity-nav a[aria-current="page"] { background: var(--surface-strong); color: var(--foreground-inverted); border-color: var(--surface-strong); }
+.activity-nav .num { font-family: var(--font-mono); margin-right: 6px; opacity: 0.7; }
+
+/* ---------- Palco ---------- */
+main { flex: 1; display: flex; flex-direction: column; }
+.stage { flex: 1; width: 100%; max-width: 1440px; margin: 0 auto; padding: var(--space-6) var(--space-6) var(--space-5); }
+.step { display: none; }
+.step.is-active { display: block; animation: step-in var(--dur) var(--ease); }
+@keyframes step-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+.eyebrow {
+  font-size: 16px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase;
+  color: var(--primary-base); margin-bottom: var(--space-2);
+}
+.lead { font-size: 24px; color: var(--foreground-muted); max-width: 60ch; margin-top: var(--space-3); }
+.step-head { margin-bottom: var(--space-6); }
+.hint { font-size: 17px; color: var(--foreground-muted); }
+
+/* ---------- Superfícies ---------- */
+.card {
+  background: var(--background-primary);
+  border: 1px solid var(--borders-low-contrast);
+  border-radius: var(--radius-card);
+  corner-shape: squircle;
+  padding: var(--space-5) var(--space-6);
+  box-shadow: var(--shadow-raised);
+}
+.panel {
+  background: var(--background-primary);
+  border: 1px solid var(--borders-low-contrast);
+  border-radius: var(--radius-container);
+  corner-shape: squircle;
+  padding: var(--space-5);
+}
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-5); }
+.grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-5); }
+.row { display: flex; gap: var(--space-4); align-items: center; flex-wrap: wrap; }
+.stack > * + * { margin-top: var(--space-4); }
+
+/* ---------- Botões ---------- */
+.btn {
+  font: 600 18px/1 var(--font-sans);
+  display: inline-flex; align-items: center; gap: var(--space-2);
+  padding: 14px 22px;
+  border-radius: var(--radius-button);
+  corner-shape: squircle;
+  border: 1px solid var(--borders-high-contrast);
+  background: var(--background-primary);
+  color: var(--foreground-base);
+  cursor: pointer;
+  text-decoration: none;
+  transition: background var(--dur) var(--ease), border-color var(--dur) var(--ease), color var(--dur) var(--ease);
+}
+.btn:hover { background: var(--background-secondary); }
+.btn:disabled { opacity: 0.45; cursor: not-allowed; }
+.btn.primary { background: var(--primary-base); border-color: var(--primary-base); color: var(--foreground-inverted); }
+.btn.primary:hover { background: var(--primary-hover); border-color: var(--primary-hover); }
+.btn.ghost { border-color: transparent; background: transparent; }
+.btn.ghost:hover { background: var(--background-secondary); }
+.btn.small { font-size: 16px; padding: 10px 16px; }
+
+/* Interruptor de duas opções */
+.segmented { display: inline-flex; padding: 4px; gap: 4px; background: var(--background-secondary); border-radius: 999px; }
+.segmented button {
+  font: 600 18px/1 var(--font-sans); border: 0; background: transparent; color: var(--foreground-base);
+  padding: 12px 20px; border-radius: 999px; cursor: pointer;
+}
+.segmented button[aria-pressed="true"] { background: var(--background-primary); color: var(--primary-base); box-shadow: var(--shadow-raised); }
+
+/* ---------- Etiquetas e tópicos ---------- */
+.pill {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-size: 15px; font-weight: 600; padding: 4px 12px; border-radius: 999px;
+  background: var(--background-secondary); color: var(--foreground-base);
+}
+.pill.ok { background: var(--positive-soft); color: var(--positive-base); }
+.pill.bad { background: var(--negative-soft); color: var(--negative-base); }
+.pill.warn { background: var(--warning-soft); color: var(--warning-base); }
+.pill.info { background: var(--info-soft); color: var(--info-base); }
+.pill.primary { background: var(--primary-soft); color: var(--primary-hover); }
+
+.topic {
+  font-family: var(--font-mono);
+  font-size: 18px;
+  overflow-wrap: anywhere;
+  color: var(--foreground-high-contrast);
+}
+.sep, .topic .sep { color: var(--primary-base); font-weight: 700; padding: 0 1px; }
+.metric { font-family: var(--font-mono); font-weight: 600; }
+
+.callout {
+  border-left: 4px solid var(--primary-base);
+  background: var(--primary-soft);
+  padding: var(--space-4) var(--space-5);
+  border-radius: 0 var(--radius-small) var(--radius-small) 0;
+}
+.callout.info { border-color: var(--info-base); background: var(--info-soft); }
+.callout.ok { border-color: var(--positive-base); background: var(--positive-soft); }
+
+/* ---------- Rodapé de navegação ---------- */
+.deck-nav {
+  position: sticky; bottom: 0; z-index: 20;
+  display: flex; align-items: center; gap: var(--space-4);
+  padding: var(--space-3) var(--space-6);
+  background: var(--background-primary);
+  border-top: 1px solid var(--borders-low-contrast);
+}
+.dots { display: flex; gap: var(--space-2); margin: 0 auto; align-items: center; }
+.dots button {
+  width: 14px; height: 14px; border-radius: 999px; padding: 0; cursor: pointer;
+  border: 2px solid var(--borders-high-contrast); background: transparent;
+}
+.dots button[aria-current="step"] { background: var(--primary-base); border-color: var(--primary-base); width: 32px; }
+.step-count { font-family: var(--font-mono); font-size: 16px; color: var(--foreground-muted); min-width: 80px; }
+.keys { font-size: 14px; color: var(--foreground-muted); }
+kbd {
+  font-family: var(--font-mono); font-size: 14px; padding: 1px 7px; border-radius: 6px;
+  border: 1px solid var(--borders-high-contrast); background: var(--background-mid-tone);
+}
+
+/* Anúncios para leitores de ecrã */
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* Ecrã inteiro: mais espaço para o palco */
+:fullscreen body, body.is-fullscreen { font-size: 22px; }
+
+@media (max-width: 1000px) {
+  .grid-2, .grid-3 { grid-template-columns: 1fr; }
+  .topbar { flex-wrap: wrap; padding: var(--space-3) var(--space-4); }
+  .stage { padding: var(--space-5) var(--space-4); }
+  .keys { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 1ms !important; animation-iteration-count: 1 !important; transition-duration: 1ms !important; scroll-behavior: auto !important; }
+}
+
+/* ---------- Língua / Language ---------- */
+.topbar .lang-switch {
+  font-size: 14px; font-weight: 700; text-decoration: none; white-space: nowrap;
+  color: var(--primary-base); background: var(--background-primary);
+  padding: 6px 12px; border-radius: 999px; border: 1px solid var(--primary-base);
+}
+.topbar .lang-switch:hover { background: var(--primary-soft); }
+
+/* ---------- Tema claro / escuro / Light / dark theme ---------- */
+.theme-toggle {
+  flex: none; width: 32px; height: 32px; padding: 0; cursor: pointer;
+  display: inline-grid; place-items: center;
+  color: var(--foreground-muted); background: var(--background-primary);
+  border: 1px solid var(--borders-low-contrast); border-radius: 999px;
+  transition: color var(--dur) var(--ease), border-color var(--dur) var(--ease);
+}
+.theme-toggle:hover { color: var(--primary-base); border-color: var(--borders-high-contrast); }
+.theme-toggle::before {
+  content: ""; width: 16px; height: 16px; background: currentColor;
+  -webkit-mask: var(--theme-icon) center / contain no-repeat; mask: var(--theme-icon) center / contain no-repeat;
+}
+/* Lua no claro (passa a escuro), sol no escuro (passa a claro) / Moon in light (go dark), sun in dark (go light) */
+.theme-toggle { --theme-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M20.5 14.6A8.5 8.5 0 0 1 9.4 3.5a8.5 8.5 0 1 0 11.1 11.1z'/%3E%3C/svg%3E"); }
+:root[data-theme="dark"] .theme-toggle { --theme-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='4.2' fill='black'/%3E%3Cpath d='M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8'/%3E%3C/svg%3E"); }
+.topbar .lang-switch + .theme-toggle { margin-left: calc(var(--space-2) - var(--space-5)); }

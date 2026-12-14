@@ -1,0 +1,22 @@
+[
+  {
+    "kind": 1,
+    "language": "markdown",
+    "value": "# 04 — Connector de historian PostgreSQL 16\n\nGuarda no PostgreSQL 16 o OEE por turno (`oee_shift`), os alarmes da fábrica (`alarms`) e a telemetria de energia e do compressor do site (`energy_readings`).\n\n`AGENT_QUERIES \"read\"` permite que os LoT Agents da tarde corram consultas `SELECT` só de leitura através do papel dedicado `historian_ro`.\n\nA base de dados é só tua: o nome é o teu `PARTICIPANT_ID`, no `PLANT_HOST` partilhado, já carregada com cerca de uma semana de histórico da fábrica."
+  },
+  {
+    "kind": 2,
+    "language": "lot",
+    "value": "DEFINE CONNECTOR PlantHistorian WITH TYPE POSTGRESQL\n    ADD SQL_CONFIG\n        WITH SERVER GET ENV \"PLANT_HOST\"\n        WITH PORT 5432\n        WITH DATABASE GET ENV \"PARTICIPANT_ID\"\n        WITH USERNAME \"historian\"\n        WITH PASSWORD GET SECRET \"PG_PASSWORD\"\n        WITH AGENT_QUERIES \"read\"\n        WITH AGENT_USERNAME \"historian_ro\"\n        WITH AGENT_PASSWORD GET SECRET \"PG_AGENT_PASSWORD\"\n        WITH AGENT_MAX_ROWS 50\n    ADD EVENT StoreOeeShift\n        WITH SOURCE_TOPIC \"afia/aveiro/kpi/oee/+\"\n        WITH QUERY \"INSERT INTO oee_shift (recorded_at, shift, cell, availability, performance, quality, oee, good_parts, reject_parts, payload) VALUES (NOW(), '{value.json.shift}', '{value.json.cell}', {value.json.availability}, {value.json.performance}, {value.json.quality}, {value.json.oee}, {value.json.good_parts}, {value.json.reject_parts}, '{value.json}'::jsonb)\"\n    ADD EVENT StoreAlarm\n        WITH SOURCE_TOPIC \"afia/aveiro/alarms/+\"\n        WITH QUERY \"INSERT INTO alarms (recorded_at, cell, severity, code, message, payload) VALUES (NOW(), '{value.json.cell}', '{value.json.severity}', '{value.json.code}', '{value.json.detail}', '{value.json}'::jsonb)\"\n    ADD EVENT StoreEnergy\n        WITH SOURCE_TOPIC \"afia/aveiro/kpi/energy/site\"\n        WITH QUERY \"INSERT INTO energy_readings (recorded_at, potencia_kw, energia_kwh, pressao_bar, carga_pct) VALUES (NOW(), {value.json.potencia_kw}, {value.json.energia_kwh}, {value.json.pressao_bar}, {value.json.carga_pct})\""
+  },
+  {
+    "kind": 2,
+    "language": "lot",
+    "value": "DEFINE RULE AllowPlantHistorianQuery WITH PRIORITY 100 FOR PublishSys TO TOPIC \"$SYS/Coreflux/Routes/PlantHistorian/Query\"\n    ALLOW"
+  },
+  {
+    "kind": 1,
+    "language": "markdown",
+    "value": "## Verificar o histórico guardado\n\nDepois do deploy, confirma que as linhas chegam ao PostgreSQL:\n\n```sql\nSELECT recorded_at, shift, cell, ROUND(oee::numeric, 3) AS oee FROM oee_shift ORDER BY recorded_at DESC LIMIT 5;\nSELECT recorded_at, potencia_kw, pressao_bar, carga_pct FROM energy_readings ORDER BY recorded_at DESC LIMIT 5;\nSELECT recorded_at, cell, severity, code, message FROM alarms ORDER BY recorded_at DESC LIMIT 10;\n```"
+  }
+]

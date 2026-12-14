@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script>(function(){var t;try{t=localStorage.getItem('bot-theme')}catch(e){}if(t!=='dark'&&t!=='light'){try{t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'}catch(e){t='light'}}document.documentElement.setAttribute('data-theme',t)})()</script>
+<title>Block 2 slides: First contact with Coreflux</title>
+<link rel="stylesheet" href="../assets/concepts.css">
+<link rel="stylesheet" href="../assets/slides.css">
+</head>
+<body data-prev="bloco-1-silos.html#step-4" data-prev-label="Activity" data-next="bloco-2-arvore-uns.html" data-next-label="Activity">
+<a class="skip" href="#conteudo">Skip to content</a>
+<header class="topbar">
+  <a href="index.html"><img class="logo" src="../assets/logo/coreflux-horizontal-dark.png" alt="Coreflux"></a>
+  <span class="block-label">Block 2 slides</span>
+  <nav class="activity-nav" aria-label="Morning slides">
+    <a class="deck-link" href="index.html">The day</a>
+    <a class="deck-link" href="slides-1.html"><span class="num">1</span>Data</a>
+    <a class="deck-link" href="slides-2.html" aria-current="page"><span class="num">2</span>Coreflux</a>
+    <a class="deck-link" href="slides-3.html"><span class="num">3</span>Machines</a>
+    <a class="deck-link" href="slides-4.html"><span class="num">4</span>Context</a>
+    <a class="deck-link" href="slides-4b.html"><span class="num">4b</span>Historian</a>
+  </nav>
+  <a class="lang-switch" href="../pt/slides-2.html" hreflang="pt-PT" lang="pt-PT" title="Versão em português">PT</a>
+  <button type="button" class="theme-toggle" aria-pressed="false" aria-label="Switch to dark theme" title="Switch to dark theme"></button>
+</header>
+
+<main id="conteudo">
+  <div class="stage slides">
+
+    <section class="step slide s-title" data-title="First contact with Coreflux">
+      <div class="num">Block 2, 10:25</div>
+      <h1>First contact with Coreflux</h1>
+      <div class="meta"><span class="pill">40 min</span><span class="pill">Demo</span><span class="pill primary">Lab 1</span></div>
+      <div class="analogy"><span class="tag">Analogy</span><p>The broker is the post office. The HUB is the window where you watch the letters go by. The notebook is where you write the instructions.</p></div>
+    </section>
+
+    <section class="step slide" data-title="Three products">
+      <div class="s-head">
+        <div class="eyebrow">Today's tools</div>
+        <h2>Three pieces, one system</h2>
+      </div>
+      <div class="terms">
+        <div class="term hot"><span class="k">Coreflux MQTT Broker</span><h3>The heart</h3><p>Receives and delivers messages. Runs the connectors, Models, Actions and, in the afternoon, the agents.</p></div>
+        <div class="term"><span class="k">Coreflux HUB</span><h3>The window</h3><p>In the browser: Data Viewer, UNS Viewer, LoT Editor and Command Console.</p></div>
+        <div class="term"><span class="k">LoT Notebooks</span><h3>The notebook</h3><p>A VS Code extension: text that explains and code cells that deploy to the broker.</p></div>
+      </div>
+    </section>
+
+    <section class="step slide" data-title="Your setup today">
+      <div class="s-head">
+        <div class="eyebrow">Your setup today</div>
+        <h2>From the laptop to the plant, through the broker</h2>
+      </div>
+      <div class="flow">
+        <div class="node"><span class="k">You</span><h3>HUB or VS Code</h3><p>On your laptop.</p></div>
+        <div class="arrow">→<small>MQTTS</small></div>
+        <div class="node hot"><span class="k">Broker</span><h3>Coreflux Portal</h3><p>You deploy on the Portal.</p></div>
+        <div class="arrow">→<small>connectors</small></div>
+        <div class="node accent"><span class="k">Plant</span><h3>Demo Plant</h3><p>A simulator of a car door line.</p></div>
+      </div>
+      <p class="foot-note">The historian is a PostgreSQL database, already holding a week of history.</p>
+    </section>
+
+    <section class="step slide" data-title="MQTT in four words">
+      <div class="s-head">
+        <div class="eyebrow">MQTT</div>
+        <h2>Four words are enough</h2>
+      </div>
+      <div class="terms" style="--cols:4">
+        <div class="term"><span class="k">publish</span><h3>Publish</h3><p>Send a value to a topic.</p></div>
+        <div class="term"><span class="k">subscribe</span><h3>Subscribe</h3><p>Ask the broker for a topic's values.</p></div>
+        <div class="term"><span class="k">+</span><h3>One level</h3><p>Any value at that level of the tree.</p><div class="ex"><code>afia/aveiro/alarms/+</code></div></div>
+        <div class="term"><span class="k">#</span><h3>Everything below</h3><p>Every level from there down.</p><div class="ex"><code>afia/aveiro/stamping/#</code></div></div>
+      </div>
+      <p class="foot-note">A <strong>retained</strong> value stays on the broker: whoever arrives later gets the last value straight away.</p>
+    </section>
+
+    <section class="step slide" data-title="LoT, Language of Things">
+      <div class="s-head">
+        <div class="eyebrow">LoT, Language of Things</div>
+        <h2>Everything runs inside the broker</h2>
+        <p class="say">No middleware, no side scripts. Four building blocks for the morning.</p>
+      </div>
+      <div class="terms" style="--cols:4">
+        <div class="term"><span class="k">DEFINE CONNECTOR</span><h3>Connector</h3><p>Talks to the machine and publishes to topics.</p><div class="ex">Block 3</div></div>
+        <div class="term"><span class="k">DEFINE MODEL</span><h3>Model</h3><p>Joins loose values into a data schema.</p><div class="ex">Block 4</div></div>
+        <div class="term"><span class="k">DEFINE ACTION</span><h3>Action</h3><p>When X happens, do Y.</p><div class="ex">Blocks 2 and 4</div></div>
+        <div class="term"><span class="k">DEFINE RULE</span><h3>Rule</h3><p>Who can read and write where.</p><div class="ex">Blocks 4b and 8</div></div>
+      </div>
+      <p class="foot-note">In the afternoon a fifth one joins: <code>DEFINE AGENT</code>.</p>
+    </section>
+
+    <section class="step slide" data-title="Reading an Action">
+      <div class="s-head">
+        <div class="eyebrow">Action</div>
+        <h2>You can read an Action out loud</h2>
+      </div>
+      <div class="code-row">
+<pre class="lot" data-hl="2,4">
+DEFINE ACTION MonitorPressVibration
+ON TOPIC "afia/aveiro/stamping/line_01/prensa_01/vibracao_mm_s" DO
+    SET "vib" WITH PAYLOAD AS DOUBLE
+    IF {vib} > 7.0 THEN
+        PUBLISH MODEL PlantAlarm TO "afia/aveiro/alarms/prensa_01" WITH
+            cell = "prensa_01"
+            severity = "critical"
+            code = "VIB_HIGH"
+</pre>
+        <div class="notes">
+          <div class="n"><div><b>When</b><span><code>ON TOPIC</code> reacts to every new value. <code>ON EVERY 15 SECONDS</code> reacts to the clock.</span></div></div>
+          <div class="n"><div><b>If</b><span><code>IF</code> compares against a limit: 7.0 mm/s.</span></div></div>
+          <div class="n"><div><b>Then</b><span>Publishes an alarm to an alarms topic. Whoever subscribes gets it.</span></div></div>
+        </div>
+      </div>
+      <p class="foot-note">This Action is in notebook <code>03-kpi-actions</code>.</p>
+    </section>
+
+    <section class="step slide" data-title="How a notebook works">
+      <div class="s-head">
+        <div class="eyebrow">LoT Notebooks</div>
+        <h2>Read, run, see</h2>
+      </div>
+      <div class="flow">
+        <div class="node"><span class="k">Markdown</span><h3>Explains</h3><p>What the cell does, in words.</p></div>
+        <div class="arrow">→</div>
+        <div class="node hot"><span class="k">LoT cell</span><h3>Runs</h3><p>Running the cell deploys it to your broker.</p></div>
+        <div class="arrow">→</div>
+        <div class="node"><span class="k">HUB</span><h3>Shows</h3><p>The result appears in the Data Viewer and the UNS Viewer.</p></div>
+      </div>
+      <div class="two" style="margin-top:var(--space-6)">
+<pre class="lot">
+-setEnv PLANT_HOST=&lt;plant-host&gt;
+-setSecret PG_PASSWORD=&lt;your-password&gt;
+-listEnv
+</pre>
+        <p class="say" style="margin-top:0">Hosts with <code>GET ENV</code>, passwords with <code>GET SECRET</code>. No secret is ever written in the notebooks.</p>
+      </div>
+    </section>
+
+    <section class="step slide" data-title="Lab 1">
+      <div class="s-head">
+        <div class="eyebrow">Lab 1</div>
+        <h2>Connect, set up, publish by hand</h2>
+      </div>
+      <div class="lab" style="--cols:4">
+        <div class="st"><span class="id">1</span><h3>Connect</h3><p>To your broker, from HUB or VS Code, with the Portal credentials.</p></div>
+        <div class="st"><span class="id">2</span><h3>Set up</h3><p>Publish the notebook 00 command cells with your instructor's values.</p><span class="pill">00-setup</span></div>
+        <div class="st"><span class="id">3</span><h3>Check</h3><p><code>-listEnv</code> and <code>-listSecrets</code> show every name.</p></div>
+        <div class="st"><span class="id">4</span><h3>Publish by hand</h3><p>Publish a value to <code>lab/teste</code> and find it in the Data Viewer.</p></div>
+      </div>
+    </section>
+
+    <section class="step slide" data-title="In short">
+      <div class="s-head"><div class="eyebrow">In short</div><h2>What to keep from Block 2</h2></div>
+      <div class="recap">
+        <div class="r"><h3>Broker, HUB, notebook</h3><p>Post office, window and notebook.</p></div>
+        <div class="r"><h3>LoT inside the broker</h3><p>Connectors, Models, Actions and Rules, no middleware.</p></div>
+        <div class="r"><h3>Secrets out of the code</h3><p><code>GET ENV</code> and <code>GET SECRET</code> from the first notebook.</p></div>
+      </div>
+    </section>
+
+    <section class="step slide s-title segue" data-title="Now, the UNS tree">
+      <div class="num">Group activity, 15 minutes</div>
+      <h1>Now, the UNS tree</h1>
+      <div class="meta"><span class="pill primary">In groups</span><span class="pill">ISA-95</span><span class="pill">Notebook 02</span></div>
+      <div class="analogy"><span class="tag">The challenge</span><p>Build topics level by level and fix the naming errors. Then, in groups, the tree for one area of the plant.</p></div>
+      <div class="next-up">
+        <div><div class="lbl">Open the activity</div><h3>What it practises: giving every value an address</h3></div>
+        <a class="btn primary" href="bloco-2-arvore-uns.html">Activity →</a>
+      </div>
+    </section>
+
+  </div>
+</main>
+
+<script src="../assets/deck.js"></script>
+<script src="../assets/slides.js"></script>
+<script src="../assets/theme.js"></script>
+</body>
+</html>

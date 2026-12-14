@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script>(function(){var t;try{t=localStorage.getItem('bot-theme')}catch(e){}if(t!=='dark'&&t!=='light'){try{t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'}catch(e){t='light'}}document.documentElement.setAttribute('data-theme',t)})()</script>
+<title>Atividade do Bloco 3: ponto a ponto contra uma só fonte de verdade</title>
+<link rel="stylesheet" href="../assets/concepts.css">
+<style>
+  .net-layout { display: grid; grid-template-columns: 1fr 400px; gap: var(--space-5); align-items: start; }
+  .net { width: 100%; height: auto; display: block; background: var(--background-primary); border: 1px solid var(--borders-low-contrast); border-radius: var(--radius-container); }
+  .net line { stroke: var(--borders-high-contrast); stroke-width: 2; opacity: 0.55; transition: opacity var(--dur) var(--ease), stroke var(--dur) var(--ease); }
+  .net line.hot { stroke: var(--negative-base); stroke-width: 4; opacity: 1; }
+  .net line.uns { stroke: var(--primary-base); stroke-width: 3; opacity: 0.8; }
+  .net .node rect { fill: var(--background-primary); stroke: var(--borders-high-contrast); stroke-width: 2; transition: fill var(--dur) var(--ease); }
+  .net .node text { font: 600 17px var(--font-sans); fill: var(--foreground-high-contrast); text-anchor: middle; dominant-baseline: central; }
+  .net .node.src rect { stroke: var(--primary-base); stroke-width: 3; }
+  .net .node.got rect { fill: var(--positive-soft); stroke: var(--positive-base); }
+  .net .node.hot rect { fill: var(--negative-soft); stroke: var(--negative-base); }
+  .net text { text-anchor: middle; dominant-baseline: central; }
+  .net .broker rect { fill: var(--surface-strong); stroke: var(--surface-strong); }
+  .net .broker text { fill: var(--foreground-inverted); font-size: 18px; }
+  .net .broker .sub { font-size: 14px; font-weight: 500; fill: var(--primary-focus); }
+  .net .packet { fill: var(--primary-base); }
+  .side .big { font-family: var(--font-mono); font-size: 72px; font-weight: 600; line-height: 1; color: var(--foreground-high-contrast); }
+  .side .big.warn { color: var(--negative-base); }
+  .side .big.good { color: var(--positive-base); }
+  .side label { font-weight: 600; display: block; margin-bottom: var(--space-2); }
+  .side input[type="range"] { width: 100%; accent-color: var(--primary-base); height: 32px; }
+  .side .stack > .btn { width: 100%; justify-content: center; }
+  .net-msg { min-height: 64px; margin-top: var(--space-4); }
+
+  .race { width: 100%; border-collapse: collapse; font-size: 19px; }
+  .race th, .race td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--borders-low-contrast); vertical-align: middle; }
+  .race th { font-size: 16px; color: var(--foreground-muted); font-weight: 700; }
+  .race td.n { font-family: var(--font-mono); font-weight: 600; width: 80px; }
+  .bar { height: 18px; border-radius: 999px; background: var(--negative-line); min-width: 4px; transition: width var(--dur) var(--ease); }
+  .bar.good { background: var(--primary-base); }
+  .race tr { animation: step-in var(--dur) var(--ease); }
+  .race tfoot td { font-weight: 700; border-bottom: 0; }
+  @media (max-width: 1200px) { .net-layout { grid-template-columns: 1fr; } }
+  /* Ecrãs baixos (1280×720) / Short screens */
+  @media (max-height: 820px) {
+    .stage { padding-top: var(--space-4); padding-bottom: var(--space-3); }
+    .step-head { margin-bottom: var(--space-4) !important; }
+    .step-head .lead, .hist-head .lead { font-size: 20px; margin-top: var(--space-1); max-width: none !important; }
+    h2 { font-size: clamp(28px, 2.8vw, 40px); }
+    h3 { font-size: 22px; }
+    .card, .panel { padding: var(--space-4); }
+    .callout { padding-top: var(--space-3); padding-bottom: var(--space-3); }
+    .net-layout { grid-template-columns: 1fr 360px; }
+    .net { height: calc(100vh - 400px); }
+    .side .segmented button { padding-top: 6px; padding-bottom: 6px; }
+    .side .stack > .btn, .side > .btn { padding-top: 8px; padding-bottom: 8px; }
+    .net-msg { min-height: 0; margin-top: var(--space-3); }
+    .side.stack > * + * { margin-top: var(--space-3); }
+    .side .big { font-size: 48px; }
+    .side input[type="range"] { height: 24px; }
+    .race { font-size: 17px; }
+    .race th, .race td { padding: 5px 10px; }
+    .race th { font-size: 15px; }
+    .race td:first-child { white-space: nowrap; }
+    .bar { height: 14px; }
+    .step .grid-2[style] { grid-template-columns: 1.15fr 1fr !important; gap: var(--space-4); }
+    .grid-2 .stack > * + * { margin-top: var(--space-3); }
+    .grid-2 .card p, .grid-2 .callout { font-size: 17px; }
+    .grid-2 .card p[style] { margin-top: var(--space-2) !important; }
+    .grid-2 .panel > .row[style] { margin-top: var(--space-3) !important; }
+  }
+  /* fim: ecrãs baixos */
+</style>
+</head>
+<body data-prev="slides-3.html#passo-10" data-prev-label="Slides do Bloco 3" data-next="slides-4.html" data-next-label="Bloco 4">
+<a class="skip" href="#conteudo">Saltar para o conteúdo</a>
+<header class="topbar">
+  <a href="index.html"><img class="logo" src="../assets/logo/coreflux-horizontal-dark.png" alt="Coreflux"></a>
+  <span class="block-label">Atividade do Bloco 3</span>
+  <nav class="activity-nav" aria-label="Atividades da manhã">
+    <a href="index.html">O dia</a>
+    <a href="bloco-1-silos.html"><span class="num">1</span>Silos</a>
+    <a href="bloco-2-arvore-uns.html"><span class="num">2</span>Árvore UNS</a>
+    <a href="bloco-3-fonte-unica.html" aria-current="page"><span class="num">3</span>Fonte única</a>
+    <a href="bloco-4b-agora-e-memoria.html"><span class="num">4b</span>Agora e memória</a>
+  </nav>
+  <a class="lang-switch" href="../en/bloco-3-fonte-unica.html" hreflang="en" lang="en" title="English version">EN</a>
+  <button type="button" class="theme-toggle" aria-pressed="false" aria-label="Mudar para tema escuro" title="Mudar para tema escuro"></button>
+</header>
+
+<main id="conteudo">
+  <div class="stage">
+
+    <!-- Passo 1 -->
+    <section class="step" data-title="Ligações cruzadas ou um só broker">
+      <div class="step-head" style="margin-bottom:var(--space-4)">
+        <div class="eyebrow">Bloco 3: Ponto a ponto contra uma só fonte de verdade</div>
+        <h2>Ligações cruzadas ou um só broker</h2>
+        <p class="lead">Alterna entre os dois mundos. Depois publica um valor e troca o MES por outro, para ver quem sofre.</p>
+      </div>
+
+      <div class="net-layout">
+        <div>
+          <svg class="net" id="net" viewBox="0 0 1000 600" role="img" aria-labelledby="netTitle">
+            <title id="netTitle">Sistemas da fábrica e as ligações entre eles</title>
+            <g id="links"></g>
+            <g id="nodes"></g>
+            <g id="packets"></g>
+          </svg>
+          <div class="net-msg" id="netMsg" aria-live="polite"></div>
+        </div>
+
+        <aside class="panel side stack">
+          <div class="segmented" role="group" aria-label="Arquitetura">
+            <button type="button" data-mode="p2p" aria-pressed="true" style="white-space:nowrap">Ponto a ponto</button>
+            <button type="button" data-mode="uns" aria-pressed="false" style="white-space:nowrap">Um só broker</button>
+          </div>
+          <div>
+            <div class="hint">Ligações a manter</div>
+            <div class="big warn" id="linkCount">28</div>
+            <div class="hint" id="linkRule"></div>
+          </div>
+          <div>
+            <label for="nSys">Sistemas na fábrica: <span id="nSysOut">8</span></label>
+            <input type="range" id="nSys" min="3" max="12" value="8">
+          </div>
+          <button type="button" class="btn primary" id="publishBtn">Publicar a vibração da prensa</button>
+          <button type="button" class="btn" id="swapBtn">Trocar o MES por outro</button>
+        </aside>
+      </div>
+    </section>
+
+    <!-- Passo 2 -->
+    <section class="step" data-title="Ligar uma vez, distribuir para todos">
+      <div class="step-head">
+        <div class="eyebrow">Bloco 3: Ponto a ponto contra uma só fonte de verdade</div>
+        <h2>Ligar uma vez, distribuir para todos</h2>
+        <p class="lead">Começamos com cinco sistemas já ligados. Chegam sistemas novos, um de cada vez. Quanto trabalho dá cada um?</p>
+      </div>
+
+      <div class="grid-2" style="grid-template-columns:1.4fr 1fr">
+        <div class="panel">
+          <table class="race">
+            <thead><tr><th>Sistema novo</th><th colspan="2">Ponto a ponto</th><th colspan="2">Um só broker</th></tr></thead>
+            <tbody id="raceBody"></tbody>
+            <tfoot><tr><td>Total de ligações</td><td class="n" id="p2pTotal">10</td><td></td><td class="n" id="unsTotal">5</td><td></td></tr></tfoot>
+          </table>
+          <div class="row" style="margin-top:var(--space-4)">
+            <button type="button" class="btn primary" id="addSys">Chega um sistema novo</button>
+            <button type="button" class="btn ghost" id="resetRace">Recomeçar</button>
+          </div>
+        </div>
+        <div class="stack">
+          <div class="card">
+            <h3>Fonte única de verdade</h3>
+            <p style="margin-top:var(--space-3)">Um sítio, um nome, o mesmo valor para todos. Se o dashboard e o agente de IA leem a vibração, leem a mesma vibração, do mesmo tópico.</p>
+          </div>
+          <div class="callout">
+            <strong>Como entra o agente de IA?</strong> Subscreve <span class="topic">afia<span class="sep">/</span>aveiro<span class="sep">/</span>#</span> e recebe o que tiver permissão para ler. Sem uma integração nova por máquina.
+          </div>
+          <div class="callout info">
+            Na formação, o broker é o Coreflux MQTT Broker de cada participante. Os conectores do notebook 01 são as únicas ligações às máquinas.
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </div>
+</main>
+
+<script src="../assets/shared.js"></script>
+<script src="../assets/deck.js"></script>
+<script>
+(function () {
+  'use strict';
+  var U = window.UNS;
+  function $(id) { return document.getElementById(id); }
+  var SVGNS = 'http://www.w3.org/2000/svg';
+  var ALL = ['PLC prensa', 'SCADA', 'MES', 'ERP', 'Historian', 'Dashboard OEE', 'Manutenção', 'PLC soldadura', 'Qualidade', 'Agente de IA', 'Energia', 'Logística'];
+  var mode = 'p2p';
+  var n = 8;
+  var swapped = false;
+  var C = { x: 500, y: 300 };
+  var pos = [];
+
+  function el(tag, attrs, parent) {
+    var e = document.createElementNS(SVGNS, tag);
+    Object.keys(attrs).forEach(function (k) { e.setAttribute(k, attrs[k]); });
+    if (parent) parent.appendChild(e);
+    return e;
+  }
+
+  function layout() {
+    pos = [];
+    for (var i = 0; i < n; i++) {
+      var a = -Math.PI / 2 + (i / n) * Math.PI * 2;
+      pos.push({ x: C.x + Math.cos(a) * 380, y: C.y + Math.sin(a) * 235 });
+    }
+  }
+
+  function pairs() {
+    var out = [];
+    for (var i = 0; i < n; i++) for (var j = i + 1; j < n; j++) out.push([i, j]);
+    return out;
+  }
+
+  function draw() {
+    layout();
+    var links = $('links'), nodes = $('nodes');
+    links.innerHTML = ''; nodes.innerHTML = ''; $('packets').innerHTML = '';
+    var mes = ALL.indexOf('MES');
+    if (mode === 'p2p') {
+      pairs().forEach(function (p) {
+        var hot = swapped && (p[0] === mes || p[1] === mes);
+        el('line', { x1: pos[p[0]].x, y1: pos[p[0]].y, x2: pos[p[1]].x, y2: pos[p[1]].y, 'class': hot ? 'hot' : '' }, links);
+      });
+    } else {
+      pos.forEach(function (p, i) {
+        el('line', { x1: p.x, y1: p.y, x2: C.x, y2: C.y, 'class': swapped && i === mes ? 'hot' : 'uns' }, links);
+      });
+      var b = el('g', { 'class': 'broker' }, nodes);
+      el('rect', { x: C.x - 120, y: C.y - 44, width: 240, height: 88, rx: 22 }, b);
+      var t1 = el('text', { x: C.x, y: C.y - 12 }, b); t1.textContent = 'Broker UNS';
+      var t2 = el('text', { x: C.x, y: C.y + 16, 'class': 'sub' }, b); t2.textContent = 'Coreflux MQTT Broker';
+    }
+    pos.forEach(function (p, i) {
+      var cls = 'node' + (i === 0 ? ' src' : '') + (swapped && i === mes ? ' hot' : '');
+      var g = el('g', { 'class': cls, 'data-i': i }, nodes);
+      var w = Math.max(130, ALL[i].length * 10.5 + 30);
+      el('rect', { x: p.x - w / 2, y: p.y - 26, width: w, height: 52, rx: 16 }, g);
+      var t = el('text', { x: p.x, y: p.y }, g); t.textContent = ALL[i];
+    });
+
+    var count = mode === 'p2p' ? n * (n - 1) / 2 : n;
+    $('linkCount').textContent = count;
+    $('linkCount').className = 'big ' + (mode === 'p2p' ? 'warn' : 'good');
+    $('linkRule').textContent = mode === 'p2p'
+      ? 'No pior caso, cada sistema fala com todos os outros: ' + n + ' × ' + (n - 1) + ' ÷ 2.'
+      : 'Cada sistema liga-se uma vez ao broker: ' + n + '.';
+    $('nSysOut').textContent = n;
+    $('net').querySelector('title').textContent = n + ' sistemas, ' + count + ' ligações, ' + (mode === 'p2p' ? 'ponto a ponto' : 'todos ligados a um só broker');
+  }
+
+  function msg(html, kind) { var m = $('netMsg'); m.className = 'net-msg callout ' + (kind || ''); m.innerHTML = html; }
+
+  Array.prototype.forEach.call(document.querySelectorAll('[data-mode]'), function (b) {
+    b.addEventListener('click', function () {
+      mode = b.getAttribute('data-mode');
+      Array.prototype.forEach.call(document.querySelectorAll('[data-mode]'), function (o) { o.setAttribute('aria-pressed', String(o === b)); });
+      swapped = false;
+      $('swapBtn').textContent = 'Trocar o MES por outro';
+      draw();
+      msg(mode === 'p2p'
+        ? 'Ponto a ponto: cada par de sistemas tem a sua integração, o seu formato e o seu responsável.'
+        : 'Um só broker: todos publicam e leem no mesmo sítio, com os nomes da árvore UNS.', mode === 'p2p' ? '' : 'ok');
+      window.Deck.announce(mode === 'p2p' ? 'Modo ponto a ponto.' : 'Modo um só broker.');
+    });
+  });
+
+  $('nSys').addEventListener('input', function () { n = Number(this.value); draw(); });
+
+  $('swapBtn').addEventListener('click', function () {
+    swapped = !swapped;
+    this.textContent = swapped ? 'Repor o MES' : 'Trocar o MES por outro';
+    draw();
+    if (swapped) {
+      msg(mode === 'p2p'
+        ? '<strong>' + (n - 1) + ' integrações a refazer.</strong> Todas as que tocavam no MES antigo, cada uma com a sua equipa e o seu teste.'
+        : '<strong>Uma ligação a refazer.</strong> O novo MES publica nos mesmos tópicos e mais ninguém dá pela troca.', mode === 'p2p' ? '' : 'ok');
+    } else msg('MES reposto.', 'info');
+  });
+
+  // Publicar: animação de pacotes, ou só realce se o movimento estiver reduzido
+  var anim = null;
+  $('publishBtn').addEventListener('click', function () {
+    if (anim) cancelAnimationFrame(anim);
+    draw();
+    var packets = $('packets');
+    var src = pos[0];
+    var targets = pos.slice(1);
+    var nodes = Array.prototype.slice.call($('nodes').querySelectorAll('.node')).slice(1);
+    var done = function () {
+      nodes.forEach(function (nd) { nd.classList.add('got'); });
+      msg(mode === 'p2p'
+        ? 'A prensa enviou <strong>' + (n - 1) + ' cópias</strong>, uma por integração. Se uma falhar, esse sistema fica com um valor diferente dos outros.'
+        : 'A prensa publicou <strong>uma vez</strong>. O broker entregou a todos os ' + (n - 1) + ' que subscrevem. Todos veem o mesmo valor.', mode === 'p2p' ? '' : 'ok');
+    };
+    if (window.Deck.reducedMotion()) { done(); return; }
+    var dots = targets.map(function () { return el('circle', { r: 9, 'class': 'packet', cx: src.x, cy: src.y }, packets); });
+    var t0 = performance.now();
+    var dur = mode === 'p2p' ? 1400 : 1600;
+    function frame(now) {
+      var k = Math.min(1, (now - t0) / dur);
+      dots.forEach(function (d, i) {
+        var t = targets[i], x, y;
+        if (mode === 'p2p') {
+          // Cópias saem uma a uma, como envios separados
+          var start = i / targets.length * 0.5;
+          var kk = Math.max(0, Math.min(1, (k - start) / 0.5));
+          x = src.x + (t.x - src.x) * kk; y = src.y + (t.y - src.y) * kk;
+          if (kk >= 1) nodes[i].classList.add('got');
+        } else {
+          if (k < 0.45) { var a = k / 0.45; x = src.x + (C.x - src.x) * a; y = src.y + (C.y - src.y) * a; }
+          else { var b = (k - 0.45) / 0.55; x = C.x + (t.x - C.x) * b; y = C.y + (t.y - C.y) * b; }
+        }
+        d.setAttribute('cx', x); d.setAttribute('cy', y);
+      });
+      if (k < 1) anim = requestAnimationFrame(frame);
+      else { packets.innerHTML = ''; anim = null; done(); }
+    }
+    anim = requestAnimationFrame(frame);
+  });
+
+  draw();
+  msg('Ponto a ponto: cada par de sistemas tem a sua integração, o seu formato e o seu responsável.');
+
+  // ---------- Passo 2: chegam sistemas novos ----------
+  var NEW = ['Agente de IA', 'Qualidade', 'Energia', 'Logística', 'Manutenção preditiva', 'Portal do cliente'];
+  var base = 5, added = 0;
+  function renderRace() {
+    var rows = '';
+    var p2p = base * (base - 1) / 2, uns = base;
+    for (var i = 0; i < added; i++) {
+      var existing = base + i;
+      p2p += existing; uns += 1;
+      rows += '<tr><td>' + U.escapeHtml(NEW[i]) + '</td>' +
+        '<td class="n">+' + existing + '</td><td style="width:30%"><div class="bar" style="width:' + (existing / (base + NEW.length) * 100) + '%"></div></td>' +
+        '<td class="n">+1</td><td style="width:20%"><div class="bar good" style="width:' + (1 / (base + NEW.length) * 100) + '%"></div></td></tr>';
+    }
+    $('raceBody').innerHTML = rows || '<tr><td colspan="5" class="hint">Carrega no botão para chegar o primeiro sistema novo.</td></tr>';
+    $('p2pTotal').textContent = p2p;
+    $('unsTotal').textContent = uns;
+    $('addSys').disabled = added >= NEW.length;
+    $('addSys').textContent = added >= NEW.length ? 'Já chega' : 'Chega: ' + NEW[added];
+  }
+  $('addSys').addEventListener('click', function () {
+    if (added < NEW.length) added++;
+    renderRace();
+    window.Deck.announce(NEW[added - 1] + ': mais ' + (base + added - 1) + ' ligações ponto a ponto, ou uma ligação ao broker.');
+  });
+  $('resetRace').addEventListener('click', function () { added = 0; renderRace(); });
+  renderRace();
+})();
+</script>
+<script src="../assets/theme.js"></script>
+</body>
+</html>

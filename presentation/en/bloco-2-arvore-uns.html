@@ -1,0 +1,783 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script>(function(){var t;try{t=localStorage.getItem('bot-theme')}catch(e){}if(t!=='dark'&&t!=='light'){try{t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'}catch(e){t='light'}}document.documentElement.setAttribute('data-theme',t)})()</script>
+<title>Block 2 activity: build the UNS tree</title>
+<link rel="stylesheet" href="../assets/concepts.css">
+<style>
+  /* Step 1: anatomy of a topic */
+  .anatomy { display: grid; grid-template-columns: 1.2fr 1fr; gap: var(--space-6); align-items: start; }
+  .seg-topic { display: flex; flex-wrap: wrap; align-items: center; gap: 2px; font-family: var(--font-mono); font-size: clamp(22px, 2.2vw, 32px); margin-bottom: var(--space-5); }
+  .seg-topic .sep { color: var(--primary-base); font-weight: 700; padding: 0 2px; }
+  .seg {
+    font: inherit; border: 2px solid transparent; background: var(--background-mid-tone); color: var(--foreground-high-contrast);
+    padding: 4px 10px; border-radius: var(--radius-small); cursor: pointer;
+  }
+  .seg:hover { border-color: var(--borders-high-contrast); }
+  .seg[aria-pressed="true"] { background: var(--primary-base); color: var(--foreground-inverted); }
+  .tree { list-style: none; margin: 0; padding: 0; font-family: var(--font-mono); font-size: 20px; }
+  .tree li { padding: 4px 0; position: relative; display: flex; gap: var(--space-3); align-items: baseline; }
+  .tree li .name { margin-left: calc(var(--d) * 28px); }
+  .tree li .lvl { font-family: var(--font-sans); font-size: 15px; color: var(--foreground-muted); min-width: 110px; text-align: right; order: -1; }
+  .tree li.on .name { color: var(--primary-base); font-weight: 600; }
+  .tree li .name::before { content: "└ "; color: var(--borders-high-contrast); }
+  .tree li:first-child .name::before { content: ""; }
+  .level-card h3 { margin-bottom: var(--space-2); }
+  .level-card .ex { margin-top: var(--space-3); display: flex; gap: var(--space-2); flex-wrap: wrap; }
+  .level-card .ex code { background: var(--background-mid-tone); padding: 2px 8px; border-radius: 6px; font-size: 17px; }
+  .rules { margin: 0; padding-left: 1.2em; font-size: 19px; }
+  .rules li + li { margin-top: 6px; }
+
+  /* Step 2: builder */
+  .challenge { display: flex; justify-content: space-between; align-items: center; gap: var(--space-4); flex-wrap: wrap; margin-bottom: var(--space-4); }
+  .challenge .ask { font-size: 24px; font-weight: 600; color: var(--foreground-high-contrast); }
+  .live-topic { font-family: var(--font-mono); font-size: clamp(20px, 2vw, 28px); padding: var(--space-4) var(--space-5); background: var(--surface-strong); color: var(--foreground-inverted); border-radius: var(--radius-container); corner-shape: squircle; min-height: 76px; word-break: break-all; }
+  .live-topic .sep { color: var(--primary-focus); font-weight: 700; padding: 0 2px; }
+  .live-topic .sep.bad { color: var(--negative-line); text-decoration: underline wavy; }
+  .live-topic .part.bad { color: var(--negative-line); text-decoration: underline wavy var(--negative-line); text-underline-offset: 6px; }
+  .live-topic .part.empty { opacity: 0.45; }
+  .slots { display: grid; grid-template-columns: repeat(6, 1fr); gap: var(--space-3); margin: var(--space-5) 0 var(--space-4); }
+  .slot label { display: block; font-size: 15px; font-weight: 700; color: var(--foreground-muted); margin-bottom: 6px; }
+  .slot input {
+    width: 100%; font: 500 16px var(--font-mono); padding: 12px 10px; color: var(--foreground-high-contrast);
+    border: 2px dashed var(--borders-high-contrast); border-radius: var(--radius-small); background: var(--background-primary);
+  }
+  .slot.active input { border-style: solid; border-color: var(--primary-base); }
+  .slot.drop input { background: var(--primary-soft); }
+  .slot input[aria-invalid="true"] { border: 2px solid var(--negative-base); background: var(--negative-soft); }
+  .slot.good input { border: 2px solid var(--positive-base); background: var(--positive-soft); }
+  .slot .err { font-size: 14px; color: var(--negative-base); margin-top: 4px; min-height: 20px; line-height: 1.3; }
+  .tray { display: flex; flex-wrap: wrap; gap: var(--space-2); padding: var(--space-4); background: var(--background-primary); border: 1px solid var(--borders-low-contrast); border-radius: var(--radius-container); }
+  .chip {
+    font: 500 18px var(--font-mono); padding: 8px 14px; border-radius: 999px; cursor: grab;
+    border: 1px solid var(--borders-high-contrast); background: var(--background-mid-tone); color: var(--foreground-high-contrast);
+  }
+  .chip:hover { background: var(--primary-soft); border-color: var(--primary-base); }
+  .chip.used { opacity: 0.35; }
+  .builder-actions { display: flex; gap: var(--space-3); align-items: center; flex-wrap: wrap; margin-top: var(--space-4); }
+  .sep-picker { display: inline-flex; gap: var(--space-2); align-items: center; }
+  .sep-picker .segmented button { font-family: var(--font-mono); min-width: 52px; }
+  .feedback { margin-top: var(--space-4); min-height: 60px; }
+  .feedback ul { margin: var(--space-2) 0 0; padding-left: 1.2em; }
+  .feedback li { margin: 4px 0; }
+  .feedback .fix { margin-left: var(--space-2); }
+
+  /* Step 3: group tree */
+  .group-grid { display: grid; grid-template-columns: 1.25fr 1fr; gap: var(--space-5); align-items: start; }
+  .area-picker { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-bottom: var(--space-4); }
+  .notes { font-size: 17px; color: var(--foreground-muted); margin-bottom: var(--space-4); }
+  .notes strong { color: var(--foreground-base); }
+  .gt input {
+    font: 500 17px var(--font-mono); padding: 8px 10px; border-radius: var(--radius-small);
+    border: 1px solid var(--borders-high-contrast); background: var(--background-primary); color: var(--foreground-high-contrast); min-width: 0; width: 100%;
+  }
+  .gt input[aria-invalid="true"] { border: 2px solid var(--negative-base); background: var(--negative-soft); }
+  .gt .root { display: flex; align-items: center; gap: var(--space-2); font-family: var(--font-mono); font-size: 18px; margin-bottom: var(--space-3); }
+  .gt .root input { width: 220px; }
+  .gt .node { display: grid; grid-template-columns: 120px 1fr auto; gap: var(--space-2); align-items: center; margin: 6px 0; }
+  .gt .node .lvl { font-size: 14px; font-weight: 700; color: var(--foreground-muted); text-align: right; }
+  .gt .line { border-left: 3px solid var(--primary-soft-2); padding-left: var(--space-3); margin: var(--space-3) 0 0 var(--space-2); }
+  .gt .cell { border-left: 3px solid var(--background-secondary); padding-left: var(--space-3); margin: var(--space-2) 0 0 var(--space-5); }
+  .gt .metrics { margin-left: var(--space-5); }
+  .gt .issue { grid-column: 2 / 4; font-size: 14px; color: var(--negative-base); margin-top: -2px; }
+  .gt .add { font-size: 15px; padding: 6px 12px; }
+  .gt .rm { border: 0; background: transparent; cursor: pointer; font-size: 20px; color: var(--foreground-muted); padding: 4px 8px; border-radius: 8px; }
+  .gt .rm:hover { background: var(--negative-soft); color: var(--negative-base); }
+  .out { position: sticky; top: 90px; }
+  .out ol { margin: var(--space-3) 0 0; padding-left: 1.6em; max-height: 46vh; overflow: auto; }
+  .out li { font-family: var(--font-mono); font-size: 15px; word-break: break-all; margin: 4px 0; }
+  .out li.bad { color: var(--negative-base); }
+  .out li .tag { font-family: var(--font-sans); font-size: 13px; font-weight: 700; margin-left: 6px; display: inline-block; white-space: nowrap; }
+  .out .ok-tag { color: var(--positive-base); }
+  .out .miss-tag { color: var(--warning-base); }
+  .timer { font-family: var(--font-mono); font-size: 32px; font-weight: 600; color: var(--foreground-high-contrast); }
+  .timer.late { color: var(--negative-base); }
+  .compare { margin-top: var(--space-4); }
+  .compare ul { list-style: none; padding: 0; margin: var(--space-2) 0 0; }
+  .compare li { font-family: var(--font-mono); font-size: 15px; word-break: break-all; padding: 3px 0; }
+
+  @media (max-width: 1200px) {
+    .anatomy, .group-grid { grid-template-columns: 1fr; }
+    .slots { grid-template-columns: repeat(3, 1fr); }
+    .out { position: static; }
+  }
+  /* Ecrãs baixos (1280×720) / Short screens */
+  @media (max-height: 820px) {
+    .stage { padding-top: var(--space-4); padding-bottom: var(--space-3); }
+    .step-head { margin-bottom: var(--space-4) !important; }
+    .step-head .lead, .hist-head .lead { font-size: 20px; margin-top: var(--space-1); max-width: none !important; }
+    h2 { font-size: clamp(28px, 2.8vw, 40px); }
+    h3 { font-size: 22px; }
+    .card, .panel { padding: var(--space-4); }
+    .callout { padding-top: var(--space-3); padding-bottom: var(--space-3); }
+    .anatomy { gap: var(--space-5); }
+    .seg-topic { font-size: 24px; margin-bottom: var(--space-3); }
+    .tree { font-size: 18px; }
+    .tree li { padding: 1px 0; }
+    .rules { font-size: 16px; }
+    .rules li + li { margin-top: 0; }
+    .level-card .ex { margin-top: var(--space-2); }
+    .challenge { margin-bottom: var(--space-1); }
+    .challenge .ask { font-size: 21px; }
+    .live-topic { font-size: 21px; min-height: 0; padding: 6px var(--space-4); }
+    .slots { margin: var(--space-3) 0 var(--space-1); }
+    .slots > .slot { min-width: 0; }
+    .slot label { margin-bottom: 0; font-size: 14px; }
+    .slot input { padding: 8px 10px; }
+    .slot .err { min-height: 16px; margin-top: 1px; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .tray { padding: 6px var(--space-3); gap: 6px; }
+    .chip { font-size: 15px; padding: 4px 12px; }
+    .builder-actions { margin-top: var(--space-2); }
+    .builder-actions .btn, .sep-picker .segmented button { padding-top: 6px; padding-bottom: 6px; }
+    .feedback { margin-top: var(--space-2); min-height: 0; }
+    .feedback ul { max-height: 40px; overflow: auto; margin-top: var(--space-1); }
+    .feedback li { margin: 0 0 2px; }
+    .group-grid > .panel { max-height: calc(100vh - 330px); overflow: auto; }
+    .area-picker { margin-bottom: var(--space-3); }
+    .notes { font-size: 16px; margin-bottom: var(--space-3); }
+    .gt .node { margin: 3px 0; }
+    .gt input { padding: 5px 10px; font-size: 16px; }
+    .out { position: static; }
+    .out ol { max-height: none; }
+    .timer { font-size: 26px; }
+  }
+  /* fim: ecrãs baixos */
+</style>
+</head>
+<body data-prev="slides-2.html#step-10" data-prev-label="Block 2 slides" data-next="slides-3.html" data-next-label="Block 3">
+<a class="skip" href="#conteudo">Skip to content</a>
+<header class="topbar">
+  <a href="index.html"><img class="logo" src="../assets/logo/coreflux-horizontal-dark.png" alt="Coreflux"></a>
+  <span class="block-label">Block 2 activity</span>
+  <nav class="activity-nav" aria-label="Morning activities">
+    <a href="index.html">The day</a>
+    <a href="bloco-1-silos.html"><span class="num">1</span>Silos</a>
+    <a href="bloco-2-arvore-uns.html" aria-current="page"><span class="num">2</span>UNS tree</a>
+    <a href="bloco-3-fonte-unica.html"><span class="num">3</span>Single source</a>
+    <a href="bloco-4b-agora-e-memoria.html"><span class="num">4b</span>Now and memory</a>
+  </nav>
+  <a class="lang-switch" href="../pt/bloco-2-arvore-uns.html" hreflang="pt-PT" lang="pt-PT" title="Versão em português">PT</a>
+  <button type="button" class="theme-toggle" aria-pressed="false" aria-label="Switch to dark theme" title="Switch to dark theme"></button>
+</header>
+
+<main id="conteudo">
+  <div class="stage">
+
+    <!-- Step 1 -->
+    <section class="step" data-title="An address for every value">
+      <div class="step-head">
+        <div class="eyebrow">Block 2: Build the UNS tree</div>
+        <h2>An address for every value</h2>
+        <p class="lead">The UNS (Unified Namespace) is a tree of names. Every value has an address, from the general to the specific, like on a letter. The levels come from the ISA-95 standard.</p>
+      </div>
+
+      <div class="anatomy">
+        <div>
+          <div class="seg-topic" id="segTopic" role="group" aria-label="Levels of the example topic"></div>
+          <ul class="tree" id="segTree" aria-hidden="true"></ul>
+        </div>
+        <div class="stack">
+          <div class="card level-card" id="levelCard" aria-live="polite"></div>
+          <div class="panel">
+            <h4>House rules</h4>
+            <ul class="rules">
+              <li>Everything in lower case.</li>
+              <li>No spaces: use <code>_</code> to join words.</li>
+              <li>No accents, no ç, no °.</li>
+              <li>The <code>/</code> separates levels, and only that.</li>
+              <li>The unit goes at the end of the metric: <code>_mm_s</code>, <code>_c</code>, <code>_kn</code>.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Step 2 -->
+    <section class="step" data-title="Build the topic">
+      <div class="step-head" style="margin-bottom:var(--space-4)">
+        <div class="eyebrow">Block 2: Build the UNS tree</div>
+        <h2>Build the topic</h2>
+        <p class="lead">Click a piece to put it in the active level, or drag it. You can also type. Some pieces are traps.</p>
+      </div>
+
+      <div class="challenge">
+        <p class="ask" id="ask"></p>
+        <span class="pill primary" id="roundLabel"></span>
+      </div>
+
+      <div class="live-topic" id="liveTopic" aria-live="polite"></div>
+
+      <div class="slots" id="slots"></div>
+
+      <div class="tray" id="tray" aria-label="Available pieces"></div>
+
+      <div class="builder-actions">
+        <div class="sep-picker">
+          <span class="hint">Separator:</span>
+          <div class="segmented" id="sepPicker" role="group" aria-label="Separator between levels">
+            <button type="button" data-sep="/" aria-pressed="true">/</button>
+            <button type="button" data-sep="." aria-pressed="false">.</button>
+            <button type="button" data-sep="-" aria-pressed="false">-</button>
+            <button type="button" data-sep="\" aria-pressed="false">\</button>
+          </div>
+        </div>
+        <span style="flex:1"></span>
+        <button type="button" class="btn ghost" id="clearBtn">Clear</button>
+        <button type="button" class="btn primary" id="checkBtn">Check topic</button>
+        <button type="button" class="btn" id="nextRound" hidden>Next challenge →</button>
+      </div>
+
+      <div class="feedback" id="feedback" aria-live="polite"></div>
+    </section>
+
+    <!-- Step 3 -->
+    <section class="step" data-title="Group exercise: the tree for one area">
+      <div class="step-head" style="margin-bottom:var(--space-4)">
+        <div class="eyebrow">Block 2: Group exercise</div>
+        <h2>The tree for one area of the plant</h2>
+        <p class="lead">Each group picks an area and turns the shop-floor notes into a tree. Ten minutes. At the end, compare it with the tree the simulator uses.</p>
+      </div>
+
+      <div class="group-grid">
+        <div class="panel">
+          <div class="area-picker" id="areaPicker" role="group" aria-label="Choose an area"></div>
+          <p class="notes" id="areaNotes"></p>
+          <div class="gt" id="groupTree"></div>
+        </div>
+
+        <div class="panel out">
+          <div class="row" style="justify-content:space-between">
+            <h4>Group topics</h4>
+            <div class="row">
+              <span class="timer" id="timer" aria-live="off">10:00</span>
+              <button type="button" class="btn small" id="timerBtn">Start</button>
+              <button type="button" class="btn small ghost" id="timerReset">Reset</button>
+            </div>
+          </div>
+          <p class="hint" id="groupStats"></p>
+          <ol id="groupTopics"></ol>
+          <div class="row" style="margin-top:var(--space-4)">
+            <button type="button" class="btn primary small" id="compareBtn">Compare with the training</button>
+            <button type="button" class="btn small" id="copyBtn">Copy topics</button>
+            <button type="button" class="btn small ghost" id="groupReset">Restart area</button>
+          </div>
+          <div class="compare" id="compare" aria-live="polite"></div>
+        </div>
+      </div>
+    </section>
+
+  </div>
+</main>
+
+<script src="../assets/shared.js"></script>
+<script src="../assets/deck.js"></script>
+<script>
+(function () {
+  'use strict';
+  var U = window.UNS;
+  var LEVELS = U.LEVELS;
+  function $(id) { return document.getElementById(id); }
+
+  // =========================================================
+  // Step 1: anatomy of a topic
+  // =========================================================
+  var example = ['afia', 'aveiro', 'stamping', 'line_01', 'prensa_01', 'vibracao_mm_s'];
+  var levelInfo = [
+    { title: 'Enterprise', text: 'Who owns everything below it. The same in every topic.', ex: ['afia'] },
+    { title: 'Site', text: 'The location. A company can have several plants, each with its own branch.', ex: ['aveiro', 'porto', 'setubal'] },
+    { title: 'Area', text: 'A zone of the plant with one process. In the training we use the English names, always the same.', ex: ['stamping', 'body_shop', 'paint', 'assembly', 'utilities'] },
+    { title: 'Line', text: 'A production line inside the area. Number it with two digits so it sorts properly.', ex: ['line_01', 'line_02', 'site'] },
+    { title: 'Equipment', text: 'The machine or the workstation. ISA-95 calls it a work cell.', ex: ['prensa_01', 'celula_soldadura_03', 'forno_cura_01'] },
+    { title: 'Metric', text: 'What is measured, with the unit at the end of the name. This is where the value lives.', ex: ['vibracao_mm_s', 'temp_oleo_c', 'corrente_ka'] }
+  ];
+  var selected = 5;
+  function renderAnatomy() {
+    $('segTopic').innerHTML = example.map(function (s, i) {
+      return (i ? '<span class="sep" aria-hidden="true">/</span>' : '') +
+        '<button type="button" class="seg" data-seg="' + i + '" aria-pressed="' + (i === selected) + '">' + s + '</button>';
+    }).join('');
+    $('segTree').innerHTML = example.map(function (s, i) {
+      return '<li style="--d:' + i + '" class="' + (i === selected ? 'on' : '') + '"><span class="name">' + s + '</span><span class="lvl">' + levelInfo[i].title + '</span></li>';
+    }).join('');
+    var l = levelInfo[selected];
+    $('levelCard').innerHTML = '<div class="eyebrow">Level ' + (selected + 1) + ' of 6</div><h3>' + l.title + '</h3><p>' + l.text + '</p>' +
+      '<div class="ex">' + l.ex.map(function (e) { return '<code>' + e + '</code>'; }).join('') + '</div>';
+  }
+  $('segTopic').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-seg]');
+    if (!b) return;
+    selected = Number(b.getAttribute('data-seg'));
+    renderAnatomy();
+    $('segTopic').querySelector('[data-seg="' + selected + '"]').focus();
+  });
+  renderAnatomy();
+
+  // =========================================================
+  // Step 2: builder with challenges
+  // =========================================================
+  var rounds = [
+    { ask: 'The vibration of press 1, in stamping, line 1.',
+      expected: ['afia', 'aveiro', 'stamping', 'line_01', 'prensa_01', 'vibracao_mm_s'],
+      chips: ['vibração mm/s', 'aveiro', 'Prensa-01', 'stamping', 'AFIA', 'line_01', 'Aveiro Plant', 'prensa_01', 'linha 01', 'afia', 'vibracao_mm_s', 'Estampagem'] },
+    { ask: 'The current of welding cell 3, in the body shop (body_shop), line 1.',
+      expected: ['afia', 'aveiro', 'body_shop', 'line_01', 'celula_soldadura_03', 'corrente_ka'],
+      chips: ['Body Shop', 'corrente_ka', 'afia', 'line.01', 'Célula Soldadura 3', 'aveiro', 'tempo_ciclo_s', 'body_shop', 'celula_soldadura_03', 'corrente kA', 'line_01'] },
+    { ask: 'The zone 1 temperature of the curing oven, in paint, line 1.',
+      expected: ['afia', 'aveiro', 'paint', 'line_01', 'forno_cura_01', 'temp_zona1_c'],
+      chips: ['temp zona1 °C', 'paint', 'Forno_Cura_01', 'aveiro', 'humidade_pct', 'line_01', 'afia', 'Pintura', 'forno_cura_01', 'temp_zona1_c'] }
+  ];
+
+  // Known vocabulary: clean name -> level, to catch pieces in the wrong level
+  var vocab = {};
+  var vocabSeed = [
+    ['afia'], ['aveiro', 'aveiro_plant', 'porto'],
+    ['stamping', 'estampagem', 'body_shop', 'paint', 'pintura', 'assembly', 'utilities'],
+    ['line_01', 'linha_01', 'line_02', 'site'],
+    ['prensa_01', 'celula_soldadura_03', 'celula_soldadura_3', 'forno_cura_01', 'estacao_aperto_05', 'energia_ar', 'visao_01'],
+    ['vibracao_mm_s', 'temp_oleo_c', 'corrente_ka', 'tempo_ciclo_s', 'temp_zona1_c', 'humidade_pct', 'tonelagem_kn', 'estado', 'contador_golpes', 'pecas_boas', 'pecas_rejeitadas']
+  ];
+  vocabSeed.forEach(function (names, lvl) { names.forEach(function (n) { vocab[n] = lvl; }); });
+
+  var round = 0;
+  var values = ['', '', '', '', '', ''];
+  var sep = '/';
+  var active = 0;
+  var checked = false;
+
+  // Slots
+  $('slots').innerHTML = LEVELS.map(function (l, i) {
+    return '<div class="slot" data-slot="' + i + '">' +
+      '<label for="slot' + i + '">' + (i + 1) + ' · ' + l.label + '</label>' +
+      '<input id="slot' + i + '" autocomplete="off" spellcheck="false" aria-describedby="err' + i + '">' +
+      '<div class="err" id="err' + i + '"></div></div>';
+  }).join('');
+  var inputs = Array.prototype.slice.call(document.querySelectorAll('.slot input'));
+  var slotEls = Array.prototype.slice.call(document.querySelectorAll('.slot'));
+
+  inputs.forEach(function (inp, i) {
+    inp.addEventListener('focus', function () { setActive(i); });
+    inp.addEventListener('input', function () { values[i] = inp.value; update(); });
+    inp.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') { e.preventDefault(); check(); }
+    });
+    var slot = slotEls[i];
+    slot.addEventListener('dragover', function (e) { e.preventDefault(); slot.classList.add('drop'); });
+    slot.addEventListener('dragleave', function () { slot.classList.remove('drop'); });
+    slot.addEventListener('drop', function (e) {
+      e.preventDefault();
+      slot.classList.remove('drop');
+      var t = e.dataTransfer.getData('text/plain');
+      if (t) place(t, i);
+    });
+  });
+
+  function setActive(i) {
+    active = i;
+    slotEls.forEach(function (s, k) { s.classList.toggle('active', k === i); });
+  }
+
+  function place(text, i) {
+    if (i == null) i = active;
+    values[i] = text;
+    inputs[i].value = text;
+    // Move on to the next empty level
+    var next = values.findIndex(function (v, k) { return k > i && !v; });
+    if (next < 0) next = values.findIndex(function (v) { return !v; });
+    setActive(next < 0 ? i : next);
+    update();
+  }
+
+  function renderTray() {
+    var r = rounds[round];
+    $('ask').textContent = r.ask;
+    $('roundLabel').textContent = 'Challenge ' + (round + 1) + ' of ' + rounds.length;
+    $('tray').innerHTML = r.chips.map(function (c) {
+      return '<button type="button" class="chip" draggable="true" data-chip="' + U.escapeHtml(c) + '">' + U.escapeHtml(c) + '</button>';
+    }).join('');
+  }
+  $('tray').addEventListener('click', function (e) {
+    var c = e.target.closest('[data-chip]');
+    if (c) place(c.getAttribute('data-chip'));
+  });
+  $('tray').addEventListener('dragstart', function (e) {
+    var c = e.target.closest('[data-chip]');
+    if (c) e.dataTransfer.setData('text/plain', c.getAttribute('data-chip'));
+  });
+
+  Array.prototype.forEach.call(document.querySelectorAll('[data-sep]'), function (b) {
+    b.addEventListener('click', function () {
+      sep = b.getAttribute('data-sep');
+      Array.prototype.forEach.call(document.querySelectorAll('[data-sep]'), function (o) { o.setAttribute('aria-pressed', String(o === b)); });
+      update();
+    });
+  });
+
+  function slotIssues(i) {
+    var list = U.nameIssues(values[i]);
+    var clean = U.slug(values[i]);
+    if (values[i] && vocab.hasOwnProperty(clean) && vocab[clean] !== i) {
+      list.push({ code: 'level', text: 'Looks like ' + article(vocab[clean]) + ', not ' + article(i) + '.' });
+    }
+    return list;
+  }
+  function article(lvl) {
+    return ['the enterprise', 'the site', 'an area', 'a line', 'a piece of equipment', 'a metric'][lvl];
+  }
+
+  function update() {
+    // Live topic
+    var html = values.map(function (v, i) {
+      var cls = 'part';
+      if (!v) cls += ' empty';
+      else if (checked && slotIssues(i).length) cls += ' bad';
+      return '<span class="' + cls + '">' + U.escapeHtml(v || LEVELS[i].label.toLowerCase()) + '</span>';
+    }).join('<span class="sep' + (checked && sep !== '/' ? ' bad' : '') + '">' + U.escapeHtml(sep) + '</span>');
+    $('liveTopic').innerHTML = html;
+    Array.prototype.forEach.call(document.querySelectorAll('.chip'), function (c) {
+      c.classList.toggle('used', values.indexOf(c.getAttribute('data-chip')) >= 0);
+    });
+    if (checked) check(true);
+  }
+
+  function check(silent) {
+    checked = true;
+    var problems = [];
+    values.forEach(function (v, i) {
+      var iss = slotIssues(i);
+      inputs[i].setAttribute('aria-invalid', iss.length ? 'true' : 'false');
+      slotEls[i].classList.toggle('good', !iss.length);
+      $('err' + i).textContent = iss.length ? iss[0].text : '';
+      iss.forEach(function (x) { problems.push({ slot: i, issue: x }); });
+    });
+    if (sep !== '/') problems.push({ slot: -1, issue: { code: 'sepsel', text: 'The separator between levels in MQTT is /. With "' + sep + '" the broker sees a single name, with no tree.' } });
+
+    // Paint the live bar without calling check again
+    var parts = $('liveTopic').querySelectorAll('.part');
+    values.forEach(function (v, i) { if (parts[i]) parts[i].classList.toggle('bad', !!v && slotIssues(i).length > 0); });
+    Array.prototype.forEach.call($('liveTopic').querySelectorAll('.sep'), function (s) { s.classList.toggle('bad', sep !== '/'); });
+
+    var fb = $('feedback');
+    var r = rounds[round];
+    if (problems.length) {
+      fb.className = 'feedback callout';
+      fb.style.borderColor = 'var(--negative-base)';
+      fb.style.background = 'var(--negative-soft)';
+      // One line per level, with every problem for that level and a suggestion
+      var bySlot = {};
+      problems.forEach(function (p) { (bySlot[p.slot] = bySlot[p.slot] || []).push(p.issue); });
+      var order = Object.keys(bySlot).map(Number).sort(function (a, b) { return (a < 0 ? 99 : a) - (b < 0 ? 99 : b); });
+      fb.innerHTML = '<strong>' + order.length + (order.length === 1 ? ' thing to fix' : ' things to fix') + '.</strong> Fix it and check again.<ul>' +
+        order.map(function (slot) {
+          var issues = bySlot[slot];
+          var where = slot >= 0 ? LEVELS[slot].label + ': ' : 'Separator: ';
+          var fix = '';
+          if (slot >= 0) {
+            var s = U.slug(values[slot]);
+            if (s && s !== values[slot]) fix = '<button type="button" class="btn small fix" data-fix="' + slot + '" data-val="' + s + '">Use ' + s + '</button>';
+          } else {
+            fix = '<button type="button" class="btn small fix" data-fixsep="1">Use /</button>';
+          }
+          return '<li>' + where + issues.map(function (x) { return U.escapeHtml(x.text); }).join(' ') + fix + '</li>';
+        }).join('') + '</ul>';
+      $('nextRound').hidden = true;
+      if (!silent) window.Deck.announce(problems.length + ' problems in the topic.');
+      return;
+    }
+    fb.style.borderColor = '';
+    fb.style.background = '';
+    var diff = values.findIndex(function (v, i) { return v !== r.expected[i]; });
+    if (diff >= 0) {
+      fb.className = 'feedback callout info';
+      var synonyms = { linha_01: 'line_01', estampagem: 'stamping', pintura: 'paint', aveiro_plant: 'aveiro', celula_soldadura_3: 'celula_soldadura_03' };
+      if (synonyms[values[diff]] === r.expected[diff]) {
+        fb.innerHTML = '<strong>Well written.</strong> But in the training tree this level is called <code>' + r.expected[diff] + '</code>. There is no right or wrong name: there is the name the whole plant agreed to use.';
+      } else {
+        fb.innerHTML = '<strong>Well written.</strong> But it is not the value asked for: check the ' + LEVELS[diff].label.toLowerCase() + ' level.';
+      }
+      $('nextRound').hidden = true;
+      return;
+    }
+    fb.className = 'feedback callout ok';
+    fb.innerHTML = '<strong>Valid topic.</strong> <span class="topic">' + U.topicHtml(values) + '</span> can now be published to the broker.' +
+      (round === rounds.length - 1 ? ' You finished all three challenges. Move on to the group exercise.' : '');
+    $('nextRound').hidden = round === rounds.length - 1;
+    if (!silent) window.Deck.announce('Valid topic.');
+  }
+
+  $('feedback').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-fix]');
+    if (b) {
+      var i = Number(b.getAttribute('data-fix'));
+      values[i] = b.getAttribute('data-val');
+      inputs[i].value = values[i];
+      update();
+      inputs[i].focus();
+      return;
+    }
+    if (e.target.closest('[data-fixsep]')) document.querySelector('[data-sep="/"]').click();
+  });
+  $('checkBtn').addEventListener('click', function () { check(); });
+  $('clearBtn').addEventListener('click', resetBuilder);
+  $('nextRound').addEventListener('click', function () { round = Math.min(rounds.length - 1, round + 1); resetBuilder(); renderTray(); inputs[0].focus(); });
+
+  function resetBuilder() {
+    values = ['', '', '', '', '', ''];
+    checked = false;
+    inputs.forEach(function (inp, i) { inp.value = ''; inp.removeAttribute('aria-invalid'); slotEls[i].classList.remove('good'); $('err' + i).textContent = ''; });
+    $('feedback').className = 'feedback';
+    $('feedback').style.borderColor = '';
+    $('feedback').style.background = '';
+    $('feedback').innerHTML = '';
+    $('nextRound').hidden = true;
+    setActive(0);
+    update();
+  }
+  renderTray();
+  resetBuilder();
+
+  // =========================================================
+  // Step 3: group tree
+  // =========================================================
+  var areas = {
+    stamping: {
+      label: 'Stamping',
+      notes: 'Press 1 on line 1: vibration (mm/s), oil temperature (°C), tonnage (kN), state, stroke counter, good parts, rejected parts.',
+      ref: [['line_01', 'prensa_01', ['estado', 'contador_golpes', 'tonelagem_kn', 'temp_oleo_c', 'vibracao_mm_s', 'pecas_boas', 'pecas_rejeitadas']]]
+    },
+    body_shop: {
+      label: 'Body shop',
+      notes: 'Welding cell 3 on line 1: weld spots, current (kA), cycle time (s), electrode wear (%), alarm code.',
+      ref: [['line_01', 'celula_soldadura_03', ['pontos_soldadura', 'corrente_ka', 'tempo_ciclo_s', 'desgaste_eletrodo_pct', 'alarme']]]
+    },
+    paint: {
+      label: 'Paint',
+      notes: 'Curing oven 1 on line 1: zone 1 and zone 2 temperature (°C), humidity (%), varnish thickness (µm), temperature setpoint (°C).',
+      ref: [['line_01', 'forno_cura_01', ['temp_zona1_c', 'temp_zona2_c', 'humidade_pct', 'espessura_verniz_um', 'setpoint_temp_c']]]
+    },
+    assembly: {
+      label: 'Assembly',
+      notes: 'Line 1: tightening station 5 with torque (N·m), angle (degrees), OK or NOK result and the car VIN. Vision camera 1 with the inspection result.',
+      ref: [['line_01', 'estacao_aperto_05', ['binario_nm', 'angulo_graus', 'resultado', 'vin']], ['line_01', 'visao_01', ['inspection']]]
+    },
+    utilities: {
+      label: 'Utilities',
+      notes: 'Compressed air and energy for the whole plant (there is no line: use site). Power (kW), energy (kWh), pressure (bar), compressor load (%).',
+      ref: [['site', 'energia_ar', ['potencia_kw', 'energia_kwh', 'pressao_bar', 'carga_pct']]]
+    },
+    livre: {
+      label: 'Our plant',
+      notes: 'Think of an area in your own plant. Which machines does it have? What would you like to measure? Write the tree as if it were for tomorrow.',
+      ref: null
+    }
+  };
+  var areaKey = 'stamping';
+  var tree;
+  function blankTree(key) {
+    return { area: key === 'livre' ? '' : key, lines: [{ name: '', cells: [{ name: '', metrics: [''] }] }] };
+  }
+  tree = blankTree(areaKey);
+
+  $('areaPicker').innerHTML = Object.keys(areas).map(function (k) {
+    return '<button type="button" class="btn small" data-area="' + k + '" aria-pressed="' + (k === areaKey) + '">' + areas[k].label + '</button>';
+  }).join('');
+  $('areaPicker').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-area]');
+    if (!b) return;
+    areaKey = b.getAttribute('data-area');
+    Array.prototype.forEach.call($('areaPicker').children, function (o) { o.setAttribute('aria-pressed', String(o === b)); o.classList.toggle('primary', o === b); });
+    tree = blankTree(areaKey);
+    compared = false;
+    $('compareBtn').textContent = 'Compare with the training';
+    $('compare').innerHTML = '';
+    renderTree();
+  });
+  $('areaPicker').querySelector('[data-area="stamping"]').classList.add('primary');
+
+  function inputHtml(path, value, label, placeholder) {
+    var iss = value ? U.nameIssues(value) : [];
+    return '<input data-path="' + path + '" value="' + U.escapeHtml(value) + '" placeholder="' + placeholder + '" aria-label="' + label + '" spellcheck="false" autocomplete="off"' + (iss.length ? ' aria-invalid="true"' : '') + '>';
+  }
+  function issueHtml(value) {
+    var iss = value ? U.nameIssues(value) : [];
+    return '<div class="issue" data-issue>' + (iss.length ? U.escapeHtml(iss[0].text) : '') + '</div>';
+  }
+
+  function renderTree() {
+    $('areaNotes').innerHTML = '<strong>Shop-floor notes.</strong> ' + U.escapeHtml(areas[areaKey].notes);
+    var h = '<div class="root"><span>afia/aveiro/</span>' + inputHtml('area', tree.area, 'Area name', 'area') + '</div>' + issueHtml(tree.area);
+    tree.lines.forEach(function (ln, li) {
+      h += '<div class="line"><div class="node"><span class="lvl">Line</span>' + inputHtml('l' + li, ln.name, 'Line ' + (li + 1), 'line_01') +
+        '<button type="button" class="rm" data-rm="l' + li + '" aria-label="Remove line ' + (li + 1) + '">×</button>' + issueHtml(ln.name) + '</div>';
+      ln.cells.forEach(function (c, ci) {
+        h += '<div class="cell"><div class="node"><span class="lvl">Equipment</span>' + inputHtml('l' + li + 'c' + ci, c.name, 'Equipment ' + (ci + 1) + ' on line ' + (li + 1), 'prensa_01') +
+          '<button type="button" class="rm" data-rm="l' + li + 'c' + ci + '" aria-label="Remove equipment">×</button>' + issueHtml(c.name) + '</div><div class="metrics">';
+        c.metrics.forEach(function (m, mi) {
+          h += '<div class="node"><span class="lvl">Metric</span>' + inputHtml('l' + li + 'c' + ci + 'm' + mi, m, 'Metric ' + (mi + 1), 'vibracao_mm_s') +
+            '<button type="button" class="rm" data-rm="l' + li + 'c' + ci + 'm' + mi + '" aria-label="Remove metric">×</button>' + issueHtml(m) + '</div>';
+        });
+        h += '<button type="button" class="btn ghost add" data-add="m" data-l="' + li + '" data-c="' + ci + '">+ metric</button></div></div>';
+      });
+      h += '<button type="button" class="btn ghost add" data-add="c" data-l="' + li + '">+ equipment</button></div>';
+    });
+    h += '<div style="margin-top:var(--space-3)"><button type="button" class="btn small add" data-add="l">+ line</button></div>';
+    $('groupTree').innerHTML = h;
+    renderGroupTopics();
+  }
+
+  function parsePath(p) {
+    var m = /^l(\d+)(?:c(\d+))?(?:m(\d+))?$/.exec(p);
+    return m ? { l: +m[1], c: m[2] != null ? +m[2] : null, m: m[3] != null ? +m[3] : null } : null;
+  }
+
+  $('groupTree').addEventListener('input', function (e) {
+    var inp = e.target.closest('[data-path]');
+    if (!inp) return;
+    var p = inp.getAttribute('data-path');
+    var v = inp.value;
+    if (p === 'area') tree.area = v;
+    else {
+      var q = parsePath(p);
+      if (q.m != null) tree.lines[q.l].cells[q.c].metrics[q.m] = v;
+      else if (q.c != null) tree.lines[q.l].cells[q.c].name = v;
+      else tree.lines[q.l].name = v;
+    }
+    var iss = v ? U.nameIssues(v) : [];
+    if (iss.length) inp.setAttribute('aria-invalid', 'true'); else inp.removeAttribute('aria-invalid');
+    var node = inp.parentNode;
+    var issEl = node.querySelector('[data-issue]') || (node.nextElementSibling && node.nextElementSibling.matches('[data-issue]') ? node.nextElementSibling : null);
+    if (issEl) issEl.textContent = iss.length ? iss[0].text : '';
+    renderGroupTopics();
+  });
+
+  $('groupTree').addEventListener('click', function (e) {
+    var add = e.target.closest('[data-add]');
+    var rm = e.target.closest('[data-rm]');
+    var focusPath = null;
+    if (add) {
+      var kind = add.getAttribute('data-add');
+      var l = +add.getAttribute('data-l');
+      var c = +add.getAttribute('data-c');
+      if (kind === 'l') { tree.lines.push({ name: '', cells: [{ name: '', metrics: [''] }] }); focusPath = 'l' + (tree.lines.length - 1); }
+      if (kind === 'c') { tree.lines[l].cells.push({ name: '', metrics: [''] }); focusPath = 'l' + l + 'c' + (tree.lines[l].cells.length - 1); }
+      if (kind === 'm') { tree.lines[l].cells[c].metrics.push(''); focusPath = 'l' + l + 'c' + c + 'm' + (tree.lines[l].cells[c].metrics.length - 1); }
+    } else if (rm) {
+      var q = parsePath(rm.getAttribute('data-rm'));
+      if (q.m != null) tree.lines[q.l].cells[q.c].metrics.splice(q.m, 1);
+      else if (q.c != null) tree.lines[q.l].cells.splice(q.c, 1);
+      else tree.lines.splice(q.l, 1);
+    } else return;
+    renderTree();
+    if (focusPath) { var f = $('groupTree').querySelector('[data-path="' + focusPath + '"]'); if (f) f.focus(); }
+  });
+
+  // Enter in a metric field adds another metric
+  $('groupTree').addEventListener('keydown', function (e) {
+    if (e.key !== 'Enter') return;
+    var inp = e.target.closest('[data-path]');
+    if (!inp) return;
+    var q = parsePath(inp.getAttribute('data-path'));
+    if (q && q.m != null) {
+      e.preventDefault();
+      var btn = inp.closest('.metrics').querySelector('[data-add="m"]');
+      if (btn) btn.click();
+    }
+  });
+
+  function groupTopics() {
+    var out = [];
+    tree.lines.forEach(function (ln) {
+      ln.cells.forEach(function (c) {
+        c.metrics.forEach(function (m) {
+          if (!ln.name && !c.name && !m) return;
+          var segs = ['afia', 'aveiro', tree.area, ln.name, c.name, m];
+          var bad = segs.some(function (s) { return U.nameIssues(s).length; });
+          out.push({ segs: segs, text: segs.join('/'), bad: bad });
+        });
+      });
+    });
+    return out;
+  }
+
+  function refTopics() {
+    var a = areas[areaKey];
+    if (!a.ref) return null;
+    var out = [];
+    a.ref.forEach(function (r) { r[2].forEach(function (m) { out.push(['afia', 'aveiro', areaKey, r[0], r[1], m].join('/')); }); });
+    return out;
+  }
+
+  var compared = false;
+  function renderGroupTopics() {
+    var t = groupTopics();
+    var ok = t.filter(function (x) { return !x.bad; }).length;
+    var ref = compared ? refTopics() : null;
+    $('groupStats').textContent = t.length ? ok + ' valid of ' + t.length + (t.length - ok ? '. The ones in red have naming errors.' : '.') : 'No topics yet. Start with the line and the equipment.';
+    $('groupTopics').innerHTML = t.map(function (x) {
+      var tag = '';
+      if (ref) tag = ref.indexOf(x.text) >= 0 ? '<span class="tag ok-tag">same as the training</span>' : '<span class="tag miss-tag">different</span>';
+      return '<li class="' + (x.bad ? 'bad' : '') + '">' + U.escapeHtml(x.text) + tag + '</li>';
+    }).join('');
+    if (compared) renderCompare();
+  }
+
+  function renderCompare() {
+    var ref = refTopics();
+    var box = $('compare');
+    if (!ref) {
+      box.innerHTML = '<div class="callout info">There is no reference tree for your own plant. Show it to the room: can anyone guess what each topic measures from its name alone?</div>';
+      return;
+    }
+    var mine = groupTopics().map(function (x) { return x.text; });
+    var hit = ref.filter(function (r) { return mine.indexOf(r) >= 0; }).length;
+    box.innerHTML = '<div class="callout ' + (hit === ref.length ? 'ok' : 'info') + '"><strong>' + hit + ' of ' + ref.length + ' topics match the simulator.</strong> Different does not mean wrong: what matters is that the whole team uses the same names.' +
+      '<ul>' + ref.map(function (r) { return '<li>' + (mine.indexOf(r) >= 0 ? '✓ ' : '○ ') + U.escapeHtml(r) + '</li>'; }).join('') + '</ul></div>';
+  }
+
+  $('compareBtn').addEventListener('click', function () {
+    compared = !compared;
+    $('compareBtn').textContent = compared ? 'Hide comparison' : 'Compare with the training';
+    if (!compared) $('compare').innerHTML = '';
+    renderGroupTopics();
+  });
+  $('groupReset').addEventListener('click', function () { tree = blankTree(areaKey); renderTree(); });
+  $('copyBtn').addEventListener('click', function () {
+    var txt = groupTopics().filter(function (x) { return !x.bad; }).map(function (x) { return x.text; }).join('\n');
+    var done = function () { $('copyBtn').textContent = 'Copied'; window.setTimeout(function () { $('copyBtn').textContent = 'Copy topics'; }, 1600); };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(done, fallback);
+    else fallback();
+    function fallback() {
+      var ta = document.createElement('textarea');
+      ta.value = txt; document.body.appendChild(ta); ta.select();
+      try { document.execCommand('copy'); done(); } catch (e) { /* no clipboard */ }
+      document.body.removeChild(ta);
+    }
+  });
+
+  // 10-minute timer
+  var total = 600, left = total, timerId = null;
+  function renderTimer() {
+    var m = Math.floor(Math.abs(left) / 60), s = Math.abs(left) % 60;
+    $('timer').textContent = (left < 0 ? '+' : '') + m + ':' + (s < 10 ? '0' : '') + s;
+    $('timer').classList.toggle('late', left <= 0);
+  }
+  $('timerBtn').addEventListener('click', function () {
+    if (timerId) { window.clearInterval(timerId); timerId = null; $('timerBtn').textContent = 'Resume'; return; }
+    $('timerBtn').textContent = 'Pause';
+    timerId = window.setInterval(function () {
+      left -= 1; renderTimer();
+      if (left === 0) window.Deck.announce('Time is up for the group exercise.');
+    }, 1000);
+  });
+  $('timerReset').addEventListener('click', function () {
+    if (timerId) window.clearInterval(timerId);
+    timerId = null; left = total; renderTimer(); $('timerBtn').textContent = 'Start';
+  });
+  renderTimer();
+  renderTree();
+})();
+</script>
+<script src="../assets/theme.js"></script>
+</body>
+</html>

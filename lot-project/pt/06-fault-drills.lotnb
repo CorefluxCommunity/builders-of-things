@@ -1,0 +1,101 @@
+[
+  {
+    "kind": 1,
+    "language": "markdown",
+    "value": "# 06 — Simulacros de avaria\n\nA fábrica é partilhada, por isso não se pode injetar uma avaria nela. Em vez disso, simulas uma avaria no **teu próprio broker**: cada célula Publish abaixo põe a `on` uma flag retida `lab/faults/<fault>`, e a camada ao vivo do notebook `01` aplica a avaria aos valores em bruto antes de os republicar no UNS. Os teus dashboards, as Actions de alarme e qualidade do notebook `03`, o historian do notebook `04` e o agent do notebook `05` veem todos os valores com avaria. Nada chega ao simulador nem aos outros participantes.\n\n1. Faz o deploy do notebook `01`, incluindo a camada ao vivo, e do notebook `03`.\n2. Corre uma célula **on** para iniciar um simulacro. Podem correr vários simulacros ao mesmo tempo.\n3. Corre a célula **off** correspondente para voltar aos valores reais da fábrica. Para limpar tudo, corre as quatro células **off**.\n\nAs flags são retidas, por isso um simulacro fica ligado até o desligares, e o Data Viewer do HUB mostra em `lab/faults/` quais estão ligados."
+  },
+  {
+    "kind": 1,
+    "language": "markdown",
+    "value": "## Dashboard: acompanhar os simulacros (`FaultDrills`)\n\nFaz o deploy desta célula e abre **AFIA Aveiro: fault drills** em HUB → Dashboards, ao lado de **AFIA Aveiro: plant alarms** do notebook `03`. Depois corre uma célula **on** abaixo:\n\n1. A flag do simulacro fica vermelha (verde é desligado, cinzento quer dizer nunca definido).\n2. O sinal com avaria mexe nos gráficos dos alarmes da fábrica.\n3. Em segundos aparece a linha do alarme: `VIB_HIGH`, `OVEN_TEMP_HIGH`, `WELD_103` ou `AIR_PRESSURE_LOW`.\n4. Os simulacros da prensa, do forno e da soldadura também põem a visão em NOK; ao fim de 3 seguidos, dispara `VISION_NOK_BURST`.\n\nDepois de uma célula **off**, a flag fica verde e o sinal volta ao normal. A linha do alarme fica com a hora em que o alarme disparou pela última vez.\n\nValidado: o broker 2.23.0 aceita esta definição sem avisos, e o painel aparece com dados ao vivo no HUB 2.13.0."
+  },
+  {
+    "kind": 2,
+    "language": "lot",
+    "value": "DEFINE PANEL FaultDrills\n    WITH VISIBILITY PUBLIC\n    WITH STATE PUBLISHED\n    WITH TITLE \"AFIA Aveiro: fault drills\"\n    WITH LAYOUT \"grid\" COLUMNS 4\n    ADD COMPONENT \"Drill flags\" WITH TYPE \"header\"\n        AT COLUMN 1 ROW 1 SPAN 4 COLUMNS\n        SET CONTENT \"Drill flags on your broker (lab/faults/...): red is on, green is off, grey is never set\"\n        SET SIZE \"small\"\n    ADD COMPONENT \"press_vibration_drift\" WITH TYPE \"indicator\"\n        SET ON_VALUE \"on\" WITH COLOR \"red\"\n        SET ON_VALUE \"off\" WITH COLOR \"green\"\n        BIND STATE TO TOPIC \"lab/faults/press_vibration_drift\"\n    ADD COMPONENT \"oven_temp_excursion\" WITH TYPE \"indicator\"\n        SET ON_VALUE \"on\" WITH COLOR \"red\"\n        SET ON_VALUE \"off\" WITH COLOR \"green\"\n        BIND STATE TO TOPIC \"lab/faults/oven_temp_excursion\"\n    ADD COMPONENT \"weld_defect_burst\" WITH TYPE \"indicator\"\n        SET ON_VALUE \"on\" WITH COLOR \"red\"\n        SET ON_VALUE \"off\" WITH COLOR \"green\"\n        BIND STATE TO TOPIC \"lab/faults/weld_defect_burst\"\n    ADD COMPONENT \"compressor_pressure_drop\" WITH TYPE \"indicator\"\n        SET ON_VALUE \"on\" WITH COLOR \"red\"\n        SET ON_VALUE \"off\" WITH COLOR \"green\"\n        BIND STATE TO TOPIC \"lab/faults/compressor_pressure_drop\"\n    ADD COMPONENT \"Alarms raised by notebook 03\" WITH TYPE \"table\"\n        AT COLUMN 1 ROW 3 SPAN 4 COLUMNS\n        SET COLUMNS \"severity, cell, code, detail, ts\"\n        SET COLUMN_LABELS \"Severity, Cell, Code, Detail, Time\"\n        SET SORTABLE \"true\"\n        BIND DATA TO TOPIC \"afia/aveiro/alarms/+\"\n    ADD COMPONENT \"Vision result\" WITH TYPE \"indicator\"\n        SET ON_VALUE \"OK\" WITH COLOR \"green\"\n        SET ON_VALUE \"NOK\" WITH COLOR \"red\"\n        BIND STATE TO TOPIC \"afia/aveiro/kpi/quality/visao_01\" WITH JSON_PATH \"$.resultado\"\n    ADD COMPONENT \"Vision defect type\" WITH TYPE \"text\"\n        BIND CONTENT TO TOPIC \"afia/aveiro/kpi/quality/visao_01\" WITH JSON_PATH \"$.tipo_defeito\"\n    ADD COMPONENT \"Vision NOK streak\" WITH TYPE \"value\"\n        SET DECIMALS 0\n        BIND VALUE TO TOPIC \"afia/aveiro/kpi/quality/visao_01\" WITH JSON_PATH \"$.nok_streak\"\n    ADD COMPONENT \"Press OEE quality\" WITH TYPE \"value\"\n        SET DECIMALS 3\n        BIND VALUE TO TOPIC \"afia/aveiro/kpi/oee/prensa_01\" WITH JSON_PATH \"$.quality\""
+  },
+  {
+    "kind": 1,
+    "language": "markdown",
+    "value": "## Deriva de vibração do rolamento da prensa (`press_vibration_drift`)\n\n`vibracao_mm_s` cerca de +6.8 mm/s (`VIB_HIGH`), temperatura do óleo a subir, resultados de aperto NOK, visão NOK `dent`."
+  },
+  {
+    "kind": 2,
+    "language": "mqtt",
+    "value": "on",
+    "topic": "lab/faults/press_vibration_drift",
+    "retain": true,
+    "qos": 1
+  },
+  {
+    "kind": 2,
+    "language": "mqtt",
+    "value": "off",
+    "topic": "lab/faults/press_vibration_drift",
+    "retain": true,
+    "qos": 1
+  },
+  {
+    "kind": 1,
+    "language": "markdown",
+    "value": "## Descontrolo do forno de pintura (`oven_temp_excursion`)\n\ntemperaturas das zonas cerca de +18 C acima do setpoint (`OVEN_TEMP_HIGH`), verniz mais fino, visão NOK `paint_run`."
+  },
+  {
+    "kind": 2,
+    "language": "mqtt",
+    "value": "on",
+    "topic": "lab/faults/oven_temp_excursion",
+    "retain": true,
+    "qos": 1
+  },
+  {
+    "kind": 2,
+    "language": "mqtt",
+    "value": "off",
+    "topic": "lab/faults/oven_temp_excursion",
+    "retain": true,
+    "qos": 1
+  },
+  {
+    "kind": 1,
+    "language": "markdown",
+    "value": "## Rajada de defeitos de soldadura por pontos (`weld_defect_burst`)\n\ncorrente de soldadura a subir, `alarme` 103 (`WELD_103`), visão NOK `weld_spatter`."
+  },
+  {
+    "kind": 2,
+    "language": "mqtt",
+    "value": "on",
+    "topic": "lab/faults/weld_defect_burst",
+    "retain": true,
+    "qos": 1
+  },
+  {
+    "kind": 2,
+    "language": "mqtt",
+    "value": "off",
+    "topic": "lab/faults/weld_defect_burst",
+    "retain": true,
+    "qos": 1
+  },
+  {
+    "kind": 1,
+    "language": "markdown",
+    "value": "## Fuga de ar comprimido (`compressor_pressure_drop`)\n\n`pressao_bar` cerca de 4.2 bar (`AIR_PRESSURE_LOW`), carga do compressor a 98 %, potência do site a subir; o historian guarda os valores do simulacro."
+  },
+  {
+    "kind": 2,
+    "language": "mqtt",
+    "value": "on",
+    "topic": "lab/faults/compressor_pressure_drop",
+    "retain": true,
+    "qos": 1
+  },
+  {
+    "kind": 2,
+    "language": "mqtt",
+    "value": "off",
+    "topic": "lab/faults/compressor_pressure_drop",
+    "retain": true,
+    "qos": 1
+  }
+]

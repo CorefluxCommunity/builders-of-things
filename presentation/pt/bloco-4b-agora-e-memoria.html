@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script>(function(){var t;try{t=localStorage.getItem('bot-theme')}catch(e){}if(t!=='dark'&&t!=='light'){try{t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'}catch(e){t='light'}}document.documentElement.setAttribute('data-theme',t)})()</script>
+<title>Atividade do Bloco 4b: agora e memória</title>
+<link rel="stylesheet" href="../assets/concepts.css">
+<style>
+  /* Passo 1: o agora */
+  .now-grid { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-5); align-items: start; }
+  .tile .topic { font-size: 16px; color: var(--foreground-muted); }
+  .tile .value { font-family: var(--font-mono); font-size: 64px; font-weight: 600; line-height: 1.1; color: var(--foreground-high-contrast); margin: var(--space-2) 0; }
+  .tile .value small { font-size: 28px; color: var(--foreground-muted); }
+  .tile .age { font-size: 16px; color: var(--foreground-muted); }
+  .tape { display: flex; gap: var(--space-2); margin-top: var(--space-4); align-items: center; min-height: 40px; overflow: hidden; }
+  .tape span { font-family: var(--font-mono); font-size: 16px; padding: 4px 10px; border-radius: 8px; background: var(--background-mid-tone); color: var(--foreground-muted); text-decoration: line-through; white-space: nowrap; }
+  .tape .lbl { background: none; text-decoration: none; padding: 0; font-family: var(--font-sans); }
+  .questions { display: flex; flex-direction: column; gap: var(--space-2); }
+  .questions .btn { justify-content: flex-start; text-align: left; line-height: 1.3; }
+  .answer { margin-top: var(--space-4); min-height: 96px; }
+
+  /* Passo 2: a semana no historian */
+  .hist-head { display: flex; justify-content: space-between; align-items: center; gap: var(--space-4); flex-wrap: wrap; margin-bottom: var(--space-4); }
+  .chart { position: relative; height: 360px; display: flex; gap: var(--space-4); padding: var(--space-4) var(--space-4) 0 64px; }
+  .chart .axis { position: absolute; left: 0; top: calc(var(--space-4) - 10px); bottom: 22px; width: 56px; display: flex; flex-direction: column; justify-content: space-between; font-family: var(--font-mono); font-size: 14px; color: var(--foreground-muted); text-align: right; }
+  .chart .ref { position: absolute; left: 64px; right: var(--space-4); border-top: 2px dashed var(--negative-base); pointer-events: none; }
+  .chart .ref span { position: absolute; right: 0; top: -26px; font-size: 14px; font-weight: 700; color: var(--negative-base); background: var(--background-primary); padding: 0 6px; }
+  .day { flex: 1; display: flex; flex-direction: column; }
+  .day .bars { flex: 1; display: flex; gap: 4px; align-items: flex-end; border-bottom: 2px solid var(--borders-high-contrast); }
+  .day .lbl { text-align: center; font-size: 16px; font-weight: 600; padding-top: 6px; }
+  .shift {
+    flex: 1; border: 0; padding: 0; cursor: pointer; border-radius: 6px 6px 0 0;
+    background: var(--background-secondary); position: relative;
+    transition: height var(--dur) var(--ease), background var(--dur) var(--ease);
+  }
+  .shift:hover, .shift:focus-visible { background: var(--borders-high-contrast); }
+  .shift.sel { background: var(--primary-base); }
+  .shift.found { background: var(--negative-base); }
+  .shift .t { position: absolute; bottom: 4px; left: 0; right: 0; text-align: center; font-size: 12px; font-weight: 700; color: var(--foreground-muted); }
+  .shift.sel .t, .shift.found .t { color: var(--foreground-inverted); }
+  .legend { display: flex; gap: var(--space-4); font-size: 15px; color: var(--foreground-muted); margin-top: var(--space-3); flex-wrap: wrap; }
+  .detail { margin-top: var(--space-4); min-height: 90px; }
+  .detail dl { display: grid; grid-template-columns: repeat(4, auto); gap: 4px var(--space-5); margin: var(--space-2) 0 0; justify-content: start; }
+  .detail dt { font-size: 15px; color: var(--foreground-muted); }
+  .detail dd { margin: 0; font-family: var(--font-mono); font-weight: 600; font-size: 20px; }
+
+  /* Passo 3: juntos */
+  .compare-table { width: 100%; border-collapse: collapse; font-size: 19px; }
+  .compare-table th, .compare-table td { text-align: left; padding: 12px; border-bottom: 1px solid var(--borders-low-contrast); vertical-align: top; }
+  .compare-table thead th { font-family: var(--font-display); font-size: 24px; color: var(--foreground-high-contrast); }
+  .compare-table tbody th { font-size: 16px; color: var(--foreground-muted); width: 22%; }
+  .rows { width: 100%; border-collapse: collapse; font-family: var(--font-mono); font-size: 15px; margin-top: var(--space-3); }
+  .rows th, .rows td { padding: 6px 8px; border-bottom: 1px solid var(--borders-low-contrast); text-align: left; }
+  .rows th { font-family: var(--font-sans); font-size: 14px; color: var(--foreground-muted); }
+  .rows tbody tr:first-child { background: var(--primary-soft); animation: step-in var(--dur) var(--ease); }
+  @media (max-width: 1200px) { .now-grid { grid-template-columns: 1fr; } .detail dl { grid-template-columns: repeat(2, auto); } }
+  /* Ecrãs baixos (1280×720) / Short screens */
+  @media (max-height: 820px) {
+    .stage { padding-top: var(--space-4); padding-bottom: var(--space-3); }
+    .step-head { margin-bottom: var(--space-4) !important; }
+    .step-head .lead, .hist-head .lead { font-size: 20px; margin-top: var(--space-1); max-width: none !important; }
+    h2 { font-size: clamp(28px, 2.8vw, 40px); }
+    h3 { font-size: 22px; }
+    .card, .panel { padding: var(--space-4); }
+    .callout { padding-top: var(--space-3); padding-bottom: var(--space-3); }
+    .now-grid { gap: var(--space-4); }
+    .tile .value { font-size: 48px; margin: var(--space-1) 0; }
+    .tape { margin-top: var(--space-3); min-height: 32px; }
+    .questions { gap: 6px; }
+    .questions .btn { padding-top: 8px; padding-bottom: 8px; }
+    .answer { margin-top: var(--space-3); min-height: 64px; }
+    .hist-head { margin-bottom: var(--space-3); flex-wrap: nowrap; align-items: flex-end; }
+    .hist-head > div:first-child { flex: 1 1 0; min-width: 0; }
+    .hist-head > div:first-child .step-head { margin-bottom: 0 !important; }
+    .chart { height: calc(100vh - 500px); min-height: 180px; }
+    .chart ~ .hint, .panel > .hint { font-size: 14px; margin-top: var(--space-2) !important; }
+    .legend { margin-top: var(--space-2); }
+    .step:has(#chart).is-active { display: grid; grid-template-columns: minmax(0, 1fr) 340px; column-gap: var(--space-4); align-items: start; }
+    .step:has(#chart) > .hist-head { grid-column: 1 / -1; }
+    .step:has(#chart) > .detail { grid-column: 2; grid-row: 2; margin-top: 0; }
+    .detail { margin-top: var(--space-3); min-height: 0; }
+    .detail dl { grid-template-columns: repeat(2, auto); }
+    .step:has(#chart) > .detail { font-size: 16px; }
+    .step:has(#chart) > .detail .callout { font-size: 16px; }
+    .detail dd { font-size: 18px; }
+    .compare-table { font-size: 17px; }
+    .compare-table th, .compare-table td { padding: 6px 10px; }
+    .compare-table thead th { font-size: 20px; }
+    .rows { font-size: 14px; margin-top: var(--space-2); }
+    .rows th, .rows td { padding: 3px 8px; }
+  }
+  /* fim: ecrãs baixos */
+</style>
+</head>
+<body data-prev="slides-4b.html#passo-8" data-prev-label="Slides do Bloco 4b" data-next="slides-5.html" data-next-label="Bloco 5">
+<a class="skip" href="#conteudo">Saltar para o conteúdo</a>
+<header class="topbar">
+  <a href="index.html"><img class="logo" src="../assets/logo/coreflux-horizontal-dark.png" alt="Coreflux"></a>
+  <span class="block-label">Atividade do Bloco 4b</span>
+  <nav class="activity-nav" aria-label="Atividades da manhã">
+    <a href="index.html">O dia</a>
+    <a href="bloco-1-silos.html"><span class="num">1</span>Silos</a>
+    <a href="bloco-2-arvore-uns.html"><span class="num">2</span>Árvore UNS</a>
+    <a href="bloco-3-fonte-unica.html"><span class="num">3</span>Fonte única</a>
+    <a href="bloco-4b-agora-e-memoria.html" aria-current="page"><span class="num">4b</span>Agora e memória</a>
+  </nav>
+  <a class="lang-switch" href="../en/bloco-4b-agora-e-memoria.html" hreflang="en" lang="en" title="English version">EN</a>
+  <button type="button" class="theme-toggle" aria-pressed="false" aria-label="Mudar para tema escuro" title="Mudar para tema escuro"></button>
+</header>
+
+<main id="conteudo">
+  <div class="stage">
+
+    <!-- Passo 1 -->
+    <section class="step" data-title="O UNS mostra o agora">
+      <div class="step-head">
+        <div class="eyebrow">Bloco 4b: Agora e memória</div>
+        <h2>O UNS mostra o agora</h2>
+        <p class="lead">O broker guarda o último valor de cada tópico. Cada valor novo escreve por cima do anterior. Faz perguntas e vê quais ele consegue responder.</p>
+      </div>
+
+      <div class="now-grid">
+        <div class="stack">
+          <div class="card tile">
+            <div class="topic">afia<span class="sep">/</span>aveiro<span class="sep">/</span>kpi<span class="sep">/</span>oee<span class="sep">/</span>prensa_01</div>
+            <div class="value"><span id="oeeNow">79,4</span><small> %</small></div>
+            <div class="age">OEE da prensa 1 · <span id="oeeAge">agora mesmo</span></div>
+            <div class="tape" id="oeeTape" aria-hidden="true"></div>
+          </div>
+          <div class="card tile">
+            <div class="topic">afia<span class="sep">/</span>aveiro<span class="sep">/</span>stamping<span class="sep">/</span>line_01<span class="sep">/</span>prensa_01<span class="sep">/</span>vibracao_mm_s</div>
+            <div class="value"><span id="vibNow">4,2</span><small> mm/s</small></div>
+            <div class="age">Vibração da prensa 1 · último valor retido</div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <h4>Pergunta ao broker</h4>
+          <div class="questions" style="margin-top:var(--space-3)">
+            <button type="button" class="btn" data-q="0">Qual é o OEE da prensa agora?</button>
+            <button type="button" class="btn" data-q="1">A prensa está a vibrar acima de 7 mm/s?</button>
+            <button type="button" class="btn" data-q="2">Como correu o turno da noite de quarta?</button>
+            <button type="button" class="btn" data-q="3">O OEE desta semana foi melhor do que o da anterior?</button>
+          </div>
+          <div class="answer" id="answer" aria-live="polite"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Passo 2 -->
+    <section class="step" data-title="O historian lembra a semana">
+      <div class="hist-head">
+        <div>
+          <div class="eyebrow">Bloco 4b: Agora e memória</div>
+          <h2>O historian lembra a semana</h2>
+          <p class="lead" style="max-width:70ch">A mesma prensa, sete dias, três turnos por dia. Um dos turnos correu mal. Encontra-o: clica na barra.</p>
+        </div>
+        <div class="segmented" role="group" aria-label="Métrica no gráfico">
+          <button type="button" data-metric="oee" aria-pressed="true">OEE</button>
+          <button type="button" data-metric="vib" aria-pressed="false">Vibração</button>
+          <button type="button" data-metric="alarms" aria-pressed="false">Alarmes</button>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="chart" id="chart" role="group" aria-label="Gráfico da semana por turno"></div>
+        <div class="legend">
+          <span>T1 · 06h às 14h</span><span>T2 · 14h às 22h</span><span>T3 · 22h às 06h</span>
+          <span id="refLegend"></span>
+        </div>
+        <p class="hint" style="margin-top:var(--space-3)">Um exemplo ilustrativo: os turnos T1, T2 e T3 e o turno mau de quarta-feira à noite foram inventados para esta página. No workshop, o historian vem pré-carregado com 7 dias de turnos de 8 horas, contados para trás a partir do dia em que é preenchido, e o turno mau fica cerca de três dias antes desse dia, por isso o dia da semana e as horas mudam de uma vez para a outra.</p>
+      </div>
+      <div class="detail" id="detail" aria-live="polite">
+        <p class="hint">Dica: experimenta mudar a métrica. O turno mau não se esconde em nenhuma delas.</p>
+      </div>
+    </section>
+
+    <!-- Passo 3 -->
+    <section class="step" data-title="Agora e memória, juntos">
+      <div class="step-head">
+        <div class="eyebrow">Bloco 4b: Agora e memória</div>
+        <h2>Agora e memória, juntos</h2>
+        <p class="lead">Não é um contra o outro. O broker diz o que se passa agora. O historian guarda o que já se passou. No laboratório 3d a 3f ligam-se os dois.</p>
+      </div>
+
+      <div class="grid-2">
+        <div class="panel">
+          <table class="compare-table">
+            <thead><tr><th scope="col"></th><th scope="col">Broker UNS</th><th scope="col">Historian</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Responde a</th><td>O que se passa agora?</td><td>O que se passou?</td></tr>
+              <tr><th scope="row">Guarda</th><td>O último valor de cada tópico</td><td>Cada valor, com data e hora</td></tr>
+              <tr><th scope="row">Serve para</th><td>Dashboards ao vivo, alarmes, ações</td><td>Tendências, turnos, relatórios, agentes</td></tr>
+              <tr><th scope="row">Na formação</th><td>Notebooks 01 a 03</td><td>Notebook 04, em PostgreSQL</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="card">
+          <h3>Cada mensagem vira uma linha</h3>
+          <p style="margin-top:var(--space-2)">No notebook 04, o conector do historian ouve os tópicos de OEE e grava cada mensagem numa tabela. Não é preciso saber SQL para perceber a ideia. Experimenta:</p>
+          <div class="row" style="margin-top:var(--space-3)">
+            <button type="button" class="btn primary" id="saveBtn">Gravar o OEE atual</button>
+            <span class="hint">Tabela <code>oee_shift</code></span>
+          </div>
+          <table class="rows">
+            <thead><tr><th>recorded_at</th><th>shift</th><th>cell</th><th>oee</th></tr></thead>
+            <tbody id="rowsBody"></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="callout info" style="margin-top:var(--space-5)">
+        <strong>A seguir, à tarde:</strong> o agente de IA vai ao historian perguntar como correu a semana, em vez de adivinhar.
+      </div>
+    </section>
+
+  </div>
+</main>
+
+<script src="../assets/shared.js"></script>
+<script src="../assets/deck.js"></script>
+<script>
+(function () {
+  'use strict';
+  var U = window.UNS;
+  function $(id) { return document.getElementById(id); }
+  var rnd = U.seeded(42);
+
+  // =========================================================
+  // Passo 1: o agora
+  // =========================================================
+  var now = { oee: 79.4, vib: 4.2, age: 0 };
+  var tape = [79.4];
+  function renderNow() {
+    $('oeeNow').textContent = U.num(now.oee, 1);
+    $('vibNow').textContent = U.num(now.vib, 1);
+    $('oeeAge').textContent = now.age === 0 ? 'agora mesmo' : 'há ' + now.age + ' s';
+    $('oeeTape').innerHTML = '<span class="lbl hint">Valores anteriores:</span>' + tape.slice(1, 7).map(function (v) { return '<span>' + U.num(v, 1) + '</span>'; }).join('') +
+      (tape.length > 1 ? '' : '<span class="lbl hint">ainda nenhum, e o broker não os guarda</span>');
+  }
+  // O primeiro elemento da fita é o valor atual, já mostrado em grande
+  window.setInterval(function () {
+    now.age = (now.age + 1) % 5;
+    if (now.age === 0) {
+      now.oee = Math.max(72, Math.min(84, now.oee + (rnd() - 0.5) * 2.2));
+      now.vib = Math.max(3.6, Math.min(5, now.vib + (rnd() - 0.5) * 0.4));
+      tape.unshift(now.oee);
+      tape = tape.slice(0, 8);
+    }
+    renderNow();
+  }, 1000);
+  renderNow();
+
+  var answers = [
+    function () { return { ok: true, text: 'O OEE está em ' + U.num(now.oee, 1) + ' %. É o último valor publicado no tópico.' }; },
+    function () { return { ok: true, text: 'Não. Agora está em ' + U.num(now.vib, 1) + ' mm/s, abaixo do limite de 7 mm/s.' }; },
+    function () { return { ok: false, text: 'Não sei. Só guardo o último valor de cada tópico. A noite de quarta já foi escrita por cima milhares de vezes.' }; },
+    function () { return { ok: false, text: 'Não consigo comparar. Para isso era preciso ter guardado cada valor, com data e hora. Isso é trabalho de um historian.' }; }
+  ];
+  Array.prototype.forEach.call(document.querySelectorAll('[data-q]'), function (b) {
+    b.addEventListener('click', function () {
+      var a = answers[Number(b.getAttribute('data-q'))]();
+      var box = $('answer');
+      box.className = 'answer callout ' + (a.ok ? 'ok' : '');
+      if (!a.ok) { box.style.borderColor = 'var(--negative-base)'; box.style.background = 'var(--negative-soft)'; }
+      else { box.style.borderColor = ''; box.style.background = ''; }
+      box.innerHTML = '<strong>' + (a.ok ? 'O broker responde.' : 'O broker não sabe.') + '</strong> ' + U.escapeHtml(a.text);
+    });
+  });
+
+  // =========================================================
+  // Passo 2: a semana no historian
+  // =========================================================
+  var DAYS = ['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb', 'Dom'];
+  var DAY_FULL = ['Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado', 'Domingo'];
+  var SHIFT = ['T1 · 06h às 14h', 'T2 · 14h às 22h', 'T3 · 22h às 06h'];
+  var BAD = { d: 2, s: 2 };
+  var r2 = U.seeded(2026);
+  var week = [];
+  for (var d = 0; d < 7; d++) {
+    for (var s = 0; s < 3; s++) {
+      var row = {
+        d: d, s: s,
+        oee: 74 + r2() * 9 - (s === 2 ? 2 : 0),
+        vib: 3.8 + r2() * 1.0,
+        alarms: r2() > 0.82 ? 1 : 0
+      };
+      if (d === BAD.d && s === 1) { row.vib = 5.9; row.alarms = 1; row.oee = 71.2; }
+      if (d === BAD.d && s === BAD.s) { row.oee = 46.3; row.vib = 7.8; row.alarms = 9; }
+      var total = Math.round(420 + r2() * 40);
+      var rejPct = row.d === BAD.d && row.s === BAD.s ? 0.13 : 0.02 + r2() * 0.02;
+      row.rej = Math.round(total * rejPct);
+      row.good = total - row.rej;
+      week.push(row);
+    }
+  }
+  var metrics = {
+    oee: { max: 100, unit: ' %', digits: 1, ref: 75, refLabel: 'Meta 75 %', axis: ['100', '75', '50', '25', '0'] },
+    vib: { max: 10, unit: ' mm/s', digits: 1, ref: 7, refLabel: 'Limite 7 mm/s', axis: ['10', '7,5', '5', '2,5', '0'] },
+    alarms: { max: 10, unit: '', digits: 0, ref: null, refLabel: '', axis: ['10', '7,5', '5', '2,5', '0'] }
+  };
+  var metric = 'oee';
+  var selectedBar = null;
+  var found = false;
+
+  function renderChart() {
+    var m = metrics[metric];
+    var h = '<div class="axis" aria-hidden="true">' + m.axis.map(function (a) { return '<span>' + a + '</span>'; }).join('') + '</div>';
+    if (m.ref != null) h += '<div class="ref" style="top:calc(var(--space-4) + (100% - var(--space-4) - 32px) * ' + (1 - m.ref / m.max) + ')"><span>' + m.refLabel + '</span></div>';
+    for (var d = 0; d < 7; d++) {
+      h += '<div class="day"><div class="bars">';
+      for (var s = 0; s < 3; s++) {
+        var row = week[d * 3 + s];
+        var v = row[metric];
+        var pct = Math.max(1.5, v / m.max * 100);
+        var idx = d * 3 + s;
+        var cls = 'shift' + (selectedBar === idx ? ' sel' : '') + (found && d === BAD.d && s === BAD.s ? ' found' : '');
+        h += '<button type="button" class="' + cls + '" data-bar="' + idx + '" style="height:' + pct + '%" aria-label="' + DAY_FULL[d] + ', turno ' + (s + 1) + ': ' + U.num(v, m.digits) + m.unit + '"><span class="t">T' + (s + 1) + '</span></button>';
+      }
+      h += '</div><div class="lbl">' + DAYS[d] + '</div></div>';
+    }
+    $('chart').innerHTML = h;
+    $('refLegend').textContent = m.ref != null ? 'Linha tracejada: ' + m.refLabel.toLowerCase() : 'Alarmes de vibração alta (VIB_HIGH) por turno';
+  }
+
+  function renderDetail(idx) {
+    var row = week[idx];
+    var isBad = row.d === BAD.d && row.s === BAD.s;
+    var pre = row.d === BAD.d && row.s === 1;
+    var box = $('detail');
+    var title = DAY_FULL[row.d] + ', ' + SHIFT[row.s];
+    var dl = '<dl><dt>OEE</dt><dt>Vibração média</dt><dt>Alarmes</dt><dt>Peças boas / rejeitadas</dt>' +
+      '<dd>' + U.num(row.oee, 1) + ' %</dd><dd>' + U.num(row.vib, 1) + ' mm/s</dd><dd>' + row.alarms + '</dd><dd>' + U.num(row.good) + ' / ' + U.num(row.rej) + '</dd></dl>';
+    if (isBad) {
+      found = true;
+      box.className = 'detail callout';
+      box.style.borderColor = 'var(--negative-base)'; box.style.background = 'var(--negative-soft)';
+      box.innerHTML = '<strong>Encontraste o turno mau. ' + title + '.</strong> A vibração passou o limite, houve 9 alarmes e as rejeições subiram. O broker nunca te mostraria isto: de manhã já só tinha o último valor.' + dl;
+      window.Deck.announce('Encontraste o turno mau.');
+    } else if (pre) {
+      box.className = 'detail callout info';
+      box.style.borderColor = ''; box.style.background = '';
+      box.innerHTML = '<strong>' + title + '.</strong> Ainda dentro da meta, mas a vibração já estava a subir. Com memória, dá para ver o aviso antes do problema.' + dl;
+    } else {
+      box.className = 'detail callout info';
+      box.style.borderColor = ''; box.style.background = '';
+      box.innerHTML = '<strong>' + title + '.</strong> Um turno normal. Procura outro.' + dl;
+    }
+  }
+
+  $('chart').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-bar]');
+    if (!b) return;
+    selectedBar = Number(b.getAttribute('data-bar'));
+    renderDetail(selectedBar);
+    renderChart();
+    var again = $('chart').querySelector('[data-bar="' + selectedBar + '"]');
+    if (again) again.focus();
+  });
+  Array.prototype.forEach.call(document.querySelectorAll('[data-metric]'), function (b) {
+    b.addEventListener('click', function () {
+      metric = b.getAttribute('data-metric');
+      Array.prototype.forEach.call(document.querySelectorAll('[data-metric]'), function (o) { o.setAttribute('aria-pressed', String(o === b)); });
+      renderChart();
+    });
+  });
+  renderChart();
+
+  // =========================================================
+  // Passo 3: cada mensagem vira uma linha
+  // =========================================================
+  var rows = [];
+  function shiftNow(date) {
+    var h = date.getHours();
+    return h >= 6 && h < 14 ? 'T1' : (h >= 14 && h < 22 ? 'T2' : 'T3');
+  }
+  function stamp(date) {
+    function p(n) { return (n < 10 ? '0' : '') + n; }
+    return date.getFullYear() + '-' + p(date.getMonth() + 1) + '-' + p(date.getDate()) + ' ' + p(date.getHours()) + ':' + p(date.getMinutes()) + ':' + p(date.getSeconds());
+  }
+  function renderRows() {
+    $('rowsBody').innerHTML = rows.length ? rows.slice(0, 6).map(function (r) {
+      return '<tr><td>' + r.at + '</td><td>' + r.shift + '</td><td>prensa_01</td><td>' + r.oee + '</td></tr>';
+    }).join('') : '<tr><td colspan="4" class="hint">Tabela vazia. Grava a primeira mensagem.</td></tr>';
+  }
+  $('saveBtn').addEventListener('click', function () {
+    var d = new Date();
+    rows.unshift({ at: stamp(d), shift: shiftNow(d), oee: (now.oee / 100).toFixed(3) });
+    renderRows();
+    window.Deck.announce('Linha gravada. A tabela tem ' + rows.length + (rows.length === 1 ? ' linha.' : ' linhas.'));
+  });
+  renderRows();
+})();
+</script>
+<script src="../assets/theme.js"></script>
+</body>
+</html>

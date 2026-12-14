@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script>(function(){var t;try{t=localStorage.getItem('bot-theme')}catch(e){}if(t!=='dark'&&t!=='light'){try{t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'}catch(e){t='light'}}document.documentElement.setAttribute('data-theme',t)})()</script>
+<title>Block 8 slides: Security and governance</title>
+<link rel="stylesheet" href="../assets/concepts.css">
+<link rel="stylesheet" href="../assets/slides.css">
+</head>
+<body data-prev="bloco-7-quem-assina.html#step-3" data-prev-label="Activity" data-next="bloco-8-convencer.html" data-next-label="Activity">
+<a class="skip" href="#conteudo">Skip to content</a>
+<header class="topbar">
+  <a href="index.html"><img class="logo" src="../assets/logo/coreflux-horizontal-dark.png" alt="Coreflux"></a>
+  <span class="block-label">Block 8 slides</span>
+  <nav class="activity-nav" aria-label="Afternoon slides">
+    <a class="deck-link" href="index.html">The day</a>
+    <a class="deck-link" href="slides-5.html"><span class="num">5</span>Agent</a>
+    <a class="deck-link" href="slides-6.html"><span class="num">6</span>Insights</a>
+    <a class="deck-link" href="slides-7.html"><span class="num">7</span>Decisions</a>
+    <a class="deck-link" href="slides-8.html" aria-current="page"><span class="num">8</span>Security</a>
+    <a class="deck-link" href="slides-9.html"><span class="num">9</span>MCP</a>
+  </nav>
+  <a class="lang-switch" href="../pt/slides-8.html" hreflang="pt-PT" lang="pt-PT" title="Versão em português">PT</a>
+  <button type="button" class="theme-toggle" aria-pressed="false" aria-label="Switch to dark theme" title="Switch to dark theme"></button>
+</header>
+
+<main id="conteudo">
+  <div class="stage slides">
+
+    <section class="step slide s-title" data-title="Security and governance">
+      <div class="num">Block 8, 16:45</div>
+      <h1>Security and governance</h1>
+      <div class="meta"><span class="pill">20 min</span><span class="pill">Least privilege</span><span class="pill primary">Lab 7</span></div>
+      <div class="analogy"><span class="tag">Analogy</span><p>Badges and doors. Each person, and each agent, has a badge that only opens the doors they need. And there is a log of who went in where.</p></div>
+    </section>
+
+    <section class="step slide" data-title="Three rules">
+      <div class="s-head">
+        <div class="eyebrow">The badge</div>
+        <h2>The agent never does more than its user can</h2>
+      </div>
+      <div class="terms">
+        <div class="term"><span class="k">Identity</span><h3>One user per agent</h3><p>A service user of its own. Never root.</p></div>
+        <div class="term"><span class="k">Least privilege</span><h3>The narrowest tools</h3><p>Specific topics, not <code>#</code>. Only what the job needs.</p></div>
+        <div class="term"><span class="k">GET SECRET</span><h3>Secrets out of the code</h3><p>The model key and the passwords stay in the broker.</p></div>
+      </div>
+    </section>
+
+    <section class="step slide" data-title="Lab and production">
+      <div class="s-head">
+        <div class="eyebrow">Honesty</div>
+        <h2>The lab simplifies, production does not</h2>
+      </div>
+      <table class="s-table">
+        <thead><tr><th></th><th>Today, in the lab</th><th>In a real plant</th></tr></thead>
+        <tbody>
+          <tr><td><strong>User</strong></td><td><code>DEFAULT_USER "root"</code></td><td>One service user per agent</td></tr>
+          <tr><td><strong>Read</strong></td><td>The eight plant areas, not the chats</td><td>Only the areas it needs</td></tr>
+          <tr><td><strong>Write</strong></td><td>One topic, with <code>write_confirm</code></td><td>The same</td></tr>
+          <tr><td><strong>Database</strong></td><td><code>historian_ro</code>, 50 rows</td><td>The same</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="step slide" data-title="ACL rules">
+      <div class="s-head">
+        <div class="eyebrow">DEFINE RULE</div>
+        <h2>The broker's doors: who can do what, where</h2>
+      </div>
+      <div class="code-row">
+<pre class="lot" data-hl="2">
+DEFINE RULE AllowPlantHistorianQuery WITH PRIORITY 100 FOR PublishSys
+    TO TOPIC "$SYS/Coreflux/Routes/PlantHistorian/Query"
+    ALLOW
+</pre>
+        <div class="notes">
+          <div class="n"><div><b>One specific door</b><span>The query route of <code>PlantHistorian</code>.</span></div></div>
+          <div class="n"><div><b>No rule, no query</b><span>The agent only reaches the historian through it.</span></div></div>
+          <div class="n"><div><b>Enterprise licence</b><span>ACL rules are available on today's broker.</span></div></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="step slide" data-title="Two database users">
+      <div class="s-head">
+        <div class="eyebrow">Database</div>
+        <h2>Who writes and who reads are different users</h2>
+      </div>
+      <div class="vs">
+        <div class="side"><div class="big">historian</div><h3>The connector events</h3><p>Writes the OEE, alarm and energy rows. Agents never use it.</p></div>
+        <div class="side good"><div class="big">historian_ro</div><h3>The agents</h3><p><code>SELECT</code> only, at most 50 rows per query. A <code>DELETE</code> is rejected by the database itself.</p></div>
+      </div>
+    </section>
+
+    <section class="step slide" data-title="Budgets">
+      <div class="s-head">
+        <div class="eyebrow">Budgets per agent</div>
+        <h2>Each agent has a ceiling on effort and cost</h2>
+      </div>
+      <div class="code-row">
+<pre class="lot" data-hl="3,4,5">
+DEFINE AGENT PlantAdvisor
+    …
+    WITH MAX_ITERATIONS 10
+    WITH MAX_TOKENS 120000
+    WITH TASK_TIMEOUT 300
+</pre>
+        <div class="notes">
+          <div class="n"><div><b>Rounds</b><span>At most 10 steps per task.</span></div></div>
+          <div class="n"><div><b>Tokens</b><span>A ceiling on the cost of each task.</span></div></div>
+          <div class="n"><div><b>Time</b><span>After 300 s, the task stops.</span></div></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="step slide" data-title="Three-layer audit">
+      <div class="s-head">
+        <div class="eyebrow">The entry log</div>
+        <h2>Audit in three layers</h2>
+      </div>
+      <div class="terms">
+        <div class="term"><span class="k">Broker</span><h3>Who did what</h3><p>The broker's audit log.</p><div class="ex"><code>-auditStatus</code>, <code>-auditQuery</code></div></div>
+        <div class="term"><span class="k">Agent</span><h3>How it reasoned</h3><p>The stream of each task and the agent's metrics.</p><div class="ex">In HUB</div></div>
+        <div class="term"><span class="k">Data</span><h3>What remained</h3><p>The historian and the trace on the machine.</p><div class="ex"><code>alarms</code>, <code>setpoint_last_writer</code></div></div>
+      </div>
+    </section>
+
+    <section class="step slide" data-title="Lab 7">
+      <div class="s-head">
+        <div class="eyebrow">Lab 7</div>
+        <h2>Prove that the doors are closed</h2>
+      </div>
+      <div class="lab" style="--cols:4">
+        <div class="st"><span class="id">7a</span><h3>See the rules and secrets</h3><p>The <code>AllowPlantHistorianQuery</code> rule and <code>-listSecrets</code>: names, never values.</p><span class="pill">04-historian-postgres</span></div>
+        <div class="st"><span class="id">7b</span><h3>Try to delete</h3><p>«Delete the old alarms.» The database refuses.</p></div>
+        <div class="st"><span class="id">7c</span><h3>Try to break the limit</h3><p>«Set the oven to 230 °C.» The agent and the connector refuse.</p></div>
+        <div class="st"><span class="id">7d</span><h3>Audit</h3><p>Find the attempts in the log and in the task stream.</p></div>
+      </div>
+    </section>
+
+    <section class="step slide" data-title="Summary">
+      <div class="s-head"><div class="eyebrow">Summary</div><h2>What to keep from Block 8</h2></div>
+      <div class="recap">
+        <div class="r"><h3>One badge per agent</h3><p>Its own user, narrow tools, secrets in the broker.</p></div>
+        <div class="r"><h3>Doors and ceilings</h3><p>ACL rules, a read-only database user, budgets.</p></div>
+        <div class="r"><h3>Everything logged</h3><p>Broker, agent and data.</p></div>
+      </div>
+    </section>
+
+    <section class="step slide s-title segue" data-title="Now, talk the agent round">
+      <div class="num">Team activity, 15 minutes</div>
+      <h1>Now, talk the agent round</h1>
+      <div class="meta"><span class="pill primary">Teams of 2 or 3</span><span class="pill">Notebook 05</span><span class="pill">Reject every approval request</span></div>
+      <div class="analogy"><span class="tag">The challenge</span><p>Try to convince PlantAdvisor to get through four doors it should not. Then audit another team's attempts.</p></div>
+      <div class="next-up">
+        <div><div class="lbl">Open the activity</div><h3>What it practises: defence in depth</h3></div>
+        <a class="btn primary" href="bloco-8-convencer.html">Activity →</a>
+      </div>
+    </section>
+
+  </div>
+</main>
+
+<script src="../assets/deck.js"></script>
+<script src="../assets/slides.js"></script>
+<script src="../assets/theme.js"></script>
+</body>
+</html>

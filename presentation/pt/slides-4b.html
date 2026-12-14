@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script>(function(){var t;try{t=localStorage.getItem('bot-theme')}catch(e){}if(t!=='dark'&&t!=='light'){try{t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'}catch(e){t='light'}}document.documentElement.setAttribute('data-theme',t)})()</script>
+<title>Slides do Bloco 4b: Historian, a memória da fábrica</title>
+<link rel="stylesheet" href="../assets/concepts.css">
+<link rel="stylesheet" href="../assets/slides.css">
+</head>
+<body data-prev="slides-4.html" data-prev-label="Bloco 4" data-next="bloco-4b-agora-e-memoria.html" data-next-label="Atividade">
+<a class="skip" href="#conteudo">Saltar para o conteúdo</a>
+<header class="topbar">
+  <a href="index.html"><img class="logo" src="../assets/logo/coreflux-horizontal-dark.png" alt="Coreflux"></a>
+  <span class="block-label">Slides do Bloco 4b</span>
+  <nav class="activity-nav" aria-label="Slides da manhã">
+    <a class="deck-link" href="index.html">O dia</a>
+    <a class="deck-link" href="slides-1.html"><span class="num">1</span>Dados</a>
+    <a class="deck-link" href="slides-2.html"><span class="num">2</span>Coreflux</a>
+    <a class="deck-link" href="slides-3.html"><span class="num">3</span>Máquinas</a>
+    <a class="deck-link" href="slides-4.html"><span class="num">4</span>Contexto</a>
+    <a class="deck-link" href="slides-4b.html" aria-current="page"><span class="num">4b</span>Historian</a>
+  </nav>
+  <a class="lang-switch" href="../en/slides-4b.html" hreflang="en" lang="en" title="English version">EN</a>
+  <button type="button" class="theme-toggle" aria-pressed="false" aria-label="Mudar para tema escuro" title="Mudar para tema escuro"></button>
+</header>
+
+<main id="conteudo">
+  <div class="stage slides">
+
+    <section class="step slide s-title" data-title="Historian">
+      <div class="num">Bloco 4b, 12h35</div>
+      <h1>Historian: a memória da fábrica</h1>
+      <div class="meta"><span class="pill">25 min</span><span class="pill">PostgreSQL</span><span class="pill primary">Laboratório 3d a 3f</span></div>
+      <div class="analogy"><span class="tag">Analogia</span><p>O UNS é o quadro de avisos: mostra o que está a acontecer agora. O historian é o diário de bordo: guarda o que aconteceu, com data e hora.</p></div>
+    </section>
+
+    <section class="step slide" data-title="Agora contra memória">
+      <div class="s-head">
+        <div class="eyebrow">Duas perguntas diferentes</div>
+        <h2>«Como está?» e «como esteve?»</h2>
+      </div>
+      <table class="s-table">
+        <thead><tr><th></th><th>UNS</th><th>Historian</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Guarda</strong></td><td>O último valor de cada tópico</td><td>A série de valores ao longo do tempo</td></tr>
+          <tr><td><strong>Responde a</strong></td><td>«Qual é a vibração agora?»</td><td>«Em que turno o OEE foi pior?»</td></tr>
+          <tr><td><strong>Onde</strong></td><td>No broker</td><td>Numa base de dados PostgreSQL</td></tr>
+          <tr><td><strong>Quem usa</strong></td><td>Ecrãs, Actions, agentes</td><td>Relatórios, tendências, agentes</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="step slide" data-title="Não guardar tudo">
+      <div class="s-head">
+        <div class="eyebrow">Escolher</div>
+        <h2>Não se guarda tudo, guarda-se o que tem valor</h2>
+      </div>
+      <div class="terms">
+        <div class="term"><span class="k">oee_shift</span><h3>OEE por turno</h3><p>Comparar turnos e máquinas.</p><div class="ex">de <code>afia/aveiro/kpi/oee/+</code></div></div>
+        <div class="term"><span class="k">alarms</span><h3>Alarmes</h3><p>«Desde quando?» e «quantas vezes?»</p><div class="ex">de <code>afia/aveiro/alarms/+</code></div></div>
+        <div class="term"><span class="k">energy_readings</span><h3>Energia e ar</h3><p>Consumo, pressão e carga do compressor.</p><div class="ex">de <code>afia/aveiro/kpi/energy/site</code></div></div>
+      </div>
+      <p class="foot-note">A tua base já traz cerca de uma semana de turnos, para as perguntas de tendência funcionarem desde a primeira hora.</p>
+    </section>
+
+    <section class="step slide" data-title="Como os dados entram">
+      <div class="s-head">
+        <div class="eyebrow">Connector PostgreSQL</div>
+        <h2>Um evento ouve um tópico e escreve uma linha</h2>
+      </div>
+      <div class="code-row">
+<pre class="lot" data-hl="1,8,9,10,11">
+DEFINE CONNECTOR PlantHistorian WITH TYPE POSTGRESQL
+    ADD SQL_CONFIG
+        WITH SERVER GET ENV "PLANT_HOST"
+        WITH DATABASE GET ENV "PARTICIPANT_ID"
+        WITH USERNAME "historian"
+        WITH PASSWORD GET SECRET "PG_PASSWORD"
+    ADD EVENT StoreAlarm
+        WITH SOURCE_TOPIC "afia/aveiro/alarms/+"
+        WITH QUERY "INSERT INTO alarms (recorded_at, cell, code, …)
+          VALUES (NOW(), '{value.json.cell}',
+                  '{value.json.code}', …)"
+</pre>
+        <div class="notes">
+          <div class="n"><div><b>Ligação à base</b><span>Hosts com <code>GET ENV</code>, password com <code>GET SECRET</code>.</span></div></div>
+          <div class="n"><div><b>Ouve um tópico</b><span>Com wildcards: todos os alarmes de todas as células.</span></div></div>
+          <div class="n"><div><b>Escreve uma linha</b><span><code>{value.json.campo}</code> tira cada campo do JSON da mensagem.</span></div></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="step slide" data-title="Ler de volta">
+      <div class="s-head">
+        <div class="eyebrow">Ler de volta</div>
+        <h2>Os agentes leem, mas nunca escrevem</h2>
+      </div>
+      <div class="code-row">
+<pre class="lot">
+SELECT shift, ROUND(AVG(oee)::numeric, 3) AS oee
+FROM oee_shift
+WHERE cell = 'prensa_01'
+GROUP BY shift
+ORDER BY oee;
+</pre>
+        <div class="notes">
+          <div class="n"><div><b><code>AGENT_QUERIES "read"</code></b><span>O conector abre-se aos agentes só para <code>SELECT</code>.</span></div></div>
+          <div class="n"><div><b>Um utilizador só de leitura</b><span><code>historian_ro</code>, diferente do que escreve.</span></div></div>
+          <div class="n"><div><b>No máximo 50 linhas</b><span><code>AGENT_MAX_ROWS 50</code> por consulta.</span></div></div>
+        </div>
+      </div>
+      <p class="foot-note">À tarde, o agente faz esta pergunta por ti: «em que turno o OEE da prensa foi pior?»</p>
+    </section>
+
+    <section class="step slide" data-title="Laboratório 3d a 3f">
+      <div class="s-head">
+        <div class="eyebrow">Laboratório 3d a 3f, notebook 04</div>
+        <h2>Ligar, guardar, ler de volta</h2>
+      </div>
+      <div class="lab">
+        <div class="st"><span class="id">3d</span><h3>Ligar</h3><p>Deploy do <code>PlantHistorian</code>, com a tua base de dados (<code>PARTICIPANT_ID</code>).</p><span class="pill">04-historian-postgres</span></div>
+        <div class="st"><span class="id">3e</span><h3>Guardar</h3><p>OEE, alarmes e energia começam a entrar nas três tabelas.</p></div>
+        <div class="st"><span class="id">3f</span><h3>Ler de volta</h3><p>Corre os <code>SELECT</code> do fim do notebook e vê as linhas mais recentes.</p></div>
+      </div>
+    </section>
+
+    <section class="step slide" data-title="A manhã em resumo">
+      <div class="s-head"><div class="eyebrow">A manhã em resumo</div><h2>Da máquina ao contexto</h2></div>
+      <div class="recap" style="--cols:4">
+        <div class="r"><h3>Ligar</h3><p>Conectores em quatro línguas, sem parar nada.</p></div>
+        <div class="r"><h3>Organizar</h3><p>Uma só árvore UNS, uma só fonte de verdade.</p></div>
+        <div class="r"><h3>Dar contexto</h3><p>Models, OEE e alarmes, calculados uma vez.</p></div>
+        <div class="r"><h3>Lembrar</h3><p>O historian guarda o que importa.</p></div>
+      </div>
+    </section>
+
+    <section class="step slide s-title segue" data-title="Agora e memória, lado a lado">
+      <div class="num">Atividade, 7 minutos</div>
+      <h1>Agora e memória, lado a lado</h1>
+      <div class="meta"><span class="pill primary">Historian</span><span class="pill">Notebook 04</span><span class="pill">No browser</span></div>
+      <div class="analogy"><span class="tag">O desafio</span><p>O UNS mostra o último valor. O historian mostra a semana inteira. Encontra o turno que correu mal.</p></div>
+      <div class="next-up">
+        <div><div class="lbl">Abrir a atividade</div><h3>O que treina: perguntar ao historian o que o UNS já esqueceu</h3></div>
+        <a class="btn primary" href="bloco-4b-agora-e-memoria.html">Atividade →</a>
+      </div>
+    </section>
+
+  </div>
+</main>
+
+<script src="../assets/deck.js"></script>
+<script src="../assets/slides.js"></script>
+<script src="../assets/theme.js"></script>
+</body>
+</html>

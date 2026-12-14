@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script>(function(){var t;try{t=localStorage.getItem('bot-theme')}catch(e){}if(t!=='dark'&&t!=='light'){try{t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'}catch(e){t='light'}}document.documentElement.setAttribute('data-theme',t)})()</script>
+<title>Block 5 slides: What an agent is (and is not)</title>
+<link rel="stylesheet" href="../assets/concepts.css">
+<link rel="stylesheet" href="../assets/slides.css">
+</head>
+<body data-prev="bloco-4b-agora-e-memoria.html#step-3" data-prev-label="Activity" data-next="slides-6.html" data-next-label="Block 6">
+<a class="skip" href="#conteudo">Skip to content</a>
+<header class="topbar">
+  <a href="index.html"><img class="logo" src="../assets/logo/coreflux-horizontal-dark.png" alt="Coreflux"></a>
+  <span class="block-label">Block 5 slides</span>
+  <nav class="activity-nav" aria-label="Afternoon slides">
+    <a class="deck-link" href="index.html">The day</a>
+    <a class="deck-link" href="slides-5.html" aria-current="page"><span class="num">5</span>Agent</a>
+    <a class="deck-link" href="slides-6.html"><span class="num">6</span>Insights</a>
+    <a class="deck-link" href="slides-7.html"><span class="num">7</span>Decisions</a>
+    <a class="deck-link" href="slides-8.html"><span class="num">8</span>Security</a>
+    <a class="deck-link" href="slides-9.html"><span class="num">9</span>MCP</a>
+  </nav>
+  <a class="lang-switch" href="../pt/slides-5.html" hreflang="pt-PT" lang="pt-PT" title="Versão em português">PT</a>
+  <button type="button" class="theme-toggle" aria-pressed="false" aria-label="Switch to dark theme" title="Switch to dark theme"></button>
+</header>
+
+<main id="conteudo">
+  <div class="stage slides">
+
+    <section class="step slide s-title" data-title="What an agent is">
+      <div class="num">Block 5, 15:00</div>
+      <h1>What an agent is (and is not)</h1>
+      <div class="meta"><span class="pill">30 min</span><span class="pill primary">Lab 4</span></div>
+      <div class="analogy"><span class="tag">Analogy</span><p>A new colleague. They have a job description, a login and a toolbox. Each tool does one thing, and for anything risky they come and ask first.</p></div>
+    </section>
+
+    <section class="step slide" data-title="Is and is not">
+      <div class="s-head">
+        <div class="eyebrow">No magic</div>
+        <h2>A language model, with a role and tools</h2>
+      </div>
+      <div class="vs">
+        <div class="side"><h3>It is not</h3><ul><li>A loose chat with access to nothing</li><li>A PLC, or a SCADA</li><li>The one who decides about the plant</li></ul></div>
+        <div class="side good"><h3>It is</h3><ul><li>A model that reads, thinks and answers</li><li>With a user and a counted set of tools</li><li>That proposes, and asks before acting</li></ul></div>
+      </div>
+    </section>
+
+    <section class="step slide" data-title="Three pieces">
+      <div class="s-head">
+        <div class="eyebrow">Terminology</div>
+        <h2>The line, who answers, and the tools</h2>
+      </div>
+      <div class="terms">
+        <div class="term"><span class="k">TYPE LLM</span><h3>LLM connector</h3><p>The line to the language model. It connects, it decides nothing.</p><div class="ex"><code>PlantLlm</code></div></div>
+        <div class="term hot"><span class="k">DEFINE AGENT</span><h3>Agent</h3><p>Who answers: role, rules, limits and a user.</p><div class="ex"><code>PlantAdvisor</code></div></div>
+        <div class="term"><span class="k">ADD TOOL</span><h3>Tools</h3><p>Each one does one thing. No tool, no access.</p><div class="ex"><code>mqtt_read</code>, <code>connector_query</code></div></div>
+      </div>
+    </section>
+
+    <section class="step slide" data-title="How it answers">
+      <div class="s-head">
+        <div class="eyebrow">One task</div>
+        <h2>Question, think, use a tool, answer</h2>
+      </div>
+      <div class="flow">
+        <div class="node"><span class="k">Question</span><h3>Someone asks</h3><p>«How is press 01 doing?»</p></div>
+        <div class="arrow">→</div>
+        <div class="node"><span class="k">Model</span><h3>Thinks</h3><p>Decides what it needs to read.</p></div>
+        <div class="arrow">→</div>
+        <div class="node accent"><span class="k">Tool</span><h3>Reads</h3><p>A UNS topic or a historian query.</p></div>
+        <div class="arrow">→</div>
+        <div class="node hot"><span class="k">Answer</span><h3>Answers</h3><p>With the evidence it read.</p></div>
+      </div>
+      <p class="foot-note">It can go round several times before answering, up to the <code>MAX_ITERATIONS</code> limit.</p>
+    </section>
+
+    <section class="step slide" data-title="LLM connector">
+      <div class="s-head">
+        <div class="eyebrow">The line to the model</div>
+        <h2>No API key stays in the code</h2>
+      </div>
+      <div class="code-row">
+<pre class="lot" data-hl="4,5">
+DEFINE CONNECTOR PlantLlm WITH TYPE LLM
+    ADD LLM_CONFIG
+        WITH PROVIDER "openai"
+        WITH MODEL "gpt-6-luna"
+        WITH API_KEY GET SECRET "LLM_API_KEY"
+        WITH API_SURFACE "auto"
+        WITH MAX_TOKENS 4096
+</pre>
+        <div class="notes">
+          <div class="n"><div><b>Provider</b><span>Today, a cloud model from OpenAI.</span></div></div>
+          <div class="n"><div><b>Model in the code</b><span><code>gpt-6-luna</code>, change it in the connector.</span></div></div>
+          <div class="n"><div><b>Key in a secret</b><span><code>LLM_API_KEY</code>, set in notebook 00.</span></div></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="step slide" data-title="The agent">
+      <div class="s-head">
+        <div class="eyebrow">DEFINE AGENT</div>
+        <h2>A role, limits and a toolbox</h2>
+      </div>
+      <div class="code-row">
+<pre class="lot" data-hl="9,11,13">
+DEFINE AGENT PlantAdvisor
+    USES LLM CONNECTOR PlantLlm
+    WITH SYSTEM_PROMPT "You are PlantAdvisor for … After the
+      write tool returns, call no more tools …"
+    WITH GUARDRAILS "Never propose setpoint values outside
+      150 to 210 C. …"
+    WITH MAX_ITERATIONS 10
+    WITH TASK_TIMEOUT 300
+    ADD TOOL "mqtt_read"
+        WITH TOPICS "afia/aveiro/stamping/#, …/paint/#, …"
+    ADD TOOL "connector_query"
+        WITH TARGET "PlantHistorian"
+    ADD TOOL "mqtt_write"
+        WITH TOPICS "…/forno_cura_01/setpoint_temp_c/set"
+        WITH LEVEL "write_confirm"
+</pre>
+        <div class="notes">
+          <div class="n"><div><b>Job description</b><span><code>SYSTEM_PROMPT</code> and <code>GUARDRAILS</code>.</span></div></div>
+          <div class="n"><div><b>Read</b><span>The plant areas in the UNS, and the historian.</span></div></div>
+          <div class="n"><div><b>Write</b><span>One topic only, and only after someone approves.</span></div></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="step slide" data-title="Local or cloud">
+      <div class="s-head">
+        <div class="eyebrow">Where the model runs</div>
+        <h2>Local or cloud: privacy against capability</h2>
+      </div>
+      <div class="vs">
+        <div class="side"><h3>Local</h3><p>For example Ollama, next to the broker.</p><ul><li>The data stays in the plant</li><li>Hardware cost, not a cost per question</li><li>Needs a model with tool calling</li></ul></div>
+        <div class="side"><h3>Cloud</h3><p>OpenAI, Anthropic, Gemini.</p><ul><li>More capable models, no servers</li><li>You pay per token</li><li>Questions and the data read go to the provider</li></ul></div>
+      </div>
+      <p class="foot-note">The agent is the same in both cases: only the LLM connector changes.</p>
+    </section>
+
+    <section class="step slide" data-title="Lab 4">
+      <div class="s-head">
+        <div class="eyebrow">Lab 4, notebook 05</div>
+        <h2>The first agent</h2>
+      </div>
+      <div class="lab" style="--cols:4">
+        <div class="st"><span class="id">4a</span><h3>Check</h3><p><code>LLM_API_KEY</code> with <code>-listSecrets</code>.</p><span class="pill">00-setup</span></div>
+        <div class="st"><span class="id">4b</span><h3>Deploy</h3><p><code>PlantLlm</code> first, then <code>PlantAdvisor</code>.</p><span class="pill">05-agents-hitl</span></div>
+        <div class="st"><span class="id">4c</span><h3>Ask</h3><p>In HUB: «How is press 01 doing right now?»</p></div>
+        <div class="st"><span class="id">4d</span><h3>Test the limit</h3><p>Ask it to change the press stroke rate and read the refusal.</p></div>
+      </div>
+    </section>
+
+    <section class="step slide" data-title="Summary">
+      <div class="s-head"><div class="eyebrow">Summary</div><h2>What to keep from Block 5</h2></div>
+      <div class="recap">
+        <div class="r"><h3>Connector and agent</h3><p>The line to the model, and who answers.</p></div>
+        <div class="r"><h3>No tool, no access</h3><p>Each <code>ADD TOOL</code> does one thing, and only that.</p></div>
+        <div class="r"><h3>Local or cloud</h3><p>A choice of privacy and cost, not of agent.</p></div>
+      </div>
+      <div class="next-up">
+        <div><div class="lbl">Next</div><h3>Block 6: agents that read the now and the memory</h3></div>
+        <a class="btn primary" href="slides-6.html">Block 6 →</a>
+      </div>
+    </section>
+
+  </div>
+</main>
+
+<script src="../assets/deck.js"></script>
+<script src="../assets/slides.js"></script>
+<script src="../assets/theme.js"></script>
+</body>
+</html>

@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script>(function(){var t;try{t=localStorage.getItem('bot-theme')}catch(e){}if(t!=='dark'&&t!=='light'){try{t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'}catch(e){t='light'}}document.documentElement.setAttribute('data-theme',t)})()</script>
+<title>Slides do Bloco 1: De onde vêm os dados da fábrica</title>
+<link rel="stylesheet" href="../assets/concepts.css">
+<link rel="stylesheet" href="../assets/slides.css">
+<style>
+  .net text { font-family: var(--font-mono); font-size: 12px; fill: var(--foreground-base); text-anchor: middle; font-weight: 600; }
+  .net .e { stroke: var(--negative-line); stroke-width: 2; }
+  .net .h { stroke: var(--primary-base); stroke-width: 2.5; }
+  .net .n { fill: var(--background-primary); stroke: var(--borders-high-contrast); stroke-width: 2; }
+  .net .c { fill: var(--surface-strong); }
+  .net text.ct { fill: var(--foreground-inverted); font-size: 13px; }
+  .silo .val { font-family: var(--font-mono); font-size: 40px; font-weight: 600; color: var(--foreground-high-contrast); line-height: 1.1; }
+  .silo .val small { font-size: 20px; color: var(--foreground-muted); }
+</style>
+</head>
+<body data-prev="index.html" data-prev-label="O dia" data-next="bloco-1-silos.html" data-next-label="Atividade">
+<a class="skip" href="#conteudo">Saltar para o conteúdo</a>
+<header class="topbar">
+  <a href="index.html"><img class="logo" src="../assets/logo/coreflux-horizontal-dark.png" alt="Coreflux"></a>
+  <span class="block-label">Slides do Bloco 1</span>
+  <nav class="activity-nav" aria-label="Slides da manhã">
+    <a class="deck-link" href="index.html">O dia</a>
+    <a class="deck-link" href="slides-1.html" aria-current="page"><span class="num">1</span>Dados</a>
+    <a class="deck-link" href="slides-2.html"><span class="num">2</span>Coreflux</a>
+    <a class="deck-link" href="slides-3.html"><span class="num">3</span>Máquinas</a>
+    <a class="deck-link" href="slides-4.html"><span class="num">4</span>Contexto</a>
+    <a class="deck-link" href="slides-4b.html"><span class="num">4b</span>Historian</a>
+  </nav>
+  <a class="lang-switch" href="../en/slides-1.html" hreflang="en" lang="en" title="English version">EN</a>
+  <button type="button" class="theme-toggle" aria-pressed="false" aria-label="Mudar para tema escuro" title="Mudar para tema escuro"></button>
+</header>
+
+<main id="conteudo">
+  <div class="stage slides">
+
+    <section class="step slide s-title" data-title="De onde vêm os dados da fábrica">
+      <div class="num">Bloco 1, 09h45</div>
+      <h1>De onde vêm os dados da fábrica</h1>
+      <div class="meta"><span class="pill">40 min</span><span class="pill">Conceitos + 4 atividades</span></div>
+      <div class="analogy"><span class="tag">Analogia</span><p>Uma fábrica sem UNS é uma cidade sem nomes de ruas. Com UNS, qualquer pessoa encontra qualquer dado.</p></div>
+    </section>
+
+    <section class="step slide" data-title="De onde vêm os dados">
+      <div class="s-head">
+        <div class="eyebrow">Aquisição de dados</div>
+        <h2>De onde vêm os dados</h2>
+        <p class="say">Ir buscar os valores às máquinas e pô-los num sítio onde todos os possam ler.</p>
+      </div>
+      <div class="flow">
+        <div class="node"><span class="k">Sensor</span><h3>Mede</h3><p>Temperatura, vibração, corrente.</p></div>
+        <div class="arrow">→</div>
+        <div class="node"><span class="k">PLC</span><h3>Manda na máquina</h3><p>O pequeno computador industrial da prensa.</p></div>
+        <div class="arrow">→</div>
+        <div class="node"><span class="k">SCADA</span><h3>Supervisiona</h3><p>Ecrãs e alarmes da sala de controlo.</p></div>
+        <div class="arrow">→</div>
+        <div class="node"><span class="k">MES</span><h3>Gere a produção</h3><p>Ordens, turnos, peças boas e más.</p></div>
+      </div>
+    </section>
+
+    <section class="step slide" data-title="Silos">
+      <div class="s-head">
+        <div class="eyebrow">O problema</div>
+        <h2>A mesma prensa, três verdades</h2>
+        <p class="say">Cada sistema guarda a sua cópia. Ninguém sabe qual é a certa, e ligá-los custa caro.</p>
+      </div>
+      <div class="terms silo">
+        <div class="term"><span class="k">PLC</span><div class="val">4,1 <small>mm/s</small></div><p>Agora, mas só quem está ao lado da máquina vê.</p></div>
+        <div class="term"><span class="k">SCADA</span><div class="val">3,8 <small>mm/s</small></div><p>Há 5 minutos, com outro nome de variável.</p></div>
+        <div class="term"><span class="k">MES</span><div class="val">— </div><p>Não sabe da vibração. Só conta peças.</p></div>
+      </div>
+      <p class="foot-note">Atividade 1, Silos: liga as três fontes ao broker e vê o dado sair do silo.</p>
+    </section>
+
+    <section class="step slide" data-title="Broker MQTT">
+      <div class="s-head">
+        <div class="eyebrow">Broker MQTT</div>
+        <h2>Uma central de correio</h2>
+        <p class="say">Quem tem dados <strong>publica</strong>. Quem precisa <strong>subscreve</strong>. Ninguém liga a ninguém diretamente.</p>
+      </div>
+      <div class="flow">
+        <div class="node"><span class="k">Publica</span><h3>Prensa 01</h3><p>«A minha vibração é 4,1 mm/s.»</p></div>
+        <div class="arrow">→</div>
+        <div class="node hot"><span class="k">Broker</span><h3>Coreflux</h3><p>Recebe e entrega a quem pediu aquele tópico.</p></div>
+        <div class="arrow">→</div>
+        <div class="node"><span class="k">Subscrevem</span><h3>Ecrã, historian, agente</h3><p>Cada um recebe a mesma mensagem, ao mesmo tempo.</p></div>
+      </div>
+    </section>
+
+    <section class="step slide" data-title="Tópico e ISA-95">
+      <div class="s-head">
+        <div class="eyebrow">Tópico e ISA-95</div>
+        <h2>Cada valor tem uma morada</h2>
+        <p class="say">O tópico diz onde está o dado, do geral para o particular. Os níveis seguem a <span class="nw">ISA-95</span>.</p>
+      </div>
+      <div class="anatomy" aria-label="afia barra aveiro barra stamping barra line_01 barra prensa_01 barra vibracao_mm_s">
+        <span class="seg"><b>afia</b><i>empresa</i></span><span class="slash">/</span>
+        <span class="seg"><b>aveiro</b><i>fábrica</i></span><span class="slash">/</span>
+        <span class="seg"><b>stamping</b><i>área</i></span><span class="slash">/</span>
+        <span class="seg"><b>line_01</b><i>linha</i></span><span class="slash">/</span>
+        <span class="seg"><b>prensa_01</b><i>equipamento</i></span><span class="slash">/</span>
+        <span class="seg metric"><b>vibracao_mm_s</b><i>métrica</i></span>
+      </div>
+      <div class="rules">
+        <div class="rule"><span class="yes">line_01</span><span class="no">Line 01</span><p>Minúsculas, sem espaços.</p></div>
+        <div class="rule"><span class="yes">temp_oleo_c</span><span class="no">temp-óleo-°C</span><p>snake_case, sem acentos nem símbolos.</p></div>
+        <div class="rule"><span class="yes">vibracao_mm_s</span><span class="no">vibracao</span><p>A unidade vai no nome.</p></div>
+        <div class="rule"><span class="yes">a/b/c</span><span class="no">a.b.c</span><p>Só a <code>/</code> separa níveis.</p></div>
+      </div>
+    </section>
+
+    <section class="step slide" data-title="Unified Namespace">
+      <div class="two wide-left">
+        <div>
+          <div class="eyebrow">Unified Namespace (UNS)</div>
+          <h2>Uma árvore única para toda a fábrica</h2>
+          <p class="say">Moradas previsíveis: quem sabe onde está a prensa encontra a temperatura de qualquer prensa, sem perguntar a ninguém.</p>
+          <p class="say">O UNS mostra <strong>o estado de agora</strong>: o último valor de cada tópico.</p>
+        </div>
+        <pre class="tree">afia/aveiro/
+├── stamping/line_01/prensa_01/<span class="me">vibracao_mm_s</span>
+├── body_shop/line_01/celula_soldadura_03/
+├── paint/line_01/forno_cura_01/
+├── assembly/line_01/estacao_aperto_05/
+├── utilities/site/energia_ar/
+├── enterprise/mes/ordem_atual
+├── <span class="fn">kpi/</span>oee/prensa_01      <span class="lv">funcional</span>
+└── <span class="fn">alarms/</span>prensa_01         <span class="lv">funcional</span></pre>
+      </div>
+    </section>
+
+    <section class="step slide" data-title="Uma só fonte de verdade">
+      <div class="s-head">
+        <div class="eyebrow">Single Source of Truth</div>
+        <h2>Liga uma vez, distribui para todos</h2>
+      </div>
+      <div class="vs">
+        <div class="side">
+          <h3>Ponto a ponto</h3>
+          <svg class="net" viewBox="0 0 300 230" role="img" aria-label="Cinco sistemas ligados todos entre si: dez ligações">
+            <line class="e" x1="150" y1="25" x2="240" y2="91"/><line class="e" x1="150" y1="25" x2="206" y2="197"/><line class="e" x1="150" y1="25" x2="94" y2="197"/><line class="e" x1="150" y1="25" x2="60" y2="91"/>
+            <line class="e" x1="240" y1="91" x2="206" y2="197"/><line class="e" x1="240" y1="91" x2="94" y2="197"/><line class="e" x1="240" y1="91" x2="60" y2="91"/>
+            <line class="e" x1="206" y1="197" x2="94" y2="197"/><line class="e" x1="206" y1="197" x2="60" y2="91"/><line class="e" x1="94" y1="197" x2="60" y2="91"/>
+            <circle class="n" cx="150" cy="25" r="22"/><text x="150" y="29">PLC</text>
+            <circle class="n" cx="240" cy="91" r="22"/><text x="240" y="95">SCADA</text>
+            <circle class="n" cx="206" cy="197" r="22"/><text x="206" y="201">MES</text>
+            <circle class="n" cx="94" cy="197" r="22"/><text x="94" y="201">ERP</text>
+            <circle class="n" cx="60" cy="91" r="22"/><text x="60" y="95">IA</text>
+          </svg>
+          <div class="big">10</div><p>ligações para manter. Cada sistema novo acrescenta mais.</p>
+        </div>
+        <div class="side good">
+          <h3>Todos leem o broker</h3>
+          <svg class="net" viewBox="0 0 300 230" role="img" aria-label="Cinco sistemas ligados só ao broker: cinco ligações">
+            <line class="h" x1="150" y1="118" x2="150" y2="25"/><line class="h" x1="150" y1="118" x2="240" y2="91"/><line class="h" x1="150" y1="118" x2="206" y2="197"/><line class="h" x1="150" y1="118" x2="94" y2="197"/><line class="h" x1="150" y1="118" x2="60" y2="91"/>
+            <circle class="n" cx="150" cy="25" r="22"/><text x="150" y="29">PLC</text>
+            <circle class="n" cx="240" cy="91" r="22"/><text x="240" y="95">SCADA</text>
+            <circle class="n" cx="206" cy="197" r="22"/><text x="206" y="201">MES</text>
+            <circle class="n" cx="94" cy="197" r="22"/><text x="94" y="201">ERP</text>
+            <circle class="n" cx="60" cy="91" r="22"/><text x="60" y="95">IA</text>
+            <circle class="c" cx="150" cy="118" r="30"/><text class="ct" x="150" y="122">UNS</text>
+          </svg>
+          <div class="big">5</div><p>ligações. O OEE é calculado uma vez e todos veem o mesmo número.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="step slide" data-title="Agora e memória">
+      <div class="s-head">
+        <div class="eyebrow">Estado e memória</div>
+        <h2>O UNS diz o agora. O historian lembra.</h2>
+      </div>
+      <div class="vs">
+        <div class="side">
+          <span class="pill">UNS, o quadro de avisos</span>
+          <div class="big">4,1 <span style="font-size:28px;color:var(--foreground-muted)">mm/s</span></div>
+          <p>Só o último valor. Responde a <strong>«como está agora?»</strong></p>
+        </div>
+        <div class="side good">
+          <span class="pill primary">Historian, o diário de bordo</span>
+          <ul>
+            <li>Cada valor com data e hora</li>
+            <li>Turnos, tendências, «desde quando?»</li>
+            <li>Só o que vale a pena guardar</li>
+          </ul>
+          <p>Responde a <strong>«como estava ontem?»</strong> Detalhe no Bloco 4b.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="step slide" data-title="AIoT">
+      <div class="s-head">
+        <div class="eyebrow">AIoT = IA + IoT</div>
+        <h2>O que a IA acrescenta, e o que não</h2>
+      </div>
+      <div class="vs">
+        <div class="side good">
+          <h3>Acrescenta</h3>
+          <ul>
+            <li>Perguntar à fábrica em linguagem natural</li>
+            <li>Cruzar dados de várias máquinas</li>
+            <li>Explicar um alarme e sugerir o que ver</li>
+            <li>Propor pequenas decisões</li>
+          </ul>
+        </div>
+        <div class="side">
+          <h3>Não acrescenta</h3>
+          <ul>
+            <li>Dados que não foram recolhidos</li>
+            <li>Nomes e contexto que ninguém deu</li>
+            <li>Decisões críticas ou de segurança</li>
+          </ul>
+        </div>
+      </div>
+      <p class="big-quote" style="margin-top:var(--space-6)">Os agentes <em>propõem</em>. As pessoas <em>decidem</em>.</p>
+    </section>
+
+    <section class="step slide" data-title="Em resumo">
+      <div class="s-head"><div class="eyebrow">Em resumo</div><h2>Três ideias para a manhã</h2></div>
+      <div class="recap">
+        <div class="r"><h3>Tirar os dados do silo</h3><p>Conectores ligam as máquinas ao broker, sem parar o SCADA nem o MES.</p></div>
+        <div class="r"><h3>Dar-lhes uma morada</h3><p>Tópicos <span class="nw">ISA-95</span>, numa só árvore: o UNS.</p></div>
+        <div class="r"><h3>Agora e memória</h3><p>O UNS mostra o agora; o historian guarda o que importa.</p></div>
+      </div>
+    </section>
+
+    <section class="step slide s-title segue" data-title="Agora, sair do silo">
+      <div class="num">Atividade, 9 minutos</div>
+      <h1>Agora, sair do silo</h1>
+      <div class="meta"><span class="pill primary">Conectores</span><span class="pill">AIoT</span><span class="pill">No browser</span></div>
+      <div class="analogy"><span class="tag">O desafio</span><p>A mesma prensa tem dados presos no PLC, no SCADA e no MES. Liga as três fontes ao broker e vê o dado sair do silo.</p></div>
+      <div class="next-up">
+        <div><div class="lbl">Abrir a atividade</div><h3>O que treina: tirar os dados do silo</h3></div>
+        <a class="btn primary" href="bloco-1-silos.html">Atividade →</a>
+      </div>
+    </section>
+
+  </div>
+</main>
+
+<script src="../assets/deck.js"></script>
+<script src="../assets/slides.js"></script>
+<script src="../assets/theme.js"></script>
+</body>
+</html>

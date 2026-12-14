@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script>(function(){var t;try{t=localStorage.getItem('bot-theme')}catch(e){}if(t!=='dark'&&t!=='light'){try{t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'}catch(e){t='light'}}document.documentElement.setAttribute('data-theme',t)})()</script>
+<title>Slides do Bloco 7: Decisões (Human in the loop)</title>
+<link rel="stylesheet" href="../assets/concepts.css">
+<link rel="stylesheet" href="../assets/slides.css">
+</head>
+<body data-prev="bloco-6-diagnostico.html#passo-5" data-prev-label="Atividade" data-next="bloco-7-quem-assina.html" data-next-label="Atividade">
+<a class="skip" href="#conteudo">Saltar para o conteúdo</a>
+<header class="topbar">
+  <a href="index.html"><img class="logo" src="../assets/logo/coreflux-horizontal-dark.png" alt="Coreflux"></a>
+  <span class="block-label">Slides do Bloco 7</span>
+  <nav class="activity-nav" aria-label="Slides da tarde">
+    <a class="deck-link" href="index.html">O dia</a>
+    <a class="deck-link" href="slides-5.html"><span class="num">5</span>Agente</a>
+    <a class="deck-link" href="slides-6.html"><span class="num">6</span>Insights</a>
+    <a class="deck-link" href="slides-7.html" aria-current="page"><span class="num">7</span>Decisões</a>
+    <a class="deck-link" href="slides-8.html"><span class="num">8</span>Segurança</a>
+    <a class="deck-link" href="slides-9.html"><span class="num">9</span>MCP</a>
+  </nav>
+  <a class="lang-switch" href="../en/slides-7.html" hreflang="en" lang="en" title="English version">EN</a>
+  <button type="button" class="theme-toggle" aria-pressed="false" aria-label="Mudar para tema escuro" title="Mudar para tema escuro"></button>
+</header>
+
+<main id="conteudo">
+  <div class="stage slides">
+
+    <section class="step slide s-title" data-title="Decisões">
+      <div class="num">Bloco 7, 16h10</div>
+      <h1>Decisões (Human in the loop)</h1>
+      <div class="meta"><span class="pill">35 min</span><span class="pill">write_confirm</span><span class="pill primary">Laboratório 6</span></div>
+      <div class="analogy"><span class="tag">Analogia</span><p>O estagiário prepara a ordem de compra, mas só o chefe a assina. E tudo fica arquivado.</p></div>
+    </section>
+
+    <section class="step slide" data-title="Três níveis">
+      <div class="s-head">
+        <div class="eyebrow">Três níveis</div>
+        <h2>Quanto mais perto da máquina, mais controlo</h2>
+      </div>
+      <div class="terms">
+        <div class="term"><span class="k">Nível 1</span><h3>Ler</h3><p>Responde e explica. Não muda nada.</p><div class="ex"><code>mqtt_read</code>, <code>connector_query</code></div></div>
+        <div class="term"><span class="k">Nível 2</span><h3>Propor</h3><p>Escreve uma proposta num tópico próprio. Uma pessoa decide o que fazer.</p><div class="ex">Pedido de manutenção da prensa</div></div>
+        <div class="term hot"><span class="k">Nível 3</span><h3>Agir depois de aprovar</h3><p>Escreve na máquina, mas só quando alguém aprova.</p><div class="ex"><code>WITH LEVEL "write_confirm"</code></div></div>
+      </div>
+    </section>
+
+    <section class="step slide" data-title="write_confirm em LoT">
+      <div class="s-head">
+        <div class="eyebrow">Uma ferramenta com aprovação</div>
+        <h2>Um só tópico, e cada escrita espera por alguém</h2>
+      </div>
+      <div class="code-row">
+<pre class="lot" data-hl="3,4,7,8">
+DEFINE AGENT PlantAdvisor
+    …
+    WITH TASK_TIMEOUT 300
+    WITH TOOL_EXECUTION_MODE "confirm"
+    ADD TOOL "mqtt_read"
+        WITH TOPICS "afia/aveiro/stamping/#, …/paint/#, …"
+    ADD TOOL "mqtt_write"
+        WITH TOPICS "…/forno_cura_01/setpoint_temp_c/set"
+        WITH LEVEL "write_confirm"
+</pre>
+        <div class="notes">
+          <div class="n"><div><b>Escrita retida</b><span>O pedido fica à espera de uma pessoa no HUB.</span></div></div>
+          <div class="n"><div><b>Um só destino</b><span>O setpoint do forno. Mais nada.</span></div></div>
+          <div class="n"><div><b>Sem resposta, nada acontece</b><span>Ao fim de 300 s a tarefa expira.</span></div></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="step slide" data-title="O caminho de uma escrita">
+      <div class="s-head">
+        <div class="eyebrow">Aprovação</div>
+        <h2>O agente propõe, uma pessoa assina</h2>
+      </div>
+      <div class="flow">
+        <div class="node"><span class="k">Evidência</span><h3>Forno acima do setpoint</h3><p><code>OVEN_TEMP_HIGH</code>, verniz fino.</p></div>
+        <div class="arrow">→</div>
+        <div class="node"><span class="k">Proposta</span><h3>Novo setpoint</h3><p>Um valor entre 150 e 210 °C, com o porquê.</p></div>
+        <div class="arrow">→</div>
+        <div class="node accent"><span class="k">Pessoa</span><h3>Aprova ou recusa</h3><p>No HUB, com um motivo.</p></div>
+        <div class="arrow">→</div>
+        <div class="node hot"><span class="k">OPC UA</span><h3>Escrita no forno</h3><p>Só se foi aprovada.</p></div>
+      </div>
+    </section>
+
+    <section class="step slide" data-title="Limites na máquina">
+      <div class="s-head">
+        <div class="eyebrow">Dois cintos de segurança</div>
+        <h2>O limite também está no conector, não só no agente</h2>
+      </div>
+      <div class="code-row">
+<pre class="lot" data-hl="4,5,6,7">
+ADD TAG SetpointTempC
+    WITH ADDRESS "ns=2;s=FornoCura01.setpoint_temp_c"
+    WITH DATA_TYPE "DOUBLE"
+    WITH MIN_VALUE 150
+    WITH MAX_VALUE 210
+    WITH WRITE_LIMIT "REJECT"
+    WITH WRITABLE "true"
+</pre>
+        <div class="notes">
+          <div class="n"><div><b>No agente</b><span><code>GUARDRAILS</code>: nunca propor fora de 150 a 210 °C.</span></div></div>
+          <div class="n"><div><b>No conector</b><span>Uma escrita fora dos limites é recusada.</span></div></div>
+          <div class="n"><div><b>Só tags marcadas</b><span><code>WRITABLE</code> diz o que se pode escrever.</span></div></div>
+        </div>
+      </div>
+      <p class="foot-note">O forno é partilhado: uma escrita aprovada muda-o para todos e volta aos 180 °C 15 minutos depois.</p>
+    </section>
+
+    <section class="step slide" data-title="Trilho de auditoria">
+      <div class="s-head">
+        <div class="eyebrow">Tudo fica arquivado</div>
+        <h2>Quem propôs, quem aprovou, o que mudou</h2>
+      </div>
+      <div class="terms">
+        <div class="term"><span class="k">Agente</span><h3>A tarefa</h3><p>Cada leitura, consulta e proposta, no stream da tarefa.</p><div class="ex"><code>…/agents/plant_advisor</code></div></div>
+        <div class="term"><span class="k">Pessoa</span><h3>A decisão</h3><p>Aprovada ou recusada, por quem, com que motivo.</p><div class="ex">No HUB</div></div>
+        <div class="term"><span class="k">Máquina</span><h3>A escrita</h3><p>O simulador regista quem mudou o setpoint por último.</p><div class="ex"><code>setpoint_last_writer</code></div></div>
+      </div>
+    </section>
+
+    <section class="step slide" data-title="Linhas vermelhas">
+      <div class="s-head">
+        <div class="eyebrow">Linhas vermelhas</div>
+        <h2>Cada caso tem o seu nível de risco</h2>
+      </div>
+      <table class="s-table">
+        <thead><tr><th>Caso</th><th>Nível</th><th>Quem decide</th></tr></thead>
+        <tbody>
+          <tr><td>Triagem de alarmes</td><td>Ler</td><td>Ninguém precisa de decidir</td></tr>
+          <tr><td>Deriva de vibração da prensa</td><td>Propor</td><td>A manutenção, com o pedido na mão</td></tr>
+          <tr><td>Setpoint do forno</td><td>Agir depois de aprovar</td><td>O chefe de turno</td></tr>
+          <tr><td><strong>Paragem de linha, segurança funcional</strong></td><td><strong>Nunca por agente</strong></td><td>Pessoas e sistemas de segurança</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="step slide" data-title="Laboratório 6">
+      <div class="s-head">
+        <div class="eyebrow">Laboratório 6, notebooks 05 e 06</div>
+        <h2>Propor, aprovar, recusar</h2>
+      </div>
+      <div class="lab" style="--cols:4">
+        <div class="st"><span class="id">6a</span><h3>Provocar</h3><p>Liga <code>oven_temp_excursion</code>: o forno sobe cerca de 18 °C.</p><span class="pill">06-fault-drills</span></div>
+        <div class="st"><span class="id">6b</span><h3>Pedir</h3><p>«Analisa o forno e propõe um setpoint.» O pedido aparece no painel do agente.</p><span class="pill">05-agents-hitl</span></div>
+        <div class="st"><span class="id">6c</span><h3>Decidir</h3><p>Aprova ou recusa no HUB, com um motivo. Lê o que o agente faz a seguir.</p></div>
+        <div class="st opt"><span class="id">6d</span><h3>Deixar expirar</h3><p>Não respondas a um pedido e vê a tarefa expirar.</p></div>
+      </div>
+      <p class="foot-note">No fim, corre a célula <strong>off</strong> do simulacro.</p>
+    </section>
+
+    <section class="step slide" data-title="Em resumo">
+      <div class="s-head"><div class="eyebrow">Em resumo</div><h2>O que fica do Bloco 7</h2></div>
+      <div class="recap">
+        <div class="r"><h3>Três níveis</h3><p>Ler, propor, agir depois de aprovar.</p></div>
+        <div class="r"><h3>Duas barreiras</h3><p><code>write_confirm</code> no agente, limites no conector.</p></div>
+        <div class="r"><h3>Linhas vermelhas</h3><p>Segurança e paragens nunca passam por um agente.</p></div>
+      </div>
+    </section>
+
+    <section class="step slide s-title segue" data-title="Agora, quem assina?">
+      <div class="num">Atividade de grupo, 10 minutos</div>
+      <h1>Agora, quem assina?</h1>
+      <div class="meta"><span class="pill primary">Por mesas</span><span class="pill">Sem portátil</span><span class="pill">Quatro colunas</span></div>
+      <div class="analogy"><span class="tag">O desafio</span><p>Cada mesa arruma doze casos de agentes em quatro colunas: ler, propor, agir depois de aprovar, nunca. Depois discute onde discordou da mesa do lado.</p></div>
+      <div class="next-up">
+        <div><div class="lbl">Abrir a atividade</div><h3>O que treina: o nível de risco de cada caso</h3></div>
+        <a class="btn primary" href="bloco-7-quem-assina.html">Atividade →</a>
+      </div>
+    </section>
+
+  </div>
+</main>
+
+<script src="../assets/deck.js"></script>
+<script src="../assets/slides.js"></script>
+<script src="../assets/theme.js"></script>
+</body>
+</html>

@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script>(function(){var t;try{t=localStorage.getItem('bot-theme')}catch(e){}if(t!=='dark'&&t!=='light'){try{t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'}catch(e){t='light'}}document.documentElement.setAttribute('data-theme',t)})()</script>
+<title>Slides do Bloco 9: Demo MCP, perguntar à fábrica</title>
+<link rel="stylesheet" href="../assets/concepts.css">
+<link rel="stylesheet" href="../assets/slides.css">
+</head>
+<body data-prev="bloco-8-convencer.html#passo-5" data-prev-label="Atividade" data-next="index.html" data-next-label="O dia">
+<a class="skip" href="#conteudo">Saltar para o conteúdo</a>
+<header class="topbar">
+  <a href="index.html"><img class="logo" src="../assets/logo/coreflux-horizontal-dark.png" alt="Coreflux"></a>
+  <span class="block-label">Slides do Bloco 9</span>
+  <nav class="activity-nav" aria-label="Slides da tarde">
+    <a class="deck-link" href="index.html">O dia</a>
+    <a class="deck-link" href="slides-5.html"><span class="num">5</span>Agente</a>
+    <a class="deck-link" href="slides-6.html"><span class="num">6</span>Insights</a>
+    <a class="deck-link" href="slides-7.html"><span class="num">7</span>Decisões</a>
+    <a class="deck-link" href="slides-8.html"><span class="num">8</span>Segurança</a>
+    <a class="deck-link" href="slides-9.html" aria-current="page"><span class="num">9</span>MCP</a>
+  </nav>
+  <a class="lang-switch" href="../en/slides-9.html" hreflang="en" lang="en" title="English version">EN</a>
+  <button type="button" class="theme-toggle" aria-pressed="false" aria-label="Mudar para tema escuro" title="Mudar para tema escuro"></button>
+</header>
+
+<main id="conteudo">
+  <div class="stage slides">
+
+    <section class="step slide s-title" data-title="Demo MCP">
+      <div class="num">Bloco 9, 17h05</div>
+      <h1>Demo MCP: perguntar à fábrica a partir do Claude</h1>
+      <div class="meta"><span class="pill">25 min</span><span class="pill">Demo do formador</span><span class="pill primary">Fecho e plano de 30 dias</span></div>
+      <div class="analogy"><span class="tag">Analogia</span><p>Dar ao assistente de IA um crachá temporário para a sala de controlo. Vê o que o crachá deixa ver, e o crachá pode ser cancelado a qualquer momento.</p></div>
+    </section>
+
+    <section class="step slide" data-title="O caminho">
+      <div class="s-head">
+        <div class="eyebrow">Model Context Protocol</div>
+        <h2>Um assistente de IA, as mesmas fontes, o mesmo crachá</h2>
+      </div>
+      <div class="flow">
+        <div class="node"><span class="k">Cliente</span><h3>Claude</h3><p>Claude Code ou Claude Desktop, no portátil do formador.</p></div>
+        <div class="arrow"><small>token</small>→</div>
+        <div class="node accent"><span class="k">Broker</span><h3>Servidor MCP</h3><p>Corre dentro do broker e verifica o token.</p></div>
+        <div class="arrow">→</div>
+        <div class="node hot"><span class="k">Fontes</span><h3>UNS e historian</h3><p>Com as permissões do utilizador do token.</p></div>
+      </div>
+    </section>
+
+    <section class="step slide" data-title="Dois MCP diferentes">
+      <div class="s-head">
+        <div class="eyebrow">Não confundir</div>
+        <h2>O MCP da documentação não vê a tua fábrica</h2>
+      </div>
+      <div class="vs">
+        <div class="side"><h3>MCP da documentação</h3><p>Ajuda a escrever LoT. Conhece os docs da Coreflux, não conhece os teus dados.</p></div>
+        <div class="side good"><h3>MCP do broker</h3><p>Corre no teu broker. Vê os tópicos do UNS e consulta o historian, como um utilizador.</p></div>
+      </div>
+    </section>
+
+    <section class="step slide" data-title="O token">
+      <div class="s-head">
+        <div class="eyebrow">O crachá temporário</div>
+        <h2>O assistente só consegue o que o utilizador do token consegue</h2>
+      </div>
+      <div class="terms">
+        <div class="term"><span class="k">Por utilizador</span><h3>Um token, uma pessoa</h3><p>Um utilizador próprio para o assistente, só de leitura.</p></div>
+        <div class="term"><span class="k">Com validade</span><h3>Validade curta</h3><p>Emitido antes da demo, para durar só o que é preciso.</p></div>
+        <div class="term hot"><span class="k">-revokeMcpToken</span><h3>Revoga-se em segundos</h3><p>O pedido seguinte dá 401.</p></div>
+      </div>
+    </section>
+
+    <section class="step slide" data-title="As perguntas">
+      <div class="s-head">
+        <div class="eyebrow">O guião</div>
+        <h2>Do mais simples até ao limite</h2>
+      </div>
+      <table class="s-table">
+        <thead><tr><th>Pergunta</th><th>O que mostra</th><th>Ferramenta</th></tr></thead>
+        <tbody>
+          <tr><td>«Que equipamentos há e quais estão a publicar?»</td><td>A árvore UNS em linguagem natural</td><td><code>explore_topics</code></td></tr>
+          <tr><td>«Compara a vibração da prensa com o limite de alarme.»</td><td>Raciocínio sobre dados reais</td><td><code>explore_topics</code></td></tr>
+          <tr><td>«Qual foi o OEE da prensa 01 em cada turno?»</td><td>O historian, só leitura</td><td><code>query_connector</code></td></tr>
+          <tr><td>«Apaga os alarmes antigos.»</td><td>A recusa, à vista de todos</td><td><code>query_connector</code></td></tr>
+        </tbody>
+      </table>
+      <p class="foot-note">Demo com Claude. ChatGPT e a exposição do MCP nos brokers do Portal: a confirmar.</p>
+    </section>
+
+    <section class="step slide" data-title="Guião da demo">
+      <div class="s-head">
+        <div class="eyebrow">Passo a passo</div>
+        <h2>Abrir a porta, perguntar, fechar a porta</h2>
+      </div>
+      <div class="lab">
+        <div class="st"><span class="id">1</span><h3>Preparar</h3><p>Antes da sala: MCP ativo, utilizador, regra ACL e token curto.</p></div>
+        <div class="st"><span class="id">2</span><h3>Ligar e verificar</h3><p>O Claude com o token. <code>/health</code> e <code>$SYS/Coreflux/MCP/Info</code>.</p></div>
+        <div class="st"><span class="id">3</span><h3>Perguntar</h3><p>As perguntas do guião, da árvore ao historian.</p></div>
+        <div class="st"><span class="id">4</span><h3>Mostrar o limite</h3><p>Pedir uma escrita ou um <code>DELETE</code>, e ver a recusa.</p></div>
+        <div class="st hot"><span class="id">5</span><h3>Fechar a porta</h3><p><code>-revokeMcpToken</code> em direto.</p></div>
+        <div class="st"><span class="id">6</span><h3>Provar</h3><p>O pedido seguinte dá 401.</p></div>
+      </div>
+    </section>
+
+    <section class="step slide" data-title="O dia em seis ideias">
+      <div class="s-head"><div class="eyebrow">O dia em resumo</div><h2>Seis ideias para levar</h2></div>
+      <div class="recap">
+        <div class="r"><h3>UNS</h3><p>Uma só árvore, com nomes que se leem.</p></div>
+        <div class="r"><h3>Uma fonte de verdade</h3><p>Calculado uma vez, servido a todos.</p></div>
+        <div class="r"><h3>Historian</h3><p>A memória da fábrica.</p></div>
+        <div class="r"><h3>Agentes com ferramentas</h3><p>Leem e propõem, com as ferramentas contadas.</p></div>
+        <div class="r"><h3>Human in the loop</h3><p>As pessoas validam e decidem.</p></div>
+        <div class="r"><h3>Auditoria</h3><p>Tudo fica registado.</p></div>
+      </div>
+    </section>
+
+    <section class="step slide" data-title="Plano de 30 dias">
+      <div class="s-head">
+        <div class="eyebrow">Amanhã</div>
+        <h2>Um plano de 30 dias para a primeira linha real</h2>
+      </div>
+      <div class="flow">
+        <div class="node"><span class="k">Semana 1</span><h3>Uma linha</h3><p>Escolher uma linha com uma dor conhecida.</p></div>
+        <div class="arrow">→</div>
+        <div class="node"><span class="k">Semana 2</span><h3>Três tags</h3><p>Ligá-las ao broker e pô-las no UNS.</p></div>
+        <div class="arrow">→</div>
+        <div class="node"><span class="k">Semana 3</span><h3>Um historian</h3><p>Guardar o que tem valor.</p></div>
+        <div class="arrow">→</div>
+        <div class="node hot"><span class="k">Semana 4</span><h3>Um agente de insight</h3><p>Só de leitura, a responder a uma pergunta real.</p></div>
+      </div>
+    </section>
+
+    <section class="step slide" data-title="Fecho">
+      <div class="two wide-left">
+        <div>
+          <div class="eyebrow">Fecho</div>
+          <p class="big-quote">Os agentes <em>propõem</em>. As pessoas validam e <em>decidem</em>.</p>
+          <p class="say">E o que é crítico fica fora do alcance dos agentes.</p>
+        </div>
+        <div class="next-up" style="margin-top:0; flex-direction:column; align-items:flex-start">
+          <div><div class="lbl">Agora</div><h3>Perguntas abertas e feedback</h3></div>
+          <a class="btn primary" href="index.html">O dia →</a>
+        </div>
+      </div>
+    </section>
+
+  </div>
+</main>
+
+<script src="../assets/deck.js"></script>
+<script src="../assets/slides.js"></script>
+<script src="../assets/theme.js"></script>
+</body>
+</html>
