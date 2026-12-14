@@ -40,7 +40,7 @@ Tudo o que um participante precisa para o workshop de um dia **«Builders of Thi
 - **Um portátil com um browser.**
 - **Este repositório**, clonado ou descarregado em ZIP e descompactado:
   ```bash
-  git clone <este repositório> builders-of-things
+  git clone https://github.com/CorefluxCommunity/builders-of-things.git
   ```
 - **Visual Studio Code com a extensão Coreflux LoT Notebooks** (procura *LoT Notebooks* na vista Extensions), ou o **Coreflux HUB** no browser.
 - **Acesso à organização do evento no Coreflux Portal**, onde está o teu broker para o dia.

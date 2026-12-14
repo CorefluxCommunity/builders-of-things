@@ -40,7 +40,7 @@ Everything a participant needs for the one-day **«Builders of Things: Uso de Ag
 - **A laptop with a web browser.**
 - **This repository**, cloned or downloaded as a ZIP and unpacked:
   ```bash
-  git clone <this repository> builders-of-things
+  git clone https://github.com/CorefluxCommunity/builders-of-things.git
   ```
 - **Visual Studio Code with the Coreflux LoT Notebooks extension** (search for *LoT Notebooks* in the Extensions view), or **Coreflux HUB** in the browser.
 - **Access to the workshop's Coreflux Portal event organisation**, where your broker for the day is.
