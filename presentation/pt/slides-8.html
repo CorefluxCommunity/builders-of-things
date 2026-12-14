@@ -55,7 +55,7 @@
       <table class="s-table">
         <thead><tr><th></th><th>Hoje, no laboratório</th><th>Numa fábrica real</th></tr></thead>
         <tbody>
-          <tr><td><strong>Utilizador</strong></td><td><code>DEFAULT_USER "root"</code></td><td>Um utilizador de serviço por agente</td></tr>
+          <tr><td><strong>Utilizador</strong></td><td><code>plant-advisor</code>, limitado por regras</td><td>Igual</td></tr>
           <tr><td><strong>Leitura</strong></td><td>As oito áreas da fábrica, sem os chats</td><td>Só as áreas de que precisa</td></tr>
           <tr><td><strong>Escrita</strong></td><td>Um tópico, com <code>write_confirm</code></td><td>Igual</td></tr>
           <tr><td><strong>Base de dados</strong></td><td><code>historian_ro</code>, 50 linhas</td><td>Igual</td></tr>
@@ -69,15 +69,21 @@
         <h2>As portas do broker: quem pode fazer o quê, onde</h2>
       </div>
       <div class="code-row">
-<pre class="lot" data-hl="2">
-DEFINE RULE AllowPlantHistorianQuery WITH PRIORITY 100 FOR PublishSys
-    TO TOPIC "$SYS/Coreflux/Routes/PlantHistorian/Query"
+<pre class="lot" data-hl="3,8">
+DEFINE RULE AdvisorNoRead WITH PRIORITY 1000 FOR Subscribe
+    TO TOPIC "#"
+    IF USER IS "plant-advisor" THEN
+        DENY
+    ELSE
+        ALLOW
+
+DEFINE RULE AdvisorReadsPlant WITH PRIORITY 900 FOR Subscribe
+    TO TOPIC "afia/aveiro/#"
     ALLOW
 </pre>
         <div class="notes">
-          <div class="n"><div><b>Uma porta concreta</b><span>A rota de consulta do <code>PlantHistorian</code>.</span></div></div>
-          <div class="n"><div><b>Sem regra, sem consulta</b><span>O agente só chega ao historian através dela.</span></div></div>
-          <div class="n"><div><b>Licença Enterprise</b><span>As regras ACL estão disponíveis no broker de hoje.</span></div></div>
+          <div class="n"><div><b>A parede, 1000</b><span>Fecha todos os tópicos ao <code>plant-advisor</code>. Os outros mantêm o acesso.</span></div></div>
+          <div class="n"><div><b>A porta, 900</b><span>O número mais baixo ganha, e a fábrica volta a abrir. Um segundo par faz o mesmo para as escritas.</span></div></div>
         </div>
       </div>
     </section>

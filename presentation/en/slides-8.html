@@ -55,7 +55,7 @@
       <table class="s-table">
         <thead><tr><th></th><th>Today, in the lab</th><th>In a real plant</th></tr></thead>
         <tbody>
-          <tr><td><strong>User</strong></td><td><code>DEFAULT_USER "root"</code></td><td>One service user per agent</td></tr>
+          <tr><td><strong>User</strong></td><td><code>plant-advisor</code>, fenced by rules</td><td>The same</td></tr>
           <tr><td><strong>Read</strong></td><td>The eight plant areas, not the chats</td><td>Only the areas it needs</td></tr>
           <tr><td><strong>Write</strong></td><td>One topic, with <code>write_confirm</code></td><td>The same</td></tr>
           <tr><td><strong>Database</strong></td><td><code>historian_ro</code>, 50 rows</td><td>The same</td></tr>
@@ -69,15 +69,21 @@
         <h2>The broker's doors: who can do what, where</h2>
       </div>
       <div class="code-row">
-<pre class="lot" data-hl="2">
-DEFINE RULE AllowPlantHistorianQuery WITH PRIORITY 100 FOR PublishSys
-    TO TOPIC "$SYS/Coreflux/Routes/PlantHistorian/Query"
+<pre class="lot" data-hl="3,8">
+DEFINE RULE AdvisorNoRead WITH PRIORITY 1000 FOR Subscribe
+    TO TOPIC "#"
+    IF USER IS "plant-advisor" THEN
+        DENY
+    ELSE
+        ALLOW
+
+DEFINE RULE AdvisorReadsPlant WITH PRIORITY 900 FOR Subscribe
+    TO TOPIC "afia/aveiro/#"
     ALLOW
 </pre>
         <div class="notes">
-          <div class="n"><div><b>One specific door</b><span>The query route of <code>PlantHistorian</code>.</span></div></div>
-          <div class="n"><div><b>No rule, no query</b><span>The agent only reaches the historian through it.</span></div></div>
-          <div class="n"><div><b>Enterprise licence</b><span>ACL rules are available on today's broker.</span></div></div>
+          <div class="n"><div><b>The wall, 1000</b><span>Closes every topic to <code>plant-advisor</code>. Everyone else keeps their access.</span></div></div>
+          <div class="n"><div><b>The door, 900</b><span>The lower number wins, so the plant opens again. A second pair does the same for writes.</span></div></div>
         </div>
       </div>
     </section>
