@@ -6,7 +6,7 @@
 </picture>
 
 <h3>AI Agents in Industrial IoT</h3>
-<p><i>One-day hands-on workshop · AFIA × Coreflux · Aveiro</i></p>
+<p><i>One-day hands-on workshop · AFIA × Coreflux</i></p>
 
 <p>
   <img src="https://img.shields.io/badge/Coreflux-LoT_Notebooks-eb470b?style=flat-square" alt="LoT">
