@@ -14,14 +14,18 @@
   var T = EN ? {
     nav: 'Step navigation', prev: '← Back', next: 'Next →', keys: '<kbd>←</kbd> <kbd>→</kbd> steps · <kbd>F</kbd> full screen',
     fs: 'Full screen', fsExit: 'Exit full screen', step: 'Step', of: 'of', prevLabel: 'Previous', nextLabel: 'Next',
-    fsNA: 'Full screen is not available here.', hash: 'step'
+    fsNA: 'Full screen is not available here.', hash: 'step',
+    path: 'Block path', slides: 'Slides', activity: 'Activity'
   } : {
     nav: 'Navegação dos passos', prev: '← Recuar', next: 'Avançar →', keys: '<kbd>←</kbd> <kbd>→</kbd> passos · <kbd>F</kbd> ecrã inteiro',
     fs: 'Ecrã inteiro', fsExit: 'Sair do ecrã inteiro', step: 'Passo', of: 'de', prevLabel: 'Anterior', nextLabel: 'Seguinte',
-    fsNA: 'O ecrã inteiro não está disponível aqui.', hash: 'passo'
+    fsNA: 'O ecrã inteiro não está disponível aqui.', hash: 'passo',
+    path: 'Percurso do bloco', slides: 'Slides', activity: 'Atividade'
   };
 
   var steps = Array.prototype.slice.call(document.querySelectorAll('.step'));
+  // O conteúdo (main) é que rola, não a janela. / The content (main) scrolls, not the window.
+  var scroller = document.querySelector('main');
   var body = document.body;
   var current = 0;
   var mq = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
@@ -45,7 +49,7 @@
   nav.className = 'deck-nav';
   nav.setAttribute('aria-label', T.nav);
 
-  var prevBtn = button('btn ghost', T.prev);
+  var prevBtn = button('btn ghost back', T.prev);
   var count = document.createElement('span');
   count.className = 'step-count';
   var dots = document.createElement('div');
@@ -53,7 +57,11 @@
   var keys = document.createElement('span');
   keys.className = 'keys';
   keys.innerHTML = T.keys;
-  var fsBtn = button('btn ghost small', T.fs);
+  // Ecrã inteiro: só ícone, no fim do cabeçalho junto ao botão do tema. / Full screen: icon only, at the end of the header next to the theme toggle.
+  var fsBtn = button('fs-toggle', '');
+  fsBtn.setAttribute('aria-label', T.fs);
+  fsBtn.title = T.fs + ' (F)';
+  fsBtn.setAttribute('aria-pressed', 'false');
   var nextBtn = button('btn primary', T.next);
 
   steps.forEach(function (s, i) {
@@ -64,8 +72,44 @@
     dots.appendChild(d);
   });
 
-  [prevBtn, count, dots, keys, fsBtn, nextBtn].forEach(function (el) { nav.appendChild(el); });
+  // Em páginas de atividade, o separador ativo do cabeçalho marca o bloco: o rodapé mostra o percurso do bloco.
+  // On activity pages the active header tab marks the block: the footer shows the block path (Slides → Activity → next).
+  var actTab = document.querySelector('.activity-nav a[aria-current="page"]:not(.deck-link)');
+  var middle = dots;
+  if (actTab && steps.length) middle = buildTrail();
+
+  // Recuar e avançar juntos à direita. / Back and next together on the right.
+  [count, middle, keys, prevBtn, nextBtn].forEach(function (el) { nav.appendChild(el); });
   body.appendChild(nav);
+  fsBtn.setAttribute('aria-keyshortcuts', 'F');
+  var topbar = document.querySelector('.topbar');
+  if (topbar) topbar.appendChild(fsBtn); else nav.insertBefore(fsBtn, nav.firstChild);
+
+  function buildTrail() {
+    var trail = document.createElement('nav');
+    trail.className = 'chapter-trail';
+    trail.setAttribute('aria-label', T.path);
+    function seg(tag, cls, label, href, title) {
+      var el = document.createElement(tag);
+      el.className = 'seg ' + cls;
+      el.textContent = label;
+      if (href) el.setAttribute('href', href);
+      if (title) el.title = title;
+      return el;
+    }
+    function bar(done) { var b = document.createElement('span'); b.className = 'bar' + (done ? ' done' : ''); b.setAttribute('aria-hidden', 'true'); return b; }
+    var cur = seg('div', 'current', '', null);
+    cur.setAttribute('aria-current', 'location');
+    var lbl = document.createElement('span');
+    lbl.textContent = T.activity;
+    cur.appendChild(lbl);
+    cur.appendChild(dots);
+    if (body.dataset.prev) trail.appendChild(seg('a', 'done', T.slides, body.dataset.prev, body.dataset.prevLabel));
+    if (body.dataset.prev) trail.appendChild(bar(true));
+    trail.appendChild(cur);
+    if (body.dataset.next) { trail.appendChild(bar(false)); trail.appendChild(seg('a', 'todo', body.dataset.nextLabel || T.nextLabel, body.dataset.next)); }
+    return trail;
+  }
 
   prevBtn.addEventListener('click', function () {
     if (current > 0) go(current - 1);
@@ -97,7 +141,9 @@
     });
     Array.prototype.forEach.call(dots.children, function (d, k) {
       if (k === i) d.setAttribute('aria-current', 'step'); else d.removeAttribute('aria-current');
+      d.classList.toggle('is-done', k < i);
     });
+    if (actTab) actTab.style.setProperty('--p', ((i + 1) / steps.length).toFixed(3));
     count.textContent = (i + 1) + ' / ' + steps.length;
     prevBtn.disabled = i === 0 && !body.dataset.prev;
     prevBtn.textContent = i === 0 && body.dataset.prev ? '← ' + (body.dataset.prevLabel || T.prevLabel) : T.prev;
@@ -111,6 +157,7 @@
     syncLangSwitch(i);
     if (changed) {
       window.scrollTo(0, 0);
+      if (scroller) scroller.scrollTop = 0;
       var title = steps[i].getAttribute('data-title');
       if (title) announce(T.step + ' ' + (i + 1) + ' ' + T.of + ' ' + steps.length + ': ' + title);
       document.dispatchEvent(new CustomEvent('deck:step', { detail: { index: i, el: steps[i] } }));
@@ -148,7 +195,9 @@
   document.addEventListener('fullscreenchange', function () {
     var on = !!document.fullscreenElement;
     body.classList.toggle('is-fullscreen', on);
-    fsBtn.textContent = on ? T.fsExit : T.fs;
+    fsBtn.setAttribute('aria-label', on ? T.fsExit : T.fs);
+    fsBtn.title = (on ? T.fsExit : T.fs) + ' (F)';
+    fsBtn.setAttribute('aria-pressed', String(on));
   });
 
   function typing(el) {

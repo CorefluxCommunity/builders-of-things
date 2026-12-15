@@ -164,21 +164,21 @@ a { color: var(--primary-base); }
   display: flex;
   align-items: center;
   gap: var(--space-5);
-  padding: var(--space-3) var(--space-6);
+  padding: var(--space-2) var(--space-6);
   background: var(--background-primary);
   border-bottom: 1px solid var(--borders-low-contrast);
   position: sticky; top: 0; z-index: 20;
 }
-.topbar .logo { height: 30px; width: auto; display: block; margin: 7px 0; }
+.topbar .logo { height: 26px; width: auto; display: block; margin: 0; }
 .topbar .block-label {
   font-size: 16px; color: var(--foreground-muted); font-weight: 500;
   padding-left: var(--space-5); border-left: 1px solid var(--borders-low-contrast);
 }
 .activity-nav { margin-left: auto; display: flex; gap: var(--space-2); flex-wrap: wrap; }
 .activity-nav a {
-  font-size: 16px; font-weight: 600; text-decoration: none;
+  font-size: 15px; font-weight: 600; text-decoration: none;
   color: var(--foreground-base);
-  padding: var(--space-2) var(--space-4);
+  padding: 5px 14px;
   border-radius: 999px;
   border: 1px solid var(--borders-low-contrast);
   background: var(--background-primary);
@@ -186,10 +186,29 @@ a { color: var(--primary-base); }
 }
 .activity-nav a:hover { border-color: var(--borders-high-contrast); }
 .activity-nav a[aria-current="page"] { background: var(--surface-strong); color: var(--foreground-inverted); border-color: var(--surface-strong); }
+/* Atividade aberta: a barra no fundo do separador mostra o passo (--p vem de deck.js). / Open activity: the bar along the tab's bottom shows the step (--p is set by deck.js). */
+.activity-nav a[aria-current="page"]:not(.deck-link) {
+  background-image: linear-gradient(var(--primary-base), var(--primary-base));
+  background-repeat: no-repeat; background-position: left bottom;
+  background-size: calc(var(--p, 0) * 100%) 3px;
+  transition: background-size var(--dur) var(--ease);
+}
 .activity-nav .num { font-family: var(--font-mono); margin-right: 6px; opacity: 0.7; }
 
 /* ---------- Palco ---------- */
-main { flex: 1; display: flex; flex-direction: column; }
+/* Só o conteúdo rola: o documento nunca rola, cabeçalho e rodapé ficam no lugar e a barra de deslocamento aparece só dentro do conteúdo.
+   Only the content scrolls: the document never scrolls, header and footer stay put; the content area scrolls on its own. */
+html, body { overflow: hidden; }
+body { height: 100vh; height: 100dvh; min-height: 0; }
+.topbar, .deck-nav { flex: none; }
+main {
+  flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column;
+  overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain;
+}
+main > * { flex-shrink: 0; }
+/* Barras de deslocamento sempre escondidas (a roda, o trackpad e o teclado continuam a rolar). / Scrollbars always hidden (wheel, trackpad and keyboard still scroll). */
+*, *::before, *::after { scrollbar-width: none; -ms-overflow-style: none; }
+*::-webkit-scrollbar { display: none; width: 0; height: 0; }
 .stage { flex: 1; width: 100%; max-width: 1440px; margin: 0 auto; padding: var(--space-6) var(--space-6) var(--space-5); }
 .step { display: none; }
 .step.is-active { display: block; animation: step-in var(--dur) var(--ease); }
@@ -288,10 +307,14 @@ main { flex: 1; display: flex; flex-direction: column; }
 .deck-nav {
   position: sticky; bottom: 0; z-index: 20;
   display: flex; align-items: center; gap: var(--space-4);
-  padding: var(--space-3) var(--space-6);
+  padding: var(--space-2) var(--space-6);
   background: var(--background-primary);
   border-top: 1px solid var(--borders-low-contrast);
 }
+.deck-nav .btn { font-size: 16px; padding: 8px 18px; }
+/* Botão de recuar com contorno. / Back button with an outline. */
+.deck-nav .btn.back { border-color: var(--borders-high-contrast); }
+.deck-nav .btn.back:disabled { border-color: var(--borders-low-contrast); }
 .dots { display: flex; gap: var(--space-2); margin: 0 auto; align-items: center; }
 .dots button {
   width: 14px; height: 14px; border-radius: 999px; padding: 0; cursor: pointer;
@@ -299,7 +322,33 @@ main { flex: 1; display: flex; flex-direction: column; }
 }
 .dots button[aria-current="step"] { background: var(--primary-base); border-color: var(--primary-base); width: 32px; }
 .step-count { font-family: var(--font-mono); font-size: 16px; color: var(--foreground-muted); min-width: 80px; }
-.keys { font-size: 14px; color: var(--foreground-muted); }
+/* Atalhos só aparecem com o rato no rodapé ou com o foco nele (teclado). / Shortcut hints show only when the footer is hovered or has keyboard focus. */
+.keys { font-size: 14px; color: var(--foreground-muted); opacity: 0; transition: opacity var(--dur) var(--ease); }
+.deck-nav:hover .keys, .deck-nav:focus-within .keys { opacity: 1; }
+
+/* Em ecrãs mais estreitos as dicas flutuam sobre o rodapé em vez de ocuparem espaço. / On narrower screens the hints float above the footer instead of taking space. */
+@media (max-width: 1360px) {
+  .keys { position: absolute; right: var(--space-6); bottom: calc(100% + var(--space-2)); padding: 6px 12px; border-radius: 999px; background: var(--background-primary); border: 1px solid var(--borders-low-contrast); pointer-events: none; white-space: nowrap; }
+}
+
+/* Percurso do bloco nas páginas de atividade: Slides ✓ → Atividade (passos) → seguinte. / Block path on activity pages. */
+.chapter-trail { display: flex; align-items: center; gap: var(--space-2); margin: 0 auto; }
+.chapter-trail .seg {
+  display: inline-flex; align-items: center; gap: var(--space-2); white-space: nowrap;
+  font-size: 14px; font-weight: 600; line-height: 1; text-decoration: none;
+  padding: 7px 12px; border-radius: 999px;
+  color: var(--foreground-muted); background: var(--background-primary); border: 1px solid var(--borders-low-contrast);
+}
+.chapter-trail a.seg:hover { color: var(--foreground-base); border-color: var(--borders-high-contrast); }
+.chapter-trail .seg.done::before { content: "✓"; color: var(--positive-base); font-weight: 700; }
+.chapter-trail .seg.todo::after { content: "→"; opacity: 0.6; }
+.chapter-trail .seg.current { color: var(--foreground-high-contrast); background: var(--primary-soft); border-color: var(--primary-base); }
+.chapter-trail .bar { width: 22px; height: 2px; border-radius: 2px; background: var(--borders-low-contrast); }
+.chapter-trail .bar.done { background: var(--primary-base); }
+.chapter-trail .dots { margin: 0; gap: 6px; }
+.chapter-trail .dots button { width: 10px; height: 10px; border-width: 2px; }
+.chapter-trail .dots button.is-done { background: var(--primary-base); border-color: var(--primary-base); opacity: 0.7; }
+.chapter-trail .dots button[aria-current="step"] { width: 24px; opacity: 1; }
 kbd {
   font-family: var(--font-mono); font-size: 14px; padding: 1px 7px; border-radius: 6px;
   border: 1px solid var(--borders-high-contrast); background: var(--background-mid-tone);
@@ -347,3 +396,21 @@ kbd {
 .theme-toggle { --theme-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M20.5 14.6A8.5 8.5 0 0 1 9.4 3.5a8.5 8.5 0 1 0 11.1 11.1z'/%3E%3C/svg%3E"); }
 :root[data-theme="dark"] .theme-toggle { --theme-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='4.2' fill='black'/%3E%3Cpath d='M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8'/%3E%3C/svg%3E"); }
 .topbar .lang-switch + .theme-toggle { margin-left: calc(var(--space-2) - var(--space-5)); }
+
+/* ---------- Ecrã inteiro (só ícone, no cabeçalho) / Full screen (icon only, in the header) ---------- */
+.fs-toggle {
+  flex: none; width: 32px; height: 32px; padding: 0; cursor: pointer;
+  display: inline-grid; place-items: center;
+  color: var(--foreground-muted); background: var(--background-primary);
+  border: 1px solid var(--borders-low-contrast); border-radius: 999px;
+  transition: color var(--dur) var(--ease), border-color var(--dur) var(--ease);
+}
+.fs-toggle:hover { color: var(--primary-base); border-color: var(--borders-high-contrast); }
+.fs-toggle::before {
+  content: ""; width: 16px; height: 16px; background: currentColor;
+  -webkit-mask: var(--fs-icon) center / contain no-repeat; mask: var(--fs-icon) center / contain no-repeat;
+}
+/* Expandir (cantos para fora) e, em ecrã inteiro, recolher (cantos para dentro). / Expand (corners out); in full screen, collapse (corners in). */
+.fs-toggle { --fs-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5'/%3E%3C/svg%3E"); }
+.fs-toggle[aria-pressed="true"] { --fs-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5'/%3E%3C/svg%3E"); }
+.topbar .theme-toggle + .fs-toggle { margin-left: calc(var(--space-2) - var(--space-5)); }
