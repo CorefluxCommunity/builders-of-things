@@ -7,6 +7,19 @@
 <title>Block 2 slides: First contact with Coreflux</title>
 <link rel="stylesheet" href="../assets/concepts.css">
 <link rel="stylesheet" href="../assets/slides.css">
+<style>
+  /* 3D brick scene (Quick Guides brick kit), same look as block 1 */
+  .scene { background: radial-gradient(90% 80% at 75% 0%, rgba(250,99,23,.18), transparent 60%), #071a1f; border-radius: var(--radius-container); padding: 10px 14px; }
+  .scene svg { width: 100%; height: 100%; display: block; }
+  .sc-two { display: grid; grid-template-columns: 1.55fr 1fr; gap: var(--space-5); align-items: stretch; }
+  .sc-two .scene { height: 400px; }
+  .sc-two + .foot-note { margin-top: var(--space-3); }
+  .nlist { display: flex; flex-direction: column; gap: var(--space-2); justify-content: center; }
+  .nlist .nt { border-left: 4px solid var(--c, var(--primary-base)); padding: 4px 0 4px var(--space-3); }
+  .nlist .nt .k { font-family: var(--font-mono); font-size: 14px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: var(--foreground-muted); }
+  .nlist .nt h3 { font-size: 22px; margin: 2px 0; }
+  .nlist .nt p { font-size: 17px; color: var(--foreground-muted); margin: 0; }
+</style>
 </head>
 <body data-prev="bloco-1-silos.html#step-4" data-prev-label="Activity" data-next="bloco-2-arvore-uns.html" data-next-label="Activity">
 <a class="skip" href="#conteudo">Skip to content</a>
@@ -62,33 +75,35 @@
       <p class="foot-note">The historian is a PostgreSQL database, already holding a week of history.</p>
     </section>
 
-    <section class="step slide" data-title="MQTT in four words">
+    <section class="step slide" data-title="Wildcards: + and #">
       <div class="s-head">
-        <div class="eyebrow">MQTT</div>
-        <h2>Four words are enough</h2>
+        <div class="eyebrow">MQTT · Wildcards</div>
+        <h2>Two characters to subscribe to many topics</h2>
+        <p class="say">You already know publish and subscribe. Wildcards let one subscription catch a whole family of topics.</p>
       </div>
-      <div class="terms" style="--cols:4">
-        <div class="term"><span class="k">publish</span><h3>Publish</h3><p>Send a value to a topic.</p></div>
-        <div class="term"><span class="k">subscribe</span><h3>Subscribe</h3><p>Ask the broker for a topic's values.</p></div>
+      <div class="terms" style="--cols:2">
         <div class="term"><span class="k">+</span><h3>One level</h3><p>Any value at that level of the tree.</p><div class="ex"><code>afia/aveiro/alarms/+</code></div></div>
         <div class="term"><span class="k">#</span><h3>Everything below</h3><p>Every level from there down.</p><div class="ex"><code>afia/aveiro/stamping/#</code></div></div>
       </div>
-      <p class="foot-note">A <strong>retained</strong> value stays on the broker: whoever arrives later gets the last value straight away.</p>
+      <p class="foot-note">They only work when subscribing, never when publishing.</p>
     </section>
 
     <section class="step slide" data-title="LoT, Language of Things">
       <div class="s-head">
         <div class="eyebrow">LoT, Language of Things</div>
         <h2>Everything runs inside the broker</h2>
-        <p class="say">No middleware, no side scripts. Four building blocks for the morning.</p>
+        <p class="say">No middleware, no side scripts. One keyword, <code>DEFINE</code>, for every brick: four bricks for the morning, clicking onto the MQTT baseplate.</p>
       </div>
-      <div class="terms" style="--cols:4">
-        <div class="term"><span class="k">DEFINE CONNECTOR</span><h3>Connector</h3><p>Talks to the machine and publishes to topics.</p><div class="ex">Block 3</div></div>
-        <div class="term"><span class="k">DEFINE MODEL</span><h3>Model</h3><p>Joins loose values into a data schema.</p><div class="ex">Block 4</div></div>
-        <div class="term"><span class="k">DEFINE ACTION</span><h3>Action</h3><p>When X happens, do Y.</p><div class="ex">Blocks 2 and 4</div></div>
-        <div class="term"><span class="k">DEFINE RULE</span><h3>Rule</h3><p>Who can read and write where.</p><div class="ex">Blocks 4b and 8</div></div>
+      <div class="sc-two">
+        <div class="scene" data-scene="day" aria-label="The Coreflux MQTT Broker baseplate with four bricks on it, DEFINE CONNECTOR, DEFINE MODEL, DEFINE ACTION and DEFINE RULE, and on top of them a historian, a dashboard and AI agents."></div>
+        <div class="nlist">
+          <div class="nt" style="--c:#2c7f16"><span class="k">DEFINE CONNECTOR · Block 3</span><h3>Connector</h3><p>Talks to the machine and publishes to topics.</p></div>
+          <div class="nt" style="--c:#0c796b"><span class="k">DEFINE MODEL · Block 4</span><h3>Model</h3><p>Joins loose values into a data schema.</p></div>
+          <div class="nt" style="--c:#7e22ce"><span class="k">DEFINE ACTION · Blocks 2 and 4</span><h3>Action</h3><p>When X happens, do Y.</p></div>
+          <div class="nt" style="--c:#0a6deb"><span class="k">DEFINE RULE · Blocks 4b and 8</span><h3>Rule</h3><p>Who can read and write where.</p></div>
+        </div>
       </div>
-      <p class="foot-note">In the afternoon a fifth one joins: <code>DEFINE AGENT</code>.</p>
+      <p class="foot-note">On top: dashboards, historian and AI agents (Blocks 4 to 7). In the afternoon a fifth one joins: <code>DEFINE AGENT</code>.</p>
     </section>
 
     <section class="step slide" data-title="Reading an Action">
@@ -174,6 +189,13 @@ ON TOPIC "afia/aveiro/stamping/line_01/prensa_01/vibracao_mm_s" DO
   </div>
 </main>
 
+<script>
+window.SCENE_LABELS = {
+  day: { historian: "Historian", agents: "AI agents" }
+};
+</script>
+<script src="../assets/bricks/bricks.js"></script>
+<script src="../assets/scenes.js"></script>
 <script src="../assets/deck.js"></script>
 <script src="../assets/slides.js"></script>
 <script src="../assets/theme.js"></script>

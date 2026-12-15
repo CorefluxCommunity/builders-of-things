@@ -73,7 +73,7 @@ Os notebooks estão em [`lot-project/pt/`](lot-project/pt/) e [`lot-project/en/`
 <b>☀️ Manhã</b> · 09h30–13h00<br><sub>Da máquina ao contexto</sub>
 
 <table>
-<tr><td><code>09h45</code></td><td align="center"><b>1</b></td><td>De onde vêm os dados da fábrica</td><td align="center"></td></tr>
+<tr><td><code>09h45</code></td><td align="center"><b>1</b></td><td>Sair do silo, assentar na base</td><td align="center"></td></tr>
 <tr><td><code>10h25</code></td><td align="center"><b>2</b></td><td>Primeiro contacto com o Coreflux</td><td align="center"><code>00</code></td></tr>
 <tr><td><code>11h20</code></td><td align="center"><b>3</b></td><td>Ligar as máquinas</td><td align="center"><code>01</code></td></tr>
 <tr><td><code>12h05</code></td><td align="center"><b>4</b></td><td>Criar contexto: o UNS</td><td align="center"><code>02 · 03</code></td></tr>

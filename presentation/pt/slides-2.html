@@ -7,6 +7,19 @@
 <title>Slides do Bloco 2: Primeiro contacto com o Coreflux</title>
 <link rel="stylesheet" href="../assets/concepts.css">
 <link rel="stylesheet" href="../assets/slides.css">
+<style>
+  /* 3D brick scene (Quick Guides brick kit), same look as block 1 */
+  .scene { background: radial-gradient(90% 80% at 75% 0%, rgba(250,99,23,.18), transparent 60%), #071a1f; border-radius: var(--radius-container); padding: 10px 14px; }
+  .scene svg { width: 100%; height: 100%; display: block; }
+  .sc-two { display: grid; grid-template-columns: 1.55fr 1fr; gap: var(--space-5); align-items: stretch; }
+  .sc-two .scene { height: 400px; }
+  .sc-two + .foot-note { margin-top: var(--space-3); }
+  .nlist { display: flex; flex-direction: column; gap: var(--space-2); justify-content: center; }
+  .nlist .nt { border-left: 4px solid var(--c, var(--primary-base)); padding: 4px 0 4px var(--space-3); }
+  .nlist .nt .k { font-family: var(--font-mono); font-size: 14px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: var(--foreground-muted); }
+  .nlist .nt h3 { font-size: 22px; margin: 2px 0; }
+  .nlist .nt p { font-size: 17px; color: var(--foreground-muted); margin: 0; }
+</style>
 </head>
 <body data-prev="bloco-1-silos.html#passo-4" data-prev-label="Atividade" data-next="bloco-2-arvore-uns.html" data-next-label="Atividade">
 <a class="skip" href="#conteudo">Saltar para o conteúdo</a>
@@ -62,33 +75,35 @@
       <p class="foot-note">O historian é uma base de dados PostgreSQL, já com uma semana de história.</p>
     </section>
 
-    <section class="step slide" data-title="MQTT em quatro palavras">
+    <section class="step slide" data-title="Wildcards: + e #">
       <div class="s-head">
-        <div class="eyebrow">MQTT</div>
-        <h2>Quatro palavras chegam</h2>
+        <div class="eyebrow">MQTT · Wildcards</div>
+        <h2>Dois carateres para subscrever vários tópicos</h2>
+        <p class="say">Já sabes publicar e subscrever. Os wildcards deixam uma só subscrição apanhar uma família de tópicos.</p>
       </div>
-      <div class="terms" style="--cols:4">
-        <div class="term"><span class="k">publish</span><h3>Publicar</h3><p>Enviar um valor para um tópico.</p></div>
-        <div class="term"><span class="k">subscribe</span><h3>Subscrever</h3><p>Pedir ao broker os valores de um tópico.</p></div>
+      <div class="terms" style="--cols:2">
         <div class="term"><span class="k">+</span><h3>Um nível</h3><p>Qualquer valor nesse nível da árvore.</p><div class="ex"><code>afia/aveiro/alarms/+</code></div></div>
         <div class="term"><span class="k">#</span><h3>Tudo abaixo</h3><p>Todos os níveis a partir dali.</p><div class="ex"><code>afia/aveiro/stamping/#</code></div></div>
       </div>
-      <p class="foot-note">Um valor <strong>retained</strong> fica guardado no broker: quem chega depois recebe logo o último valor.</p>
+      <p class="foot-note">Só valem ao subscrever, nunca ao publicar.</p>
     </section>
 
     <section class="step slide" data-title="LoT, Language of Things">
       <div class="s-head">
         <div class="eyebrow">LoT, Language of Things</div>
         <h2>Tudo corre dentro do broker</h2>
-        <p class="say">Sem middleware, sem scripts à parte. Quatro blocos para a manhã.</p>
+        <p class="say">Sem middleware, sem scripts à parte. Uma palavra-chave, <code>DEFINE</code>, para cada peça: quatro peças para a manhã, a encaixar na placa de base MQTT.</p>
       </div>
-      <div class="terms" style="--cols:4">
-        <div class="term"><span class="k">DEFINE CONNECTOR</span><h3>Connector</h3><p>Fala com a máquina e publica em tópicos.</p><div class="ex">Bloco 3</div></div>
-        <div class="term"><span class="k">DEFINE MODEL</span><h3>Model</h3><p>Junta valores soltos num esquema de dados.</p><div class="ex">Bloco 4</div></div>
-        <div class="term"><span class="k">DEFINE ACTION</span><h3>Action</h3><p>Quando acontece X, faz Y.</p><div class="ex">Blocos 2 e 4</div></div>
-        <div class="term"><span class="k">DEFINE RULE</span><h3>Rule</h3><p>Quem pode ler e escrever onde.</p><div class="ex">Blocos 4b e 8</div></div>
+      <div class="sc-two">
+        <div class="scene" data-scene="day" aria-label="A placa de base do Coreflux MQTT Broker com quatro peças, DEFINE CONNECTOR, DEFINE MODEL, DEFINE ACTION e DEFINE RULE, e por cima um historian, um dashboard e agentes de IA."></div>
+        <div class="nlist">
+          <div class="nt" style="--c:#2c7f16"><span class="k">DEFINE CONNECTOR · Bloco 3</span><h3>Connector</h3><p>Fala com a máquina e publica em tópicos.</p></div>
+          <div class="nt" style="--c:#0c796b"><span class="k">DEFINE MODEL · Bloco 4</span><h3>Model</h3><p>Junta valores soltos num esquema de dados.</p></div>
+          <div class="nt" style="--c:#7e22ce"><span class="k">DEFINE ACTION · Blocos 2 e 4</span><h3>Action</h3><p>Quando acontece X, faz Y.</p></div>
+          <div class="nt" style="--c:#0a6deb"><span class="k">DEFINE RULE · Blocos 4b e 8</span><h3>Rule</h3><p>Quem pode ler e escrever onde.</p></div>
+        </div>
       </div>
-      <p class="foot-note">À tarde junta-se o quinto: <code>DEFINE AGENT</code>.</p>
+      <p class="foot-note">Por cima: dashboards, historian e agentes de IA (Blocos 4 a 7). À tarde junta-se o quinto: <code>DEFINE AGENT</code>.</p>
     </section>
 
     <section class="step slide" data-title="Ler uma Action">
@@ -174,6 +189,13 @@ ON TOPIC "afia/aveiro/stamping/line_01/prensa_01/vibracao_mm_s" DO
   </div>
 </main>
 
+<script>
+window.SCENE_LABELS = {
+  day: { historian: "Historian", agents: "Agentes IA" }
+};
+</script>
+<script src="../assets/bricks/bricks.js"></script>
+<script src="../assets/scenes.js"></script>
 <script src="../assets/deck.js"></script>
 <script src="../assets/slides.js"></script>
 <script src="../assets/theme.js"></script>

@@ -73,7 +73,7 @@ Notebooks are in [`lot-project/en/`](lot-project/en/) and [`lot-project/pt/`](lo
 <b>☀️ Morning</b> · 09:30–13:00<br><sub>From machine to context</sub>
 
 <table>
-<tr><td><code>09:45</code></td><td align="center"><b>1</b></td><td>Where the plant's data comes from</td><td align="center"></td></tr>
+<tr><td><code>09:45</code></td><td align="center"><b>1</b></td><td>Out of the silo, onto the baseplate</td><td align="center"></td></tr>
 <tr><td><code>10:25</code></td><td align="center"><b>2</b></td><td>First contact with Coreflux</td><td align="center"><code>00</code></td></tr>
 <tr><td><code>11:20</code></td><td align="center"><b>3</b></td><td>Connecting the machines</td><td align="center"><code>01</code></td></tr>
 <tr><td><code>12:05</code></td><td align="center"><b>4</b></td><td>Creating context: the UNS</td><td align="center"><code>02 · 03</code></td></tr>

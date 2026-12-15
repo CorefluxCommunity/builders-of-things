@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script>(function(){var t;try{t=localStorage.getItem('bot-theme')}catch(e){}if(t!=='dark'&&t!=='light'){try{t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'}catch(e){t='light'}}document.documentElement.setAttribute('data-theme',t)})()</script>
-<title>Block 1 slides: Where the plant's data comes from</title>
+<title>Block 1 slides: Out of the silo, onto the baseplate</title>
 <link rel="stylesheet" href="../assets/concepts.css">
 <link rel="stylesheet" href="../assets/slides.css">
 <style>
@@ -16,6 +16,63 @@
   .net text.ct { fill: var(--foreground-inverted); font-size: 13px; }
   .silo .val { font-family: var(--font-mono); font-size: 40px; font-weight: 600; color: var(--foreground-high-contrast); line-height: 1.1; }
   .silo .val small { font-size: 20px; color: var(--foreground-muted); }
+
+  /* Tempting fixes: a compact flow above the solves / misses pair */
+  .flow.mini { margin-bottom: var(--space-5); }
+  .flow.mini > .node { padding: var(--space-3) var(--space-4); }
+  .flow.mini .node h3 { font-size: 21px; }
+  .flow.mini .node p { font-size: 15px; }
+  .flow.mini > .arrow { flex-basis: 48px; }
+  .vs .side.miss { border-color: var(--negative-line); }
+  .vs .side h4 { font-family: var(--font-mono); font-size: 15px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; color: var(--foreground-muted); margin: 0; }
+  .vs .side.miss h4 { color: var(--negative-base); }
+  .vs .side.ok h4 { color: var(--positive-base); }
+
+  /* Comparison table marks */
+  .s-table td.y { color: var(--positive-base); font-weight: 700; }
+  .s-table td.n { color: var(--negative-base); font-weight: 700; }
+  .s-table td.p { color: var(--foreground-muted); }
+  .s-table tr.us td { background: var(--primary-soft); }
+  .s-table tr.us td:first-child { font-weight: 700; }
+
+  /* 3D brick scenes (Quick Guides brick kit) */
+  .scene { background: radial-gradient(90% 80% at 75% 0%, rgba(250,99,23,.18), transparent 60%), #071a1f; border-radius: var(--radius-container); padding: 10px 14px; }
+  .scene svg { width: 100%; height: 100%; display: block; }
+  .sc-two { display: grid; grid-template-columns: 1.55fr 1fr; gap: var(--space-5); align-items: stretch; }
+  .sc-two .scene { height: 400px; }
+  .sc-two .scene.short { height: 350px; }
+  .sc-two + .foot-note { margin-top: var(--space-3); }
+  .nlist { display: flex; flex-direction: column; gap: var(--space-2); justify-content: center; }
+  .nlist .nt { border-left: 4px solid var(--c, var(--primary-base)); padding: 4px 0 4px var(--space-3); }
+  .nlist .nt .k { font-family: var(--font-mono); font-size: 14px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: var(--foreground-muted); }
+  .nlist .nt h3 { font-size: 22px; margin: 2px 0; }
+  .nlist .nt p { font-size: 17px; color: var(--foreground-muted); margin: 0; }
+
+  /* Bridge IT/OT: OT on the left, the broker in the middle, IT on the right */
+  .bridge { display: grid; grid-template-columns: 1fr 1.35fr 1fr; gap: var(--space-4); align-items: stretch; }
+  .bridge .col { display: flex; flex-direction: column; gap: var(--space-2); }
+  .bridge .col > .k { font-family: var(--font-mono); font-size: 15px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: var(--foreground-muted); margin-bottom: var(--space-1); }
+  .bridge .chip { background: var(--background-primary); border: 1px solid var(--borders-low-contrast); border-radius: 10px; padding: 10px 14px; font-size: 18px; }
+  .bridge .chip code { font-size: 14px; color: var(--foreground-muted); display: block; }
+  .bridge .hubcore { background: var(--surface-strong); color: var(--foreground-inverted); border-radius: var(--radius-container); padding: var(--space-5); display: flex; flex-direction: column; gap: var(--space-2); }
+  .bridge .hubcore h3 { color: var(--foreground-inverted); font-size: 26px; }
+  .bridge .hubcore .ln { border-top: 1px solid rgba(255,255,255,.18); padding-top: var(--space-2); font-size: 18px; }
+  .bridge .hubcore .ln b { color: #fa6317; font-family: var(--font-mono); font-size: 15px; display: block; }
+
+  /* QoS: one card per level, each with its exchange drawn */
+  .qos { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-4); }
+  .qos .q { background: var(--background-primary); border: 1px solid var(--borders-low-contrast); border-radius: var(--radius-container); padding: var(--space-4) var(--space-5); }
+  .qos .q .lvl { font-family: var(--font-mono); font-size: 15px; font-weight: 700; color: var(--primary-base); letter-spacing: .04em; }
+  .qos .q h3 { font-size: 26px; margin: 2px 0 var(--space-2); }
+  .qos .q p { font-size: 17px; color: var(--foreground-muted); margin: var(--space-2) 0 0; }
+  .qos .q p b { color: var(--foreground-high-contrast); }
+  .seq { width: 100%; height: 150px; display: block; }
+  .seq .life { stroke: var(--borders-high-contrast); stroke-width: 2; stroke-dasharray: 3 5; }
+  .seq .who { font-family: var(--font-mono); font-size: 12px; font-weight: 700; fill: var(--foreground-muted); text-anchor: middle; }
+  .seq .m { stroke: var(--primary-base); stroke-width: 2.5; marker-end: url(#seq-arrow); }
+  .seq .m.back { stroke: var(--positive-base); marker-end: url(#seq-arrow-back); }
+  .seq .lbl { font-family: var(--font-mono); font-size: 11.5px; font-weight: 700; fill: var(--foreground-base); text-anchor: middle; }
+  .seq .lost { font-family: var(--font-mono); font-size: 11.5px; fill: var(--foreground-muted); text-anchor: middle; }
 </style>
 </head>
 <body data-prev="index.html" data-prev-label="The day" data-next="bloco-1-silos.html" data-next-label="Activity">
@@ -34,15 +91,21 @@
   <a class="lang-switch" href="../pt/slides-1.html" hreflang="pt-PT" lang="pt-PT" title="Versão em português">PT</a>
   <button type="button" class="theme-toggle" aria-pressed="false" aria-label="Switch to dark theme" title="Switch to dark theme"></button>
 </header>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <marker id="seq-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#eb470b"/></marker>
+    <marker id="seq-arrow-back" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2c7f16"/></marker>
+  </defs>
+</svg>
 
 <main id="conteudo">
   <div class="stage slides">
 
-    <section class="step slide s-title" data-title="Where the plant's data comes from">
+    <section class="step slide s-title" data-title="Out of the silo, onto the baseplate">
       <div class="num">Block 1, 09:45</div>
-      <h1>Where the plant's data comes from</h1>
-      <div class="meta"><span class="pill">40 min</span><span class="pill">Concepts and 4 activities</span></div>
-      <div class="analogy"><span class="tag">Analogy</span><p>A plant without a UNS is a city without street names. With a UNS, anyone can find any piece of data.</p></div>
+      <h1>Out of the silo, onto the baseplate</h1>
+      <div class="meta"><span class="pill">40 min</span><span class="pill">Three tempting fixes</span><span class="pill primary">MQTT foundation</span></div>
+      <div class="analogy"><span class="tag">Analogy</span><p>The plant's data is stuck in silos. MQTT gives each value a name and carries it to whoever needs it. The UNS tree is where those names live.</p></div>
     </section>
 
     <section class="step slide" data-title="Where data comes from">
@@ -62,75 +125,139 @@
       </div>
     </section>
 
-    <section class="step slide" data-title="Silos">
+    <section class="step slide" data-title="One press, three truths">
       <div class="s-head">
         <div class="eyebrow">The problem</div>
         <h2>One press, three truths</h2>
-        <p class="say">Each system keeps its own copy. Nobody knows which one is right, and connecting them is expensive.</p>
+        <p class="say">Ask one question: is the press vibrating too much? Three systems give three answers.</p>
       </div>
       <div class="terms silo">
         <div class="term"><span class="k">PLC</span><div class="val">4.1 <small>mm/s</small></div><p>Live, but only people next to the machine see it.</p></div>
         <div class="term"><span class="k">SCADA</span><div class="val">3.8 <small>mm/s</small></div><p>Five minutes old, under another variable name.</p></div>
         <div class="term"><span class="k">MES</span><div class="val">— </div><p>Knows nothing about vibration. It only counts parts.</p></div>
       </div>
-      <p class="foot-note">Activity 1, Silos: connect the three sources to the broker and watch the data leave the silo.</p>
     </section>
 
-    <section class="step slide" data-title="MQTT broker">
+    <section class="step slide" data-title="The real problem">
       <div class="s-head">
-        <div class="eyebrow">MQTT broker</div>
-        <h2>A post office</h2>
-        <p class="say">Whoever has data <strong>publishes</strong>. Whoever needs it <strong>subscribes</strong>. Nobody connects to anybody directly.</p>
+        <div class="eyebrow">The real problem</div>
+        <h2>A silo is not where data is stored. It is data only its owner can read.</h2>
+        <p class="say">Three things are missing, wherever the data sits.</p>
       </div>
-      <div class="flow">
-        <div class="node"><span class="k">Publishes</span><h3>Press 01</h3><p>«My vibration is 4.1 mm/s.»</p></div>
-        <div class="arrow">→</div>
-        <div class="node hot"><span class="k">Broker</span><h3>Coreflux</h3><p>Receives and delivers to whoever asked for that topic.</p></div>
-        <div class="arrow">→</div>
-        <div class="node"><span class="k">Subscribe</span><h3>Screen, historian, agent</h3><p>Each one gets the same message, at the same time.</p></div>
+      <div class="terms">
+        <div class="term"><span class="k">No shared name</span><h3>Each system names it its own way</h3><p>Register 8 in the PLC, a tag in SCADA, a column in the MES. Same value, three addresses.</p></div>
+        <div class="term"><span class="k">No shared now</span><h3>Copies of different ages</h3><p>4.1 live, 3.8 five minutes old. Nobody knows which one to trust.</p></div>
+        <div class="term"><span class="k">No shared way in</span><h3>Every reader builds its own link</h3><p>A new screen, report or agent needs an integration with each system it reads.</p></div>
       </div>
+      <p class="foot-note">Keep these three in mind. Every fix on the next slides gets tested against them.</p>
     </section>
 
-    <section class="step slide" data-title="Topic and ISA-95">
+    <section class="step slide" data-title="Fix 1: one database">
       <div class="s-head">
-        <div class="eyebrow">Topic and ISA-95</div>
-        <h2>Every value has an address</h2>
-        <p class="say">The topic says where the data lives, from general to specific. The levels follow <span class="nw">ISA-95</span>.</p>
+        <div class="eyebrow">Tempting fix 1</div>
+        <h2>Put everything in one database</h2>
       </div>
-      <div class="anatomy" aria-label="afia slash aveiro slash stamping slash line_01 slash prensa_01 slash vibracao_mm_s">
-        <span class="seg"><b>afia</b><i>enterprise</i></span><span class="slash">/</span>
-        <span class="seg"><b>aveiro</b><i>site</i></span><span class="slash">/</span>
-        <span class="seg"><b>stamping</b><i>area</i></span><span class="slash">/</span>
-        <span class="seg"><b>line_01</b><i>line</i></span><span class="slash">/</span>
-        <span class="seg"><b>prensa_01</b><i>equipment</i></span><span class="slash">/</span>
-        <span class="seg metric"><b>vibracao_mm_s</b><i>metric</i></span>
+      <div class="flow mini">
+        <div class="node"><span class="k">Sources</span><h3>PLC, SCADA, MES</h3><p>Each in its own language.</p></div>
+        <div class="arrow">→</div>
+        <div class="node"><span class="k">Import jobs</span><h3>One per source</h3><p>Read, map, insert.</p></div>
+        <div class="arrow">→</div>
+        <div class="node hot"><span class="k">Central</span><h3>One database</h3><p>Every value, in rows.</p></div>
+        <div class="arrow">→</div>
+        <div class="node"><span class="k">Readers</span><h3>Screens, reports</h3><p>Query it, again and again.</p></div>
       </div>
-      <div class="rules">
-        <div class="rule"><span class="yes">line_01</span><span class="no">Line 01</span><p>Lower case, no spaces.</p></div>
-        <div class="rule"><span class="yes">temp_oleo_c</span><span class="no">temp-óleo-°C</span><p>snake_case, no accents or symbols.</p></div>
-        <div class="rule"><span class="yes">vibracao_mm_s</span><span class="no">vibracao</span><p>The unit goes in the name.</p></div>
-        <div class="rule"><span class="yes">a/b/c</span><span class="no">a.b.c</span><p>Only <code>/</code> separates levels.</p></div>
-      </div>
-    </section>
-
-    <section class="step slide" data-title="Unified Namespace">
-      <div class="two wide-left">
-        <div>
-          <div class="eyebrow">Unified Namespace (UNS)</div>
-          <h2>One tree for the whole plant</h2>
-          <p class="say">Predictable addresses: if you know where one press is, you can find the temperature of any press without asking anyone.</p>
-          <p class="say">The UNS shows <strong>the state right now</strong>: the last value of each topic.</p>
+      <div class="vs">
+        <div class="side ok">
+          <h4>What it solves</h4>
+          <ul><li>One place to look back</li><li>History for trends and reports</li></ul>
         </div>
-        <pre class="tree">afia/aveiro/
-├── stamping/line_01/prensa_01/<span class="me">vibracao_mm_s</span>
-├── body_shop/line_01/celula_soldadura_03/
-├── paint/line_01/forno_cura_01/
-├── assembly/line_01/estacao_aperto_05/
-├── utilities/site/energia_ar/
-├── enterprise/mes/ordem_atual
-├── <span class="fn">kpi/</span>oee/prensa_01      <span class="lv">functional</span>
-└── <span class="fn">alarms/</span>prensa_01         <span class="lv">functional</span></pre>
+        <div class="side miss">
+          <h4>What stays a silo</h4>
+          <ul>
+            <li>Each source still needs its own import job: the links moved, they did not go away</li>
+            <li>Rows arrive as tags; the name and the unit live in someone's head</li>
+            <li>Readers keep asking for the latest row, so "now" is as old as the last import</li>
+          </ul>
+        </div>
       </div>
+    </section>
+
+    <section class="step slide" data-title="Fix 2: all in the cloud">
+      <div class="s-head">
+        <div class="eyebrow">Tempting fix 2</div>
+        <h2>Send everything to the cloud</h2>
+      </div>
+      <div class="flow mini">
+        <div class="node"><span class="k">Plant</span><h3>Every machine</h3><p>Every tag, at full rate.</p></div>
+        <div class="arrow">→</div>
+        <div class="node"><span class="k">WAN</span><h3>The site's link</h3><p>One path out.</p></div>
+        <div class="arrow">→</div>
+        <div class="node hot"><span class="k">Cloud</span><h3>One platform</h3><p>Storage and compute.</p></div>
+        <div class="arrow">→</div>
+        <div class="node"><span class="k">Readers</span><h3>Dashboards, AI</h3><p>From anywhere.</p></div>
+      </div>
+      <div class="vs">
+        <div class="side ok">
+          <h4>What it solves</h4>
+          <ul><li>Reach from any site and any office</li><li>Compute for analysis across sites</li></ul>
+        </div>
+        <div class="side miss">
+          <h4>What stays a silo</h4>
+          <ul>
+            <li>The plant now depends on the link: when it drops, a decision on the line waits</li>
+            <li>The round trip is too slow for a decision on the line</li>
+            <li>Raw tags at full rate move the mess upstream, not the meaning</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="step slide" data-title="Fix 3: wire them together">
+      <div class="s-head">
+        <div class="eyebrow">Tempting fix 3</div>
+        <h2>Keep every system, and wire them together</h2>
+        <p class="say">Nothing to replace, and each link looks small. Then the next system arrives.</p>
+      </div>
+      <div class="vs">
+        <div class="side miss">
+          <svg class="net" viewBox="0 0 300 230" role="img" aria-label="Five systems all connected to each other: ten links">
+            <line class="e" x1="150" y1="25" x2="240" y2="91"/><line class="e" x1="150" y1="25" x2="206" y2="197"/><line class="e" x1="150" y1="25" x2="94" y2="197"/><line class="e" x1="150" y1="25" x2="60" y2="91"/>
+            <line class="e" x1="240" y1="91" x2="206" y2="197"/><line class="e" x1="240" y1="91" x2="94" y2="197"/><line class="e" x1="240" y1="91" x2="60" y2="91"/>
+            <line class="e" x1="206" y1="197" x2="94" y2="197"/><line class="e" x1="206" y1="197" x2="60" y2="91"/><line class="e" x1="94" y1="197" x2="60" y2="91"/>
+            <circle class="n" cx="150" cy="25" r="22"/><text x="150" y="29">PLC</text>
+            <circle class="n" cx="240" cy="91" r="22"/><text x="240" y="95">SCADA</text>
+            <circle class="n" cx="206" cy="197" r="22"/><text x="206" y="201">MES</text>
+            <circle class="n" cx="94" cy="197" r="22"/><text x="94" y="201">ERP</text>
+            <circle class="n" cx="60" cy="91" r="22"/><text x="60" y="95">AI</text>
+          </svg>
+          <div class="big">10</div><p>links for five systems. Eight systems need 28.</p>
+        </div>
+        <div class="side miss">
+          <h4>What stays a silo</h4>
+          <ul>
+            <li>Every new system links to all the others</li>
+            <li>A change in one system breaks the links of everyone who reads it</li>
+            <li>Each system still keeps its own copy: the three truths stay</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="step slide" data-title="What each fix leaves out">
+      <div class="s-head">
+        <div class="eyebrow">Side by side</div>
+        <h2>Each fix moves the data. None gives it a shared name.</h2>
+      </div>
+      <table class="s-table">
+        <thead><tr><th></th><th>One database</th><th>All in the cloud</th><th>Wired together</th><th>Coreflux MQTT Broker, one tree</th></tr></thead>
+        <tbody>
+          <tr><td>One name per value</td><td class="n">No</td><td class="n">No</td><td class="n">No</td><td class="y">Yes, the topic</td></tr>
+          <tr><td>The value right now</td><td class="p">As of the last import</td><td class="p">After the round trip</td><td class="p">Per copy</td><td class="y">Yes, pushed</td></tr>
+          <tr><td>History</td><td class="y">Yes</td><td class="y">Yes</td><td class="n">No</td><td class="y">The historian subscribes</td></tr>
+          <tr><td>A new reader, no new integration</td><td class="n">No</td><td class="p">Inside the cloud only</td><td class="n">No</td><td class="y">Yes, it subscribes</td></tr>
+          <tr><td>The plant runs if the link drops</td><td class="y">Yes</td><td class="n">No</td><td class="y">Yes</td><td class="y">Yes, the broker is on site</td></tr>
+        </tbody>
+      </table>
     </section>
 
     <section class="step slide" data-title="A single source of truth">
@@ -169,62 +296,191 @@
       </div>
     </section>
 
-    <section class="step slide" data-title="Now and memory">
+    <section class="step slide" data-title="MQTT is the baseplate">
       <div class="s-head">
-        <div class="eyebrow">State and memory</div>
-        <h2>The UNS tells you now. The historian remembers.</h2>
+        <div class="eyebrow">The foundation</div>
+        <h2>MQTT is the baseplate, not the build</h2>
+        <p class="say">It gives every value a place and a way to travel. What you build today clicks on top.</p>
       </div>
-      <div class="vs">
-        <div class="side">
-          <span class="pill">UNS, the notice board</span>
-          <div class="big">4.1 <span style="font-size:28px;color:var(--foreground-muted)">mm/s</span></div>
-          <p>Only the last value. Answers <strong>«how is it now?»</strong></p>
-        </div>
-        <div class="side good">
-          <span class="pill primary">Historian, the logbook</span>
-          <ul>
-            <li>Every value with date and time</li>
-            <li>Shifts, trends, «since when?»</li>
-            <li>Only what is worth keeping</li>
-          </ul>
-          <p>Answers <strong>«how was it yesterday?»</strong> More in Block 4b.</p>
+      <div class="sc-two">
+        <div class="scene" data-scene="baseplate" aria-label="The Coreflux MQTT Broker baseplate on its own: a press publishes one topic and a screen receives it. Above the plate, not yet clicked in, float the Connector, Model, Action and Rule bricks."></div>
+        <div class="nlist">
+          <div class="nt"><span class="k">MQTT</span><h3>Message Queuing Telemetry Transport</h3><p>A light protocol for moving messages under a name. Made for telemetry: small messages, unreliable links.</p></div>
+          <div class="nt" style="--c:var(--foreground-high-contrast)"><span class="k">What the baseplate gives</span><h3>Publish and subscribe, QoS, retained</h3><p>The three ideas on the next slides. The rest comes later.</p></div>
+          <div class="nt" style="--c:#2c7f16"><span class="k">What clicks on top</span><h3>Connectors, Models, Actions, Rules</h3><p>Introduced in Block 2. MQTT moves the data; the Coreflux MQTT Broker works on it.</p></div>
         </div>
       </div>
     </section>
 
-    <section class="step slide" data-title="AIoT">
+    <section class="step slide" data-title="Publish and subscribe">
       <div class="s-head">
-        <div class="eyebrow">AIoT = AI + IoT</div>
-        <h2>What AI adds, and what it does not</h2>
+        <div class="eyebrow">Idea 1 · Publish and subscribe</div>
+        <h2>Publish once, under a name. Whoever needs it subscribes.</h2>
+        <p class="say">Like a post office, nobody connects to anybody directly: everyone connects to the Coreflux MQTT Broker.</p>
       </div>
-      <div class="vs">
-        <div class="side good">
-          <h3>It adds</h3>
-          <ul>
-            <li>Asking the plant in natural language</li>
-            <li>Cross-checking data from several machines</li>
-            <li>Explaining an alarm and suggesting what to check</li>
-            <li>Proposing small decisions</li>
-          </ul>
-        </div>
-        <div class="side">
-          <h3>It does not add</h3>
-          <ul>
-            <li>Data that was never collected</li>
-            <li>Names and context nobody provided</li>
-            <li>Critical or safety decisions</li>
-          </ul>
+      <div class="sc-two">
+        <div class="scene" data-scene="publish" aria-label="A baseplate printed Coreflux, Programmable MQTT Broker. Press 01 publishes to one orange topic; a screen, a historian and an agent receive it."></div>
+        <div class="nlist">
+          <div class="nt" style="--c:#55757e"><span class="k">Publishes</span><h3>Press 01</h3><p>«My vibration is 4.1 mm/s.»</p></div>
+          <div class="nt"><span class="k">The broker</span><h3>Coreflux MQTT Broker</h3><p>Receives and delivers to whoever asked for that topic.</p></div>
+          <div class="nt" style="--c:#55757e"><span class="k">Subscribe</span><h3>Screen, historian, agent</h3><p>Each one gets the same message, at the same time. The press does not know they exist.</p></div>
         </div>
       </div>
-      <p class="big-quote" style="margin-top:var(--space-6)">Agents <em>propose</em>. People <em>decide</em>.</p>
+    </section>
+
+    <section class="step slide" data-title="QoS">
+      <div class="s-head">
+        <div class="eyebrow">Idea 2 · QoS, quality of service</div>
+        <h2>How sure must the message be to arrive?</h2>
+        <p class="say">Three levels. The higher the level, the more messages on the wire.</p>
+      </div>
+      <div class="qos">
+        <div class="q">
+          <span class="lvl">QoS 0</span><h3>At most once</h3>
+          <svg class="seq" viewBox="0 0 300 150" role="img" aria-label="Publisher sends PUBLISH to the broker; no reply comes back.">
+            <line class="life" x1="40" y1="24" x2="40" y2="146"/><line class="life" x1="260" y1="24" x2="260" y2="146"/>
+            <text class="who" x="40" y="14">PUBLISHER</text><text class="who" x="260" y="14">BROKER</text>
+            <line class="m" x1="44" y1="52" x2="254" y2="66"/><text class="lbl" x="150" y="48">PUBLISH</text>
+            <text class="lost" x="150" y="112">no reply</text>
+          </svg>
+          <p>Sent once, no confirmation. If the link drops, it is lost.</p>
+          <p><b>For:</b> a reading that refreshes every second.</p>
+        </div>
+        <div class="q">
+          <span class="lvl">QoS 1</span><h3>At least once</h3>
+          <svg class="seq" viewBox="0 0 300 150" role="img" aria-label="Publisher sends PUBLISH; the broker answers PUBACK.">
+            <line class="life" x1="40" y1="24" x2="40" y2="146"/><line class="life" x1="260" y1="24" x2="260" y2="146"/>
+            <text class="who" x="40" y="14">PUBLISHER</text><text class="who" x="260" y="14">BROKER</text>
+            <line class="m" x1="44" y1="52" x2="254" y2="66"/><text class="lbl" x="150" y="48">PUBLISH</text>
+            <line class="m back" x1="256" y1="100" x2="46" y2="114"/><text class="lbl" x="150" y="96">PUBACK</text>
+          </svg>
+          <p>Resent until the broker confirms. It may arrive twice.</p>
+          <p><b>For:</b> an alarm that must arrive.</p>
+        </div>
+        <div class="q">
+          <span class="lvl">QoS 2</span><h3>Exactly once</h3>
+          <svg class="seq" viewBox="0 0 300 150" role="img" aria-label="Four steps: PUBLISH, PUBREC, PUBREL, PUBCOMP.">
+            <line class="life" x1="40" y1="24" x2="40" y2="146"/><line class="life" x1="260" y1="24" x2="260" y2="146"/>
+            <text class="who" x="40" y="14">PUBLISHER</text><text class="who" x="260" y="14">BROKER</text>
+            <line class="m" x1="44" y1="40" x2="254" y2="50"/><text class="lbl" x="150" y="37">PUBLISH</text>
+            <line class="m back" x1="256" y1="70" x2="46" y2="80"/><text class="lbl" x="150" y="67">PUBREC</text>
+            <line class="m" x1="44" y1="100" x2="254" y2="110"/><text class="lbl" x="150" y="97">PUBREL</text>
+            <line class="m back" x1="256" y1="130" x2="46" y2="140"/><text class="lbl" x="150" y="127">PUBCOMP</text>
+          </svg>
+          <p>A four-step handshake. It arrives once, never twice.</p>
+          <p><b>For:</b> a count or a command that must not double.</p>
+        </div>
+      </div>
+      <p class="foot-note">QoS is set on each leg: publisher to broker, and broker to subscriber.</p>
+    </section>
+
+    <section class="step slide" data-title="Retained message">
+      <div class="s-head">
+        <div class="eyebrow">Idea 3 · Retained message</div>
+        <h2>Whoever arrives late still gets the last value</h2>
+        <p class="say">A message published as retained stays on the broker, one per topic, until a new one replaces it.</p>
+      </div>
+      <div class="flow">
+        <div class="node"><span class="k">09:00 · publishes</span><h3>Press 01</h3><p>«4.1 mm/s», marked retained.</p></div>
+        <div class="arrow">→</div>
+        <div class="node hot"><span class="k">Keeps it</span><h3>Coreflux MQTT Broker</h3><p>The last value of the topic, ready for whoever asks.</p></div>
+        <div class="arrow">→</div>
+        <div class="node"><span class="k">09:10 · subscribes</span><h3>A new screen</h3><p>Gets 4.1 at once, without waiting for the next reading.</p></div>
+      </div>
+      <p class="foot-note">That is why the tree can always show the state right now: the last value of each topic.</p>
+    </section>
+
+    <section class="step slide" data-title="Topic and ISA-95">
+      <div class="s-head">
+        <div class="eyebrow">Topic and ISA-95</div>
+        <h2>Every value has an address</h2>
+        <p class="say">The topic says where the data lives, from general to specific. The levels follow <span class="nw">ISA-95</span>.</p>
+      </div>
+      <div class="anatomy" aria-label="afia slash aveiro slash stamping slash line_01 slash prensa_01 slash vibracao_mm_s">
+        <span class="seg"><b>afia</b><i>enterprise</i></span><span class="slash">/</span>
+        <span class="seg"><b>aveiro</b><i>site</i></span><span class="slash">/</span>
+        <span class="seg"><b>stamping</b><i>area</i></span><span class="slash">/</span>
+        <span class="seg"><b>line_01</b><i>line</i></span><span class="slash">/</span>
+        <span class="seg"><b>prensa_01</b><i>equipment</i></span><span class="slash">/</span>
+        <span class="seg metric"><b>vibracao_mm_s</b><i>metric</i></span>
+      </div>
+      <div class="rules">
+        <div class="rule"><span class="yes">line_01</span><span class="no">Line 01</span><p>Lower case, no spaces.</p></div>
+        <div class="rule"><span class="yes">temp_oleo_c</span><span class="no">temp-óleo-°C</span><p>snake_case, no accents or symbols.</p></div>
+        <div class="rule"><span class="yes">vibracao_mm_s</span><span class="no">vibracao</span><p>The unit goes in the name.</p></div>
+        <div class="rule"><span class="yes">a/b/c</span><span class="no">a.b.c</span><p>Only <code>/</code> separates levels.</p></div>
+      </div>
+    </section>
+
+    <section class="step slide" data-title="Unified Namespace">
+      <div class="two wide-left">
+        <div>
+          <div class="eyebrow">Unified Namespace (UNS)</div>
+          <h2>One tree for the whole plant</h2>
+          <p class="say">A plant without a UNS is a city without street names. With predictable addresses, if you know where one press is, you can find the temperature of any press without asking anyone.</p>
+          <p class="say">The UNS shows <strong>the state right now</strong>: the last value of each topic.</p>
+        </div>
+        <pre class="tree">afia/aveiro/
+├── stamping/line_01/prensa_01/<span class="me">vibracao_mm_s</span>
+├── body_shop/line_01/celula_soldadura_03/
+├── paint/line_01/forno_cura_01/
+├── assembly/line_01/estacao_aperto_05/
+├── utilities/site/energia_ar/
+├── enterprise/mes/ordem_atual
+├── <span class="fn">kpi/</span>oee/prensa_01      <span class="lv">functional</span>
+└── <span class="fn">alarms/</span>prensa_01         <span class="lv">functional</span></pre>
+      </div>
+    </section>
+
+    <section class="step slide" data-title="Bridge IT and OT">
+      <div class="s-head">
+        <div class="eyebrow">How Coreflux bridges IT and OT</div>
+        <h2>Machines on one side, business on the other, one broker in between</h2>
+      </div>
+      <div class="bridge">
+        <div class="col">
+          <div class="k">OT · the floor</div>
+          <div class="chip">Press<code>Modbus TCP</code></div>
+          <div class="chip">Welding cell<code>Siemens S7</code></div>
+          <div class="chip">Curing oven<code>OPC UA</code></div>
+          <div class="chip">Fastening<code>EtherNet/IP</code></div>
+        </div>
+        <div class="hubcore">
+          <h3>Coreflux MQTT Broker</h3>
+          <div class="ln"><b>Native Connectors in</b>Read each machine in its own language and publish with a name.</div>
+          <div class="ln"><b>One tree</b>Every value under its ISA-95 address, the latest always there.</div>
+          <div class="ln"><b>Language of Things</b>Models and Actions shape the data on the way: units, records, OEE, alarms.</div>
+          <div class="ln"><b>Rules</b>Who may read or write each topic.</div>
+        </div>
+        <div class="col">
+          <div class="k">IT · the business</div>
+          <div class="chip">Historian<code>PostgreSQL</code></div>
+          <div class="chip">MES and ERP<code>database, REST</code></div>
+          <div class="chip">Cloud data platform<code>selected topics, over TLS</code></div>
+          <div class="chip">AI agents<code>subscribe, propose</code></div>
+        </div>
+      </div>
+      <p class="foot-note">The broker runs on site, so the plant keeps working if the link drops. Selected topics go up over TLS; no inbound port opens into the OT network.</p>
+    </section>
+
+    <section class="step slide" data-title="The three fixes, rebuilt">
+      <div class="s-head">
+        <div class="eyebrow">Back to the three fixes</div>
+        <h2>Keep what each one was good at</h2>
+      </div>
+      <div class="recap">
+        <div class="r"><h3>The database subscribes</h3><p>The historian, the logbook, keeps what is worth keeping. "Now" stays on the broker, the notice board, pushed to whoever asks. Detail in Block 4b.</p></div>
+        <div class="r"><h3>The cloud gets the meaning</h3><p>Named, shaped topics go up. The plant runs on its own broker if the link drops.</p></div>
+        <div class="r"><h3>Each system connects once</h3><p>A new reader subscribes to the tree. Nobody else changes.</p></div>
+      </div>
     </section>
 
     <section class="step slide" data-title="In short">
       <div class="s-head"><div class="eyebrow">In short</div><h2>Three ideas for the morning</h2></div>
       <div class="recap">
-        <div class="r"><h3>Get data out of the silo</h3><p>Connectors link the machines to the broker, without stopping SCADA or MES.</p></div>
-        <div class="r"><h3>Give it an address</h3><p><span class="nw">ISA-95</span> topics, in one tree: the UNS.</p></div>
-        <div class="r"><h3>Now and memory</h3><p>The UNS shows now; the historian keeps what matters.</p></div>
+        <div class="r"><h3>A silo is a missing name</h3><p>Moving data to one database or one cloud does not give it a shared name, a shared now or a shared way in.</p></div>
+        <div class="r"><h3>MQTT is the baseplate</h3><p>Publish once under an <span class="nw">ISA-95</span> topic. Whoever needs it subscribes.</p></div>
+        <div class="r"><h3>Coreflux bridges IT and OT</h3><p>Connectors on both sides of one broker, and the logic in between in one language.</p></div>
       </div>
     </section>
 
@@ -238,10 +494,16 @@
         <a class="btn primary" href="bloco-1-silos.html">Activity →</a>
       </div>
     </section>
-
   </div>
 </main>
-
+<script>
+window.SCENE_LABELS = {
+  publish: { press: "Press 01", topic: "…/vibracao_mm_s", screen: "Screen", historian: "Historian", agent: "Agent", publishes: "publishes", subscribe: "subscribe" },
+  baseplate: { press: "Press 01", topic: "…/vibracao_mm_s", screen: "Screen" }
+};
+</script>
+<script src="../assets/bricks/bricks.js"></script>
+<script src="../assets/scenes.js"></script>
 <script src="../assets/deck.js"></script>
 <script src="../assets/slides.js"></script>
 <script src="../assets/theme.js"></script>
